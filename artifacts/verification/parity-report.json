@@ -1,0 +1,49 @@
+{
+  "generated_by": "engine/scripts/parity_check.mjs",
+  "cases": 8,
+  "passed": 8,
+  "failed": 0,
+  "tolerance": 0.000001,
+  "results": [
+    {
+      "id": "frozen_canonical_basic",
+      "ok": true,
+      "diffs": []
+    },
+    {
+      "id": "frozen_detour_mixed",
+      "ok": true,
+      "diffs": []
+    },
+    {
+      "id": "frozen_empty_batches",
+      "ok": true,
+      "diffs": []
+    },
+    {
+      "id": "no_tower_batch_overlap",
+      "ok": true,
+      "diffs": []
+    },
+    {
+      "id": "no_tower_empty_level",
+      "ok": true,
+      "diffs": []
+    },
+    {
+      "id": "frozen_splash_cluster",
+      "ok": true,
+      "diffs": []
+    },
+    {
+      "id": "invalid_diagonal_path",
+      "ok": true,
+      "diffs": []
+    },
+    {
+      "id": "invalid_tower_crossing",
+      "ok": true,
+      "diffs": []
+    }
+  ]
+}
