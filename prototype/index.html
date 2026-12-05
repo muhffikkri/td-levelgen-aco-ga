@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TD Level Generator — Prototype</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>TD Level Generator <span class="tag">pilot prototype</span></h1>
+    <div class="legend">
+      <span><i class="dot spawn"></i> Spawn</span>
+      <span><i class="dot base"></i> Base</span>
+      <span><i class="dot path"></i> Path</span>
+      <span><i class="dot basic"></i> Basic</span>
+      <span><i class="dot sniper"></i> Sniper</span>
+      <span><i class="dot splash"></i> Splash</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="board-panel">
+      <div class="toolbar">
+        <button id="mode-edit" class="btn active" title="Click cells to build the path from Spawn to Base">Build path</button>
+        <button id="mode-inspect" class="btn" title="Click towers to inspect">Inspect</button>
+        <button id="btn-undo" class="btn">Undo</button>
+        <button id="btn-canonical" class="btn">Canonical path</button>
+        <button id="btn-random" class="btn">Random path</button>
+        <button id="btn-clear" class="btn">Clear path</button>
+        <label class="toggle"><input type="checkbox" id="chk-ranges" checked /> Show ranges</label>
+        <label class="toggle"><input type="checkbox" id="chk-grid" checked /> Grid</label>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="board" width="720" height="720"></canvas>
+        <div id="path-hint" class="path-hint"></div>
+      </div>
+      <div class="sim-bar">
+        <button id="btn-simulate" class="btn primary">Simulate</button>
+        <button id="btn-stop" class="btn" disabled>Stop</button>
+        <label class="toggle">Speed
+          <input type="range" id="speed" min="1" max="12" value="4" />
+          <span id="speed-label">4×</span>
+        </label>
+        <button id="btn-import" class="btn">Import JSON</button>
+        <button id="btn-export" class="btn">Export JSON</button>
+        <input type="file" id="file-input" accept="application/json,.json" hidden />
+      </div>
+    </section>
+
+    <aside class="side-panel">
+      <section class="card">
+        <h2>Objectives</h2>
+        <div class="metrics">
+          <div class="metric"><span class="k">Base HP</span><span id="m-hp" class="v">—</span></div>
+          <div class="metric"><span class="k">Exposure E</span><span id="m-exposure" class="v">—</span></div>
+          <div class="metric"><span class="k">f1 = |HP − 20|</span><span id="m-f1" class="v">—</span></div>
+          <div class="metric"><span class="k">f2 = −E</span><span id="m-f2" class="v">—</span></div>
+          <div class="metric"><span class="k">Spawned</span><span id="m-spawned" class="v">—</span></div>
+          <div class="metric"><span class="k">Killed</span><span id="m-killed" class="v">—</span></div>
+          <div class="metric"><span class="k">Leaked</span><span id="m-leaked" class="v">—</span></div>
+          <div class="metric"><span class="k">End reason</span><span id="m-end" class="v">—</span></div>
+        </div>
+        <p class="note">Both objectives are minimised. Exposure is geometric
+          DPS-weighted coverage, <em>not</em> combat damage.</p>
+      </section>
+
+      <section class="card">
+        <h2>Path</h2>
+        <div id="path-status" class="status">No path yet.</div>
+        <div id="path-waypoints" class="waypoints"></div>
+      </section>
+
+      <section class="card">
+        <h2>Waves <span class="sub">5 × 3 batch slots</span></h2>
+        <div id="wave-editor" class="wave-editor"></div>
+        <p class="note">Empty slots use count 0 and are skipped with no delay.</p>
+      </section>
+
+      <section class="card">
+        <h2>Towers</h2>
+        <div id="tower-list" class="tower-list"></div>
+      </section>
+
+      <section class="card">
+        <h2>Log</h2>
+        <div id="log" class="log"></div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="sim-core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
