@@ -145,7 +145,10 @@ def _run_hybrid_like(
             if use_ga:
                 p1 = pick_parent()
                 p2 = pick_parent()
-                child_waves = crossover_waves(p1.waves, p2.waves, rng)
+                if rng.random() < float(params.get("ga_crossover", 0.8)):
+                    child_waves = crossover_waves(p1.waves, p2.waves, rng)
+                else:
+                    child_waves = tuple(p1.waves)
                 child_waves = mutate_waves(
                     child_waves,
                     config,
