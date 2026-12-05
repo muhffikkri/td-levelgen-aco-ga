@@ -1,0 +1,233 @@
+{
+  "suite": "D_pareto_characteristics",
+  "environment": {
+    "generated_at_utc": "2026-12-05T17:27:27.907433+00:00",
+    "python_version": "3.14.6",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "config_fingerprint": "e9bd3d3a26994508",
+    "prototype_version": "0.1.0",
+    "config_status": "pilot-temporary-assumptions"
+  },
+  "source": "D:\\Project\\td-levelgen-aco-ga\\artifacts\\experiments\\A_algorithm_comparison\\raw",
+  "hybrid_runs": 5,
+  "pooled_solutions": 16,
+  "front_size": 2,
+  "hypervolume": 4244.8103632534,
+  "reference_point": [
+    120.0,
+    5.0
+  ],
+  "spacing": 0.0,
+  "f1_stats": {
+    "mean": 5.375,
+    "std": 10.379517088959389,
+    "min": 0.0,
+    "max": 41.0,
+    "n": 16
+  },
+  "front": [
+    [
+      0.0,
+      -26.1805555556
+    ],
+    [
+      1.0,
+      -30.4086538462
+    ]
+  ],
+  "representative": [
+    {
+      "kind": "min_f1",
+      "f1": 0.0,
+      "f2": -26.180555555555557,
+      "exposure": 26.180555555555557,
+      "base_hp_final": 20.0,
+      "path_length": 18.0,
+      "internal_waypoints": 7,
+      "spawned": 73,
+      "killed": 35,
+      "leaked": 38,
+      "duration": 110.00000000000102,
+      "end_reason": "completed",
+      "waves_total": 73,
+      "count_B": 22,
+      "count_F": 26,
+      "count_T": 25,
+      "path": [
+        [
+          0,
+          7
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          9
+        ],
+        [
+          13,
+          9
+        ],
+        [
+          13,
+          8
+        ],
+        [
+          14,
+          8
+        ],
+        [
+          14,
+          7
+        ]
+      ]
+    },
+    {
+      "kind": "min_f2",
+      "f1": 1.0,
+      "f2": -30.408653846153847,
+      "exposure": 30.408653846153847,
+      "base_hp_final": 21.0,
+      "path_length": 26.0,
+      "internal_waypoints": 10,
+      "spawned": 76,
+      "killed": 43,
+      "leaked": 33,
+      "duration": 126.40000000000126,
+      "end_reason": "completed",
+      "waves_total": 76,
+      "count_B": 26,
+      "count_F": 20,
+      "count_T": 30,
+      "path": [
+        [
+          0,
+          7
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          8,
+          7
+        ],
+        [
+          10,
+          7
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          10
+        ],
+        [
+          12,
+          10
+        ],
+        [
+          12,
+          7
+        ],
+        [
+          14,
+          7
+        ]
+      ]
+    },
+    {
+      "kind": "knee",
+      "f1": 1.0,
+      "f2": -30.408653846153847,
+      "exposure": 30.408653846153847,
+      "base_hp_final": 21.0,
+      "path_length": 26.0,
+      "internal_waypoints": 10,
+      "spawned": 76,
+      "killed": 43,
+      "leaked": 33,
+      "duration": 126.40000000000126,
+      "end_reason": "completed",
+      "waves_total": 76,
+      "count_B": 26,
+      "count_F": 20,
+      "count_T": 30,
+      "path": [
+        [
+          0,
+          7
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          8,
+          7
+        ],
+        [
+          10,
+          7
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          10
+        ],
+        [
+          12,
+          10
+        ],
+        [
+          12,
+          7
+        ],
+        [
+          14,
+          7
+        ]
+      ]
+    }
+  ],
+  "note": "Exposure is geometric DPS-weighted coverage; total combat damage is in the per-solution diagnostics, not the objective."
+}

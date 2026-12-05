@@ -1,0 +1,195 @@
+{
+  "suite": "C_sensitivity",
+  "budget": 240,
+  "seeds": [
+    0,
+    1
+  ],
+  "reference_point": [
+    120.0,
+    5.0
+  ],
+  "specs": [
+    {
+      "label": "population=30",
+      "method": "hybrid",
+      "overrides": {
+        "population_size": 30
+      }
+    },
+    {
+      "label": "population=50",
+      "method": "hybrid",
+      "overrides": {
+        "population_size": 50
+      }
+    },
+    {
+      "label": "population=100",
+      "method": "hybrid",
+      "overrides": {
+        "population_size": 100
+      }
+    },
+    {
+      "label": "crossover=0.6",
+      "method": "hybrid",
+      "overrides": {
+        "ga_crossover": 0.6
+      }
+    },
+    {
+      "label": "crossover=0.8",
+      "method": "hybrid",
+      "overrides": {
+        "ga_crossover": 0.8
+      }
+    },
+    {
+      "label": "crossover=0.9",
+      "method": "hybrid",
+      "overrides": {
+        "ga_crossover": 0.9
+      }
+    },
+    {
+      "label": "mut_type=0.05",
+      "method": "hybrid",
+      "overrides": {
+        "ga_mutation_type": 0.05
+      }
+    },
+    {
+      "label": "mut_type=0.1",
+      "method": "hybrid",
+      "overrides": {
+        "ga_mutation_type": 0.1
+      }
+    },
+    {
+      "label": "mut_type=0.2",
+      "method": "hybrid",
+      "overrides": {
+        "ga_mutation_type": 0.2
+      }
+    },
+    {
+      "label": "mut_count=0.05",
+      "method": "hybrid",
+      "overrides": {
+        "ga_mutation_count": 0.05
+      }
+    },
+    {
+      "label": "mut_count=0.1",
+      "method": "hybrid",
+      "overrides": {
+        "ga_mutation_count": 0.1
+      }
+    },
+    {
+      "label": "mut_count=0.2",
+      "method": "hybrid",
+      "overrides": {
+        "ga_mutation_count": 0.2
+      }
+    },
+    {
+      "label": "aco_alpha=0.5",
+      "method": "hybrid",
+      "overrides": {
+        "aco_alpha": 0.5
+      }
+    },
+    {
+      "label": "aco_alpha=1",
+      "method": "hybrid",
+      "overrides": {
+        "aco_alpha": 1.0
+      }
+    },
+    {
+      "label": "aco_alpha=2",
+      "method": "hybrid",
+      "overrides": {
+        "aco_alpha": 2.0
+      }
+    },
+    {
+      "label": "aco_beta=1",
+      "method": "hybrid",
+      "overrides": {
+        "aco_beta": 1.0
+      }
+    },
+    {
+      "label": "aco_beta=2",
+      "method": "hybrid",
+      "overrides": {
+        "aco_beta": 2.0
+      }
+    },
+    {
+      "label": "aco_beta=3",
+      "method": "hybrid",
+      "overrides": {
+        "aco_beta": 3.0
+      }
+    },
+    {
+      "label": "aco_rho=0.1",
+      "method": "hybrid",
+      "overrides": {
+        "aco_rho": 0.1
+      }
+    },
+    {
+      "label": "aco_rho=0.2",
+      "method": "hybrid",
+      "overrides": {
+        "aco_rho": 0.2
+      }
+    },
+    {
+      "label": "aco_rho=0.4",
+      "method": "hybrid",
+      "overrides": {
+        "aco_rho": 0.4
+      }
+    }
+  ],
+  "default_params": {
+    "population_size": 20,
+    "aco_alpha": 1.0,
+    "aco_beta": 2.0,
+    "aco_rho": 0.2,
+    "aco_q": 1.0,
+    "ga_crossover": 0.8,
+    "ga_mutation_type": 0.05,
+    "ga_mutation_count": 0.1,
+    "archive_max_size": 200,
+    "reference_point": [
+      120.0,
+      5.0
+    ],
+    "weighted_sum_w1": 0.5,
+    "weighted_sum_w2": 0.5,
+    "weighted_sum_f1_scale": 80.0,
+    "weighted_sum_f2_scale": 30.0
+  },
+  "reference_front": [
+    [
+      0.0,
+      -28.9375
+    ],
+    [
+      1.0,
+      -30.4086538462
+    ],
+    [
+      24.0,
+      -30.7552083333
+    ]
+  ],
+  "reference_front_size": 3
+}

@@ -1,0 +1,67 @@
+{
+  "suite": "B_ablation",
+  "budget": 300,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "reference_point": [
+    120.0,
+    5.0
+  ],
+  "specs": [
+    {
+      "label": "hybrid_full",
+      "method": "hybrid",
+      "overrides": {}
+    },
+    {
+      "label": "no_aco",
+      "method": "no_aco",
+      "overrides": {}
+    },
+    {
+      "label": "no_ga",
+      "method": "no_ga",
+      "overrides": {}
+    },
+    {
+      "label": "no_nsga2",
+      "method": "no_nsga2",
+      "overrides": {}
+    }
+  ],
+  "default_params": {
+    "population_size": 20,
+    "aco_alpha": 1.0,
+    "aco_beta": 2.0,
+    "aco_rho": 0.2,
+    "aco_q": 1.0,
+    "ga_crossover": 0.8,
+    "ga_mutation_type": 0.05,
+    "ga_mutation_count": 0.1,
+    "archive_max_size": 200,
+    "reference_point": [
+      120.0,
+      5.0
+    ],
+    "weighted_sum_w1": 0.5,
+    "weighted_sum_w2": 0.5,
+    "weighted_sum_f1_scale": 80.0,
+    "weighted_sum_f2_scale": 30.0
+  },
+  "reference_front": [
+    [
+      0.0,
+      -26.4895833333
+    ],
+    [
+      1.0,
+      -30.4086538462
+    ]
+  ],
+  "reference_front_size": 2
+}

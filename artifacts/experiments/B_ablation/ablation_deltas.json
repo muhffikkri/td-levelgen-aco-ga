@@ -1,0 +1,26 @@
+{
+  "baseline": "hybrid_full",
+  "deltas": [
+    {
+      "variant": "no_aco",
+      "delta_hypervolume": -356.33557571772053,
+      "delta_igd": 3.053683468667638,
+      "delta_runtime": 3.599158019945026,
+      "description": "random feasible path + GA + NSGA-II"
+    },
+    {
+      "variant": "no_ga",
+      "delta_hypervolume": -48.509608186120204,
+      "delta_igd": 0.7739771985327715,
+      "delta_runtime": -2.2352609400637444,
+      "description": "ACO + random batches + NSGA-II"
+    },
+    {
+      "variant": "no_nsga2",
+      "delta_hypervolume": -73.5136235273012,
+      "delta_igd": -0.10505969319174602,
+      "delta_runtime": -1.9034846600610749,
+      "description": "ACO + GA + weighted-sum selection"
+    }
+  ]
+}

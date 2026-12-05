@@ -1,0 +1,23 @@
+{
+  "generated_at_utc": "2026-12-05T17:17:19.220237+00:00",
+  "python_version": "3.14.6",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "config_fingerprint": "e9bd3d3a26994508",
+  "prototype_version": "0.1.0",
+  "config_status": "pilot-temporary-assumptions",
+  "suite": "A_algorithm_comparison",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "budget": 300,
+  "reference_point": [
+    120.0,
+    5.0
+  ],
+  "reference_front_size": 2,
+  "note": "Reference front pooled over all A archives (pilot proxy)."
+}

@@ -1,0 +1,235 @@
+{
+  "factors": [
+    {
+      "factor": "population",
+      "param": "population_size",
+      "value": 30,
+      "hypervolume_mean": 3991.4173092531505,
+      "hypervolume_std": 187.87564258725024,
+      "igd_mean": 4.623247488685263,
+      "igd_std": 0.7881795977882258,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 7.051241650013253
+    },
+    {
+      "factor": "population",
+      "param": "population_size",
+      "value": 50,
+      "hypervolume_mean": 4117.278341448749,
+      "hypervolume_std": 76.73667478194966,
+      "igd_mean": 6.5149022830381025,
+      "igd_std": 0.016810887832330312,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 7.796223249984905
+    },
+    {
+      "factor": "population",
+      "param": "population_size",
+      "value": 100,
+      "hypervolume_mean": 4082.1187193645,
+      "hypervolume_std": 54.74892769429971,
+      "igd_mean": 8.641771466852727,
+      "igd_std": 0.7394080324956627,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 8.077605099999346
+    },
+    {
+      "factor": "crossover",
+      "param": "ga_crossover",
+      "value": 0.6,
+      "hypervolume_mean": 4191.55456002225,
+      "hypervolume_std": 24.247741843650147,
+      "igd_mean": 8.220448683653006,
+      "igd_std": 0.14021863058108153,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 7.827013299916871
+    },
+    {
+      "factor": "crossover",
+      "param": "ga_crossover",
+      "value": 0.8,
+      "hypervolume_mean": 4192.999753927,
+      "hypervolume_std": 41.68887730020015,
+      "igd_mean": 5.660951079474747,
+      "igd_std": 2.599534545711772,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 10.077792749856599
+    },
+    {
+      "factor": "crossover",
+      "param": "ga_crossover",
+      "value": 0.9,
+      "hypervolume_mean": 4089.0770869725,
+      "hypervolume_std": 4.604731205899952,
+      "igd_mean": 6.30868096226823,
+      "igd_std": 3.048737291805317,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 9.217479450046085
+    },
+    {
+      "factor": "mut_type",
+      "param": "ga_mutation_type",
+      "value": 0.05,
+      "hypervolume_mean": 4192.999753927,
+      "hypervolume_std": 41.68887730020015,
+      "igd_mean": 5.660951079474747,
+      "igd_std": 2.599534545711772,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 8.45872834988404
+    },
+    {
+      "factor": "mut_type",
+      "param": "ga_mutation_type",
+      "value": 0.1,
+      "hypervolume_mean": 4157.6493844703,
+      "hypervolume_std": 2.017282196499764,
+      "igd_mean": 6.544060243203331,
+      "igd_std": 1.9082105044111333,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 7.495824750047177
+    },
+    {
+      "factor": "mut_type",
+      "param": "ga_mutation_type",
+      "value": 0.2,
+      "hypervolume_mean": 4109.175428565701,
+      "hypervolume_std": 45.25304365649981,
+      "igd_mean": 6.005571233568455,
+      "igd_std": 1.8489059253541962,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 7.793499199906364
+    },
+    {
+      "factor": "mut_count",
+      "param": "ga_mutation_count",
+      "value": 0.05,
+      "hypervolume_mean": 4163.190137985601,
+      "hypervolume_std": 50.71895292349973,
+      "igd_mean": 4.7946247042583625,
+      "igd_std": 0.13740833366335448,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 7.66779239999596
+    },
+    {
+      "factor": "mut_count",
+      "param": "ga_mutation_count",
+      "value": 0.1,
+      "hypervolume_mean": 4192.999753927,
+      "hypervolume_std": 41.68887730020015,
+      "igd_mean": 5.660951079474747,
+      "igd_std": 2.599534545711772,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 9.24122460000217
+    },
+    {
+      "factor": "mut_count",
+      "param": "ga_mutation_count",
+      "value": 0.2,
+      "hypervolume_mean": 4086.9167540816497,
+      "hypervolume_std": 106.92035256274971,
+      "igd_mean": 6.434092097146218,
+      "igd_std": 0.20099925990288137,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 8.220417050062679
+    },
+    {
+      "factor": "aco_alpha",
+      "param": "aco_alpha",
+      "value": 0.5,
+      "hypervolume_mean": 4090.58413305695,
+      "hypervolume_std": 80.8744989406498,
+      "igd_mean": 4.76029715480606,
+      "igd_std": 0.5359294741202074,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 9.299354400020093
+    },
+    {
+      "factor": "aco_alpha",
+      "param": "aco_alpha",
+      "value": 1.0,
+      "hypervolume_mean": 4192.999753927,
+      "hypervolume_std": 41.68887730020015,
+      "igd_mean": 5.660951079474747,
+      "igd_std": 2.599534545711772,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 7.851854300010018
+    },
+    {
+      "factor": "aco_alpha",
+      "param": "aco_alpha",
+      "value": 2.0,
+      "hypervolume_mean": 3966.6816017293,
+      "hypervolume_std": 234.1223755406004,
+      "igd_mean": 5.3562702635906385,
+      "igd_std": 0.35198941074672785,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 8.032992449821904
+    },
+    {
+      "factor": "aco_beta",
+      "param": "aco_beta",
+      "value": 1.0,
+      "hypervolume_mean": 4165.33641827295,
+      "hypervolume_std": 9.481290064049972,
+      "igd_mean": 5.967786921214717,
+      "igd_std": 1.6647492216451494,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 8.404896300053224
+    },
+    {
+      "factor": "aco_beta",
+      "param": "aco_beta",
+      "value": 2.0,
+      "hypervolume_mean": 4192.999753927,
+      "hypervolume_std": 41.68887730020015,
+      "igd_mean": 5.660951079474747,
+      "igd_std": 2.599534545711772,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 8.260459999903105
+    },
+    {
+      "factor": "aco_beta",
+      "param": "aco_beta",
+      "value": 3.0,
+      "hypervolume_mean": 4042.2164205581494,
+      "hypervolume_std": 55.01337569144994,
+      "igd_mean": 5.431434214342644,
+      "igd_std": 0.7360641642539529,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 8.462125750025734
+    },
+    {
+      "factor": "aco_rho",
+      "param": "aco_rho",
+      "value": 0.1,
+      "hypervolume_mean": 4155.96538079895,
+      "hypervolume_std": 84.15103403235003,
+      "igd_mean": 1.9281611022588847,
+      "igd_std": 1.0897081847842198,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 8.578433849965222
+    },
+    {
+      "factor": "aco_rho",
+      "param": "aco_rho",
+      "value": 0.2,
+      "hypervolume_mean": 4192.999753927,
+      "hypervolume_std": 41.68887730020015,
+      "igd_mean": 5.660951079474747,
+      "igd_std": 2.599534545711772,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 9.505343950120732
+    },
+    {
+      "factor": "aco_rho",
+      "param": "aco_rho",
+      "value": 0.4,
+      "hypervolume_mean": 4139.49625721675,
+      "hypervolume_std": 51.82611832735029,
+      "igd_mean": 4.316434705528616,
+      "igd_std": 0.12392567428899692,
+      "feasibility_rate_mean": 1.0,
+      "runtime_mean": 7.81066649989225
+    }
+  ]
+}

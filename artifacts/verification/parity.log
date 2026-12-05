@@ -1,0 +1,12 @@
+$ node engine/scripts/parity_check.mjs
+
+PASS frozen_canonical_basic
+PASS frozen_detour_mixed
+PASS frozen_empty_batches
+PASS no_tower_batch_overlap
+PASS no_tower_empty_level
+PASS frozen_splash_cluster
+PASS invalid_diagonal_path
+PASS invalid_tower_crossing
+
+8/8 parity cases passed (atol 0.000001)

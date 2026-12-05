@@ -1,0 +1,78 @@
+{
+  "generated_at_utc": "2026-12-05T17:27:25.113976+00:00",
+  "python_version": "3.14.6",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "config_fingerprint": "e9bd3d3a26994508",
+  "prototype_version": "0.1.0",
+  "config_status": "pilot-temporary-assumptions",
+  "suite": "C_sensitivity",
+  "seeds": [
+    0,
+    1
+  ],
+  "budget": 240,
+  "grid": {
+    "population": {
+      "param": "population_size",
+      "values": [
+        30,
+        50,
+        100
+      ]
+    },
+    "crossover": {
+      "param": "ga_crossover",
+      "values": [
+        0.6,
+        0.8,
+        0.9
+      ]
+    },
+    "mut_type": {
+      "param": "ga_mutation_type",
+      "values": [
+        0.05,
+        0.1,
+        0.2
+      ]
+    },
+    "mut_count": {
+      "param": "ga_mutation_count",
+      "values": [
+        0.05,
+        0.1,
+        0.2
+      ]
+    },
+    "aco_alpha": {
+      "param": "aco_alpha",
+      "values": [
+        0.5,
+        1.0,
+        2.0
+      ]
+    },
+    "aco_beta": {
+      "param": "aco_beta",
+      "values": [
+        1.0,
+        2.0,
+        3.0
+      ]
+    },
+    "aco_rho": {
+      "param": "aco_rho",
+      "values": [
+        0.1,
+        0.2,
+        0.4
+      ]
+    }
+  },
+  "reference_point": [
+    120.0,
+    5.0
+  ],
+  "reference_front_size": 3,
+  "note": "One-factor-at-a-time; budget fixed. Generations are controlled by budget/population, not varied directly. Spawn interval is a confirmed rule and excluded."
+}

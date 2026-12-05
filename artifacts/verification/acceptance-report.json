@@ -1,0 +1,152 @@
+{
+  "generated_at_utc": "2026-12-05T17:27:41.316053+00:00",
+  "all_gates_passed": true,
+  "gates": [
+    {
+      "gate": 1,
+      "description": "Path connects S->G, orthogonal, feasible, within waypoint bounds",
+      "evidence": "engine/tests/test_path.py",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "gate": 2,
+      "description": "Empty batches skipped; active batches use 1 s intra-batch interval",
+      "evidence": "engine/tests/test_simulator.py",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "gate": 3,
+      "description": "Next batch starts after prior batch spawned even if enemies alive",
+      "evidence": "engine/tests/test_simulator.py",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "gate": 4,
+      "description": "Targeting, damage, splash, leak and Base HP consistent",
+      "evidence": "engine/tests/test_simulator.py",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "gate": 5,
+      "description": "Two objectives computed with correct (minimisation) direction",
+      "evidence": "engine/tests/test_objectives_algorithms.py",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "gate": 6,
+      "description": "NSGA-II dominance/crowding/archive nondominated; pheromone from archive",
+      "evidence": "engine/tests/test_objectives_algorithms.py + engine/td_levelgen/algorithms.py",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "gate": 7,
+      "description": "Same seed+config deterministic",
+      "evidence": "engine/tests/test_objectives_algorithms.py",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "gate": 8,
+      "description": "HTML and Python reference cases align",
+      "evidence": "engine/tests/reference_cases.json + engine/scripts/parity_check.mjs",
+      "passed": true,
+      "detail": "8/8 cases"
+    }
+  ],
+  "commands": {
+    "unittest": {
+      "command": "C:\\Users\\muhffikkri\\AppData\\Local\\Programs\\Python\\Python314\\python.exe -m unittest discover -s engine/tests -v",
+      "returncode": 0,
+      "log": "artifacts/verification/unittest.log",
+      "tail": [
+        "test_wave_gap_between_waves (test_simulator.TestSpawnSchedule.test_wave_gap_between_waves) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 66 tests in 11.903s",
+        "",
+        "OK"
+      ]
+    },
+    "parity": {
+      "command": "node engine/scripts/parity_check.mjs",
+      "returncode": 0,
+      "log": "artifacts/verification/parity.log",
+      "tail": [
+        "PASS no_tower_empty_level",
+        "PASS frozen_splash_cluster",
+        "PASS invalid_diagonal_path",
+        "PASS invalid_tower_crossing",
+        "",
+        "8/8 parity cases passed (atol 0.000001)"
+      ]
+    },
+    "prototype_smoke": {
+      "command": "node engine/scripts/prototype_smoke.mjs",
+      "returncode": 0,
+      "log": "artifacts/verification/prototype-smoke.log",
+      "tail": [
+        "PASS trace recorded \u00e2\u20ac\u201d 474 frames",
+        "PASS f1 = |hp - 20| \u00e2\u20ac\u201d f1=30",
+        "PASS f2 = -exposure \u00e2\u20ac\u201d f2=-13.046875",
+        "PASS empty level keeps HP",
+        "",
+        "ALL PROTOTYPE SMOKE CHECKS PASSED"
+      ]
+    }
+  },
+  "parity_report": {
+    "generated_by": "engine/scripts/parity_check.mjs",
+    "cases": 8,
+    "passed": 8,
+    "failed": 0,
+    "tolerance": 1e-06,
+    "results": [
+      {
+        "id": "frozen_canonical_basic",
+        "ok": true,
+        "diffs": []
+      },
+      {
+        "id": "frozen_detour_mixed",
+        "ok": true,
+        "diffs": []
+      },
+      {
+        "id": "frozen_empty_batches",
+        "ok": true,
+        "diffs": []
+      },
+      {
+        "id": "no_tower_batch_overlap",
+        "ok": true,
+        "diffs": []
+      },
+      {
+        "id": "no_tower_empty_level",
+        "ok": true,
+        "diffs": []
+      },
+      {
+        "id": "frozen_splash_cluster",
+        "ok": true,
+        "diffs": []
+      },
+      {
+        "id": "invalid_diagonal_path",
+        "ok": true,
+        "diffs": []
+      },
+      {
+        "id": "invalid_tower_crossing",
+        "ok": true,
+        "diffs": []
+      }
+    ]
+  }
+}

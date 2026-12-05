@@ -1,0 +1,6358 @@
+{
+  "suite": "_smoke",
+  "label": "hybrid",
+  "method": "hybrid",
+  "seed": 0,
+  "budget": 40,
+  "runtime_seconds": 1.1220531000290066,
+  "params": {
+    "population_size": 20,
+    "aco_alpha": 1.0,
+    "aco_beta": 2.0,
+    "aco_rho": 0.2,
+    "aco_q": 1.0,
+    "ga_crossover": 0.8,
+    "ga_mutation_type": 0.05,
+    "ga_mutation_count": 0.1,
+    "archive_max_size": 200,
+    "reference_point": [
+      120.0,
+      5.0
+    ],
+    "weighted_sum_w1": 0.5,
+    "weighted_sum_w2": 0.5,
+    "weighted_sum_f1_scale": 80.0,
+    "weighted_sum_f2_scale": 30.0
+  },
+  "research": {
+    "default_seed": 0,
+    "population_size": 20,
+    "aco_ants": 20,
+    "aco_alpha": 1.0,
+    "aco_beta": 2.0,
+    "aco_rho": 0.2,
+    "aco_q": 1.0,
+    "ga_crossover": 0.8,
+    "ga_mutation_type": 0.05,
+    "ga_mutation_count": 0.1,
+    "archive_max_size": 200
+  },
+  "result": {
+    "method": "hybrid",
+    "seed": 0,
+    "evaluations": 40,
+    "feasibility_rate": 1.0,
+    "generations": [
+      {
+        "generation": 1,
+        "evaluations": 40,
+        "population_size": 20,
+        "archive_size": 4,
+        "best_f1": 1.0,
+        "best_f2": -22.083333333333332,
+        "archive_hypervolume": 3130.936584246,
+        "feasibility_rate": 1.0
+      }
+    ],
+    "archive": [
+      {
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            9
+          ],
+          [
+            11,
+            9
+          ],
+          [
+            11,
+            8
+          ],
+          [
+            13,
+            8
+          ],
+          [
+            13,
+            7
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 3
+            },
+            {
+              "type": "F",
+              "count": 2
+            },
+            {
+              "type": "B",
+              "count": 1
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 5
+            },
+            {
+              "type": "B",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ],
+        "objectives": [
+          33.0,
+          -22.083333333333332
+        ],
+        "diagnostics": {
+          "base_hp_final": 53.0,
+          "base_hp_target": 20.0,
+          "spawned": 37,
+          "killed": 20,
+          "leaked": 17,
+          "alive_at_end": 0,
+          "duration": 74.00000000000051,
+          "end_reason": "completed",
+          "total_damage": 4640.0,
+          "path_length": 18.0,
+          "internal_waypoints": 6,
+          "waves_total": 37,
+          "per_type": {
+            "B": {
+              "spawned": 17,
+              "killed": 15,
+              "leaked": 2,
+              "alive": 0
+            },
+            "F": {
+              "spawned": 2,
+              "killed": 2,
+              "leaked": 0,
+              "alive": 0
+            },
+            "T": {
+              "spawned": 18,
+              "killed": 3,
+              "leaked": 15,
+              "alive": 0
+            }
+          },
+          "tower_stats": [
+            {
+              "index": 0,
+              "type": "sniper",
+              "cell": [
+                11,
+                7
+              ],
+              "shots": 31,
+              "damage": 905.0,
+              "kills": 10
+            },
+            {
+              "index": 1,
+              "type": "splash",
+              "cell": [
+                1,
+                8
+              ],
+              "shots": 35,
+              "damage": 1395.0,
+              "kills": 0
+            },
+            {
+              "index": 2,
+              "type": "basic",
+              "cell": [
+                5,
+                7
+              ],
+              "shots": 43,
+              "damage": 430.0,
+              "kills": 0
+            },
+            {
+              "index": 3,
+              "type": "sniper",
+              "cell": [
+                13,
+                10
+              ],
+              "shots": 26,
+              "damage": 865.0,
+              "kills": 5
+            },
+            {
+              "index": 4,
+              "type": "splash",
+              "cell": [
+                13,
+                4
+              ],
+              "shots": 0,
+              "damage": 0.0,
+              "kills": 0
+            },
+            {
+              "index": 5,
+              "type": "basic",
+              "cell": [
+                9,
+                4
+              ],
+              "shots": 0,
+              "damage": 0.0,
+              "kills": 0
+            },
+            {
+              "index": 6,
+              "type": "sniper",
+              "cell": [
+                9,
+                10
+              ],
+              "shots": 31,
+              "damage": 1045.0,
+              "kills": 5
+            },
+            {
+              "index": 7,
+              "type": "splash",
+              "cell": [
+                4,
+                4
+              ],
+              "shots": 0,
+              "damage": 0.0,
+              "kills": 0
+            }
+          ],
+          "exposure": 22.083333333333332,
+          "validation_errors": []
+        },
+        "feasible": true,
+        "generation": 0,
+        "eval_index": 0
+      },
+      {
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            4,
+            11
+          ],
+          [
+            5,
+            11
+          ],
+          [
+            5,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            5
+          ],
+          [
+            13,
+            5
+          ],
+          [
+            13,
+            6
+          ],
+          [
+            14,
+            6
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 7
+            },
+            {
+              "type": "T",
+              "count": 8
+            },
+            {
+              "type": "T",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 1
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 5
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 5
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 2
+            },
+            {
+              "type": "T",
+              "count": 6
+            }
+          ]
+        ],
+        "objectives": [
+          1.0,
+          -19.067307692307693
+        ],
+        "diagnostics": {
+          "base_hp_final": 19.0,
+          "base_hp_target": 20.0,
+          "spawned": 54,
+          "killed": 21,
+          "leaked": 33,
+          "alive_at_end": 0,
+          "duration": 104.40000000000094,
+          "end_reason": "completed",
+          "total_damage": 7530.0,
+          "path_length": 26.0,
+          "internal_waypoints": 9,
+          "waves_total": 54,
+          "per_type": {
+            "B": {
+              "spawned": 13,
+              "killed": 13,
+              "leaked": 0,
+              "alive": 0
+            },
+            "F": {
+              "spawned": 12,
+              "killed": 3,
+              "leaked": 9,
+              "alive": 0
+            },
+            "T": {
+              "spawned": 29,
+              "killed": 5,
+              "leaked": 24,
+              "alive": 0
+            }
+          },
+          "tower_stats": [
+            {
+              "index": 0,
+              "type": "sniper",
+              "cell": [
+                11,
+                7
+              ],
+              "shots": 40,
+              "damage": 1295.0,
+              "kills": 9
+            },
+            {
+              "index": 1,
+              "type": "splash",
+              "cell": [
+                1,
+                8
+              ],
+              "shots": 46,
+              "damage": 1560.0,
+              "kills": 0
+            },
+            {
+              "index": 2,
+              "type": "basic",
+              "cell": [
+                5,
+                7
+              ],
+              "shots": 66,
+              "damage": 660.0,
+              "kills": 0
+            },
+            {
+              "index": 3,
+              "type": "sniper",
+              "cell": [
+                13,
+                10
+              ],
+              "shots": 33,
+              "damage": 1115.0,
+              "kills": 3
+            },
+            {
+              "index": 4,
+              "type": "splash",
+              "cell": [
+                13,
+                4
+              ],
+              "shots": 27,
+              "damage": 1675.0,
+              "kills": 3
+            },
+            {
+              "index": 5,
+              "type": "basic",
+              "cell": [
+                9,
+                4
+              ],
+              "shots": 0,
+              "damage": 0.0,
+              "kills": 0
+            },
+            {
+              "index": 6,
+              "type": "sniper",
+              "cell": [
+                9,
+                10
+              ],
+              "shots": 37,
+              "damage": 1225.0,
+              "kills": 6
+            },
+            {
+              "index": 7,
+              "type": "splash",
+              "cell": [
+                4,
+                4
+              ],
+              "shots": 0,
+              "damage": 0.0,
+              "kills": 0
+            }
+          ],
+          "exposure": 19.067307692307693,
+          "validation_errors": []
+        },
+        "feasible": true,
+        "generation": 0,
+        "eval_index": 6
+      },
+      {
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            10,
+            3
+          ],
+          [
+            10,
+            12
+          ],
+          [
+            12,
+            12
+          ],
+          [
+            12,
+            5
+          ],
+          [
+            13,
+            5
+          ],
+          [
+            13,
+            7
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "T",
+              "count": 3
+            },
+            {
+              "type": "T",
+              "count": 6
+            },
+            {
+              "type": "F",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 2
+            },
+            {
+              "type": "T",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 5
+            },
+            {
+              "type": "B",
+              "count": 6
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 6
+            },
+            {
+              "type": "T",
+              "count": 3
+            },
+            {
+              "type": "F",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ],
+        "objectives": [
+          22.0,
+          -19.461309523809526
+        ],
+        "diagnostics": {
+          "base_hp_final": 42.0,
+          "base_hp_target": 20.0,
+          "spawned": 61,
+          "killed": 39,
+          "leaked": 22,
+          "alive_at_end": 0,
+          "duration": 117.00000000000112,
+          "end_reason": "completed",
+          "total_damage": 9680.0,
+          "path_length": 42.0,
+          "internal_waypoints": 10,
+          "waves_total": 61,
+          "per_type": {
+            "B": {
+              "spawned": 17,
+              "killed": 16,
+              "leaked": 1,
+              "alive": 0
+            },
+            "F": {
+              "spawned": 17,
+              "killed": 14,
+              "leaked": 3,
+              "alive": 0
+            },
+            "T": {
+              "spawned": 27,
+              "killed": 9,
+              "leaked": 18,
+              "alive": 0
+            }
+          },
+          "tower_stats": [
+            {
+              "index": 0,
+              "type": "sniper",
+              "cell": [
+                11,
+                7
+              ],
+              "shots": 47,
+              "damage": 1415.0,
+              "kills": 13
+            },
+            {
+              "index": 1,
+              "type": "splash",
+              "cell": [
+                1,
+                8
+              ],
+              "shots": 49,
+              "damage": 1875.0,
+              "kills": 0
+            },
+            {
+              "index": 2,
+              "type": "basic",
+              "cell": [
+                5,
+                7
+              ],
+              "shots": 42,
+              "damage": 420.0,
+              "kills": 0
+            },
+            {
+              "index": 3,
+              "type": "sniper",
+              "cell": [
+                13,
+                10
+              ],
+              "shots": 37,
+              "damage": 1215.0,
+              "kills": 6
+            },
+            {
+              "index": 4,
+              "type": "splash",
+              "cell": [
+                13,
+                4
+              ],
+              "shots": 26,
+              "damage": 1195.0,
+              "kills": 2
+            },
+            {
+              "index": 5,
+              "type": "basic",
+              "cell": [
+                9,
+                4
+              ],
+              "shots": 71,
+              "damage": 710.0,
+              "kills": 1
+            },
+            {
+              "index": 6,
+              "type": "sniper",
+              "cell": [
+                9,
+                10
+              ],
+              "shots": 35,
+              "damage": 990.0,
+              "kills": 15
+            },
+            {
+              "index": 7,
+              "type": "splash",
+              "cell": [
+                4,
+                4
+              ],
+              "shots": 44,
+              "damage": 1860.0,
+              "kills": 2
+            }
+          ],
+          "exposure": 19.461309523809526,
+          "validation_errors": []
+        },
+        "feasible": true,
+        "generation": 0,
+        "eval_index": 19
+      },
+      {
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            4,
+            12
+          ],
+          [
+            12,
+            12
+          ],
+          [
+            12,
+            7
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "F",
+              "count": 4
+            },
+            {
+              "type": "T",
+              "count": 7
+            },
+            {
+              "type": "F",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 4
+            },
+            {
+              "type": "B",
+              "count": 1
+            },
+            {
+              "type": "T",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 5
+            },
+            {
+              "type": "T",
+              "count": 6
+            },
+            {
+              "type": "F",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 6
+            },
+            {
+              "type": "B",
+              "count": 2
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ],
+        "objectives": [
+          20.0,
+          -19.166666666666668
+        ],
+        "diagnostics": {
+          "base_hp_final": 0.0,
+          "base_hp_target": 20.0,
+          "spawned": 68,
+          "killed": 20,
+          "leaked": 41,
+          "alive_at_end": 7,
+          "duration": 97.00000000000084,
+          "end_reason": "base_destroyed",
+          "total_damage": 6430.0,
+          "path_length": 24.0,
+          "internal_waypoints": 4,
+          "waves_total": 68,
+          "per_type": {
+            "B": {
+              "spawned": 12,
+              "killed": 7,
+              "leaked": 3,
+              "alive": 2
+            },
+            "F": {
+              "spawned": 18,
+              "killed": 10,
+              "leaked": 8,
+              "alive": 0
+            },
+            "T": {
+              "spawned": 38,
+              "killed": 3,
+              "leaked": 30,
+              "alive": 5
+            }
+          },
+          "tower_stats": [
+            {
+              "index": 0,
+              "type": "sniper",
+              "cell": [
+                11,
+                7
+              ],
+              "shots": 32,
+              "damage": 1075.0,
+              "kills": 4
+            },
+            {
+              "index": 1,
+              "type": "splash",
+              "cell": [
+                1,
+                8
+              ],
+              "shots": 54,
+              "damage": 1995.0,
+              "kills": 0
+            },
+            {
+              "index": 2,
+              "type": "basic",
+              "cell": [
+                5,
+                7
+              ],
+              "shots": 71,
+              "damage": 710.0,
+              "kills": 0
+            },
+            {
+              "index": 3,
+              "type": "sniper",
+              "cell": [
+                13,
+                10
+              ],
+              "shots": 38,
+              "damage": 1260.0,
+              "kills": 8
+            },
+            {
+              "index": 4,
+              "type": "splash",
+              "cell": [
+                13,
+                4
+              ],
+              "shots": 0,
+              "damage": 0.0,
+              "kills": 0
+            },
+            {
+              "index": 5,
+              "type": "basic",
+              "cell": [
+                9,
+                4
+              ],
+              "shots": 0,
+              "damage": 0.0,
+              "kills": 0
+            },
+            {
+              "index": 6,
+              "type": "sniper",
+              "cell": [
+                9,
+                10
+              ],
+              "shots": 43,
+              "damage": 1390.0,
+              "kills": 8
+            },
+            {
+              "index": 7,
+              "type": "splash",
+              "cell": [
+                4,
+                4
+              ],
+              "shots": 0,
+              "damage": 0.0,
+              "kills": 0
+            }
+          ],
+          "exposure": 19.166666666666668,
+          "validation_errors": []
+        },
+        "feasible": true,
+        "generation": 1,
+        "eval_index": 35
+      }
+    ],
+    "evaluation_log": [
+      {
+        "eval": 0,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 33.0,
+        "f2": -22.083333333333332,
+        "exposure": 22.083333333333332,
+        "base_hp_final": 53.0,
+        "spawned": 37,
+        "killed": 20,
+        "leaked": 17,
+        "waves_total": 37,
+        "duration": 74.00000000000051,
+        "end_reason": "completed",
+        "path_length": 18.0,
+        "internal_waypoints": 6,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            9
+          ],
+          [
+            11,
+            9
+          ],
+          [
+            11,
+            8
+          ],
+          [
+            13,
+            8
+          ],
+          [
+            13,
+            7
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 3
+            },
+            {
+              "type": "F",
+              "count": 2
+            },
+            {
+              "type": "B",
+              "count": 1
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 5
+            },
+            {
+              "type": "B",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 1,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 37.0,
+        "f2": -21.482954545454547,
+        "exposure": 21.482954545454547,
+        "base_hp_final": 57.0,
+        "spawned": 61,
+        "killed": 40,
+        "leaked": 21,
+        "waves_total": 61,
+        "duration": 96.80000000000084,
+        "end_reason": "completed",
+        "path_length": 22.0,
+        "internal_waypoints": 7,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            9
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            10,
+            8
+          ],
+          [
+            13,
+            8
+          ],
+          [
+            13,
+            5
+          ],
+          [
+            14,
+            5
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 8
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 5
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 2
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 8
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 3
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 4
+            },
+            {
+              "type": "F",
+              "count": 8
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 2,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 13.0,
+        "f2": -16.467105263157894,
+        "exposure": 16.467105263157894,
+        "base_hp_final": 33.0,
+        "spawned": 44,
+        "killed": 21,
+        "leaked": 23,
+        "waves_total": 44,
+        "duration": 114.40000000000109,
+        "end_reason": "completed",
+        "path_length": 38.0,
+        "internal_waypoints": 9,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            13
+          ],
+          [
+            10,
+            13
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            12
+          ],
+          [
+            14,
+            12
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "F",
+              "count": 1
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 7
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 8
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 2
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 4
+            },
+            {
+              "type": "B",
+              "count": 1
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 1
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 10
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 3,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 54.0,
+        "f2": -12.278846153846153,
+        "exposure": 12.278846153846153,
+        "base_hp_final": 74.0,
+        "spawned": 63,
+        "killed": 51,
+        "leaked": 12,
+        "waves_total": 63,
+        "duration": 107.40000000000099,
+        "end_reason": "completed",
+        "path_length": 26.0,
+        "internal_waypoints": 10,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            7,
+            6
+          ],
+          [
+            7,
+            2
+          ],
+          [
+            10,
+            2
+          ],
+          [
+            10,
+            5
+          ],
+          [
+            11,
+            5
+          ],
+          [
+            11,
+            4
+          ],
+          [
+            12,
+            4
+          ],
+          [
+            12,
+            7
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 6
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 9
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 5
+            },
+            {
+              "type": "B",
+              "count": 10
+            },
+            {
+              "type": "F",
+              "count": 2
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 8
+            },
+            {
+              "type": "T",
+              "count": 1
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 3
+            },
+            {
+              "type": "F",
+              "count": 6
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 4,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 21.0,
+        "f2": -15.916666666666666,
+        "exposure": 15.916666666666666,
+        "base_hp_final": 41.0,
+        "spawned": 64,
+        "killed": 37,
+        "leaked": 27,
+        "waves_total": 64,
+        "duration": 85.00000000000067,
+        "end_reason": "completed",
+        "path_length": 18.0,
+        "internal_waypoints": 5,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            13,
+            5
+          ],
+          [
+            13,
+            6
+          ],
+          [
+            14,
+            6
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 7
+            },
+            {
+              "type": "B",
+              "count": 8
+            },
+            {
+              "type": "T",
+              "count": 7
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 7
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 10
+            },
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 5
+            },
+            {
+              "type": "F",
+              "count": 1
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 5,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 68.0,
+        "f2": -16.480263157894736,
+        "exposure": 16.480263157894736,
+        "base_hp_final": 88.0,
+        "spawned": 56,
+        "killed": 52,
+        "leaked": 4,
+        "waves_total": 56,
+        "duration": 119.40000000000116,
+        "end_reason": "completed",
+        "path_length": 38.0,
+        "internal_waypoints": 9,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            4,
+            10
+          ],
+          [
+            7,
+            10
+          ],
+          [
+            7,
+            5
+          ],
+          [
+            10,
+            5
+          ],
+          [
+            10,
+            14
+          ],
+          [
+            13,
+            14
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            14,
+            13
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "F",
+              "count": 10
+            },
+            {
+              "type": "F",
+              "count": 5
+            },
+            {
+              "type": "F",
+              "count": 5
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 3
+            },
+            {
+              "type": "F",
+              "count": 8
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 6
+            },
+            {
+              "type": "F",
+              "count": 4
+            },
+            {
+              "type": "B",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 6
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 2
+            },
+            {
+              "type": "F",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 6,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 1.0,
+        "f2": -19.067307692307693,
+        "exposure": 19.067307692307693,
+        "base_hp_final": 19.0,
+        "spawned": 54,
+        "killed": 21,
+        "leaked": 33,
+        "waves_total": 54,
+        "duration": 104.40000000000094,
+        "end_reason": "completed",
+        "path_length": 26.0,
+        "internal_waypoints": 9,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            4,
+            11
+          ],
+          [
+            5,
+            11
+          ],
+          [
+            5,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            5
+          ],
+          [
+            13,
+            5
+          ],
+          [
+            13,
+            6
+          ],
+          [
+            14,
+            6
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 7
+            },
+            {
+              "type": "T",
+              "count": 8
+            },
+            {
+              "type": "T",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 1
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 5
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 5
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 2
+            },
+            {
+              "type": "T",
+              "count": 6
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 7,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 17.0,
+        "f2": -7.284090909090909,
+        "exposure": 7.284090909090909,
+        "base_hp_final": 3.0,
+        "spawned": 51,
+        "killed": 16,
+        "leaked": 35,
+        "waves_total": 51,
+        "duration": 123.40000000000121,
+        "end_reason": "completed",
+        "path_length": 44.0,
+        "internal_waypoints": 8,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            12
+          ],
+          [
+            7,
+            12
+          ],
+          [
+            7,
+            2
+          ],
+          [
+            12,
+            2
+          ],
+          [
+            12,
+            7
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "T",
+              "count": 4
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 1
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 1
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 7
+            },
+            {
+              "type": "T",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 7
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 1
+            },
+            {
+              "type": "T",
+              "count": 9
+            },
+            {
+              "type": "F",
+              "count": 8
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 8,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 16.0,
+        "f2": -3.5384615384615383,
+        "exposure": 3.5384615384615383,
+        "base_hp_final": 4.0,
+        "spawned": 78,
+        "killed": 20,
+        "leaked": 58,
+        "waves_total": 78,
+        "duration": 128.40000000000126,
+        "end_reason": "completed",
+        "path_length": 26.0,
+        "internal_waypoints": 5,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            12,
+            2
+          ],
+          [
+            14,
+            2
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 2
+            },
+            {
+              "type": "T",
+              "count": 2
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 5
+            },
+            {
+              "type": "F",
+              "count": 5
+            },
+            {
+              "type": "B",
+              "count": 6
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 8
+            },
+            {
+              "type": "F",
+              "count": 5
+            },
+            {
+              "type": "B",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 7
+            },
+            {
+              "type": "B",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 8
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 9
+            },
+            {
+              "type": "T",
+              "count": 8
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 9,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 6.0,
+        "f2": -8.375,
+        "exposure": 8.375,
+        "base_hp_final": 26.0,
+        "spawned": 67,
+        "killed": 37,
+        "leaked": 30,
+        "waves_total": 67,
+        "duration": 140.80000000000055,
+        "end_reason": "completed",
+        "path_length": 40.0,
+        "internal_waypoints": 5,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            14
+          ],
+          [
+            8,
+            14
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            14,
+            1
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "F",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 4
+            },
+            {
+              "type": "T",
+              "count": 5
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 3
+            },
+            {
+              "type": "T",
+              "count": 5
+            },
+            {
+              "type": "F",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 1
+            },
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "T",
+              "count": 2
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 10,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 80.0,
+        "f2": -14.524305555555555,
+        "exposure": 14.524305555555555,
+        "base_hp_final": 100.0,
+        "spawned": 52,
+        "killed": 52,
+        "leaked": 0,
+        "waves_total": 52,
+        "duration": 69.20000000000044,
+        "end_reason": "completed",
+        "path_length": 36.0,
+        "internal_waypoints": 9,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            8,
+            5
+          ],
+          [
+            8,
+            14
+          ],
+          [
+            10,
+            14
+          ],
+          [
+            10,
+            12
+          ],
+          [
+            13,
+            12
+          ],
+          [
+            13,
+            14
+          ],
+          [
+            14,
+            14
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "T",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 7
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 6
+            },
+            {
+              "type": "F",
+              "count": 9
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 7
+            },
+            {
+              "type": "F",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 1
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 6
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 11,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 11.0,
+        "f2": -13.97265625,
+        "exposure": 13.97265625,
+        "base_hp_final": 31.0,
+        "spawned": 65,
+        "killed": 38,
+        "leaked": 27,
+        "waves_total": 65,
+        "duration": 98.40000000000086,
+        "end_reason": "completed",
+        "path_length": 32.0,
+        "internal_waypoints": 7,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            12
+          ],
+          [
+            4,
+            12
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            13,
+            5
+          ],
+          [
+            13,
+            9
+          ],
+          [
+            14,
+            9
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "F",
+              "count": 4
+            },
+            {
+              "type": "F",
+              "count": 1
+            },
+            {
+              "type": "F",
+              "count": 9
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 4
+            },
+            {
+              "type": "T",
+              "count": 4
+            },
+            {
+              "type": "T",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 4
+            },
+            {
+              "type": "T",
+              "count": 6
+            },
+            {
+              "type": "F",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 4
+            },
+            {
+              "type": "B",
+              "count": 2
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 7
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 12,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 71.0,
+        "f2": -17.925595238095237,
+        "exposure": 17.925595238095237,
+        "base_hp_final": 91.0,
+        "spawned": 44,
+        "killed": 41,
+        "leaked": 3,
+        "waves_total": 44,
+        "duration": 116.00000000000111,
+        "end_reason": "completed",
+        "path_length": 42.0,
+        "internal_waypoints": 10,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            10
+          ],
+          [
+            7,
+            10
+          ],
+          [
+            7,
+            14
+          ],
+          [
+            10,
+            14
+          ],
+          [
+            10,
+            2
+          ],
+          [
+            12,
+            2
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            13,
+            9
+          ],
+          [
+            13,
+            7
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 4
+            },
+            {
+              "type": "T",
+              "count": 1
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 6
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 2
+            },
+            {
+              "type": "B",
+              "count": 1
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 9
+            },
+            {
+              "type": "F",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 13,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 62.0,
+        "f2": -16.81712962962963,
+        "exposure": 16.81712962962963,
+        "base_hp_final": 82.0,
+        "spawned": 80,
+        "killed": 74,
+        "leaked": 6,
+        "waves_total": 80,
+        "duration": 162.9999999999993,
+        "end_reason": "completed",
+        "path_length": 54.0,
+        "internal_waypoints": 9,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            10
+          ],
+          [
+            6,
+            10
+          ],
+          [
+            6,
+            14
+          ],
+          [
+            10,
+            14
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            12,
+            0
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            14,
+            13
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "T",
+              "count": 2
+            },
+            {
+              "type": "B",
+              "count": 8
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 1
+            },
+            {
+              "type": "B",
+              "count": 7
+            },
+            {
+              "type": "T",
+              "count": 6
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 6
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 7
+            },
+            {
+              "type": "B",
+              "count": 9
+            },
+            {
+              "type": "F",
+              "count": 5
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 14,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 47.0,
+        "f2": -12.520833333333334,
+        "exposure": 12.520833333333334,
+        "base_hp_final": 67.0,
+        "spawned": 44,
+        "killed": 33,
+        "leaked": 11,
+        "waves_total": 44,
+        "duration": 113.00000000000107,
+        "end_reason": "completed",
+        "path_length": 42.0,
+        "internal_waypoints": 10,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            9
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            10,
+            1
+          ],
+          [
+            11,
+            1
+          ],
+          [
+            11,
+            4
+          ],
+          [
+            12,
+            4
+          ],
+          [
+            12,
+            7
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 7
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 6
+            },
+            {
+              "type": "B",
+              "count": 7
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 8
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 6
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 15,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 11.0,
+        "f2": -17.05625,
+        "exposure": 17.05625,
+        "base_hp_final": 31.0,
+        "spawned": 69,
+        "killed": 42,
+        "leaked": 27,
+        "waves_total": 69,
+        "duration": 96.00000000000082,
+        "end_reason": "completed",
+        "path_length": 20.0,
+        "internal_waypoints": 7,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            12,
+            6
+          ],
+          [
+            12,
+            5
+          ],
+          [
+            13,
+            5
+          ],
+          [
+            13,
+            8
+          ],
+          [
+            14,
+            8
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 4
+            },
+            {
+              "type": "B",
+              "count": 2
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 9
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 8
+            },
+            {
+              "type": "B",
+              "count": 9
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 16,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 3.0,
+        "f2": -6.008928571428571,
+        "exposure": 6.008928571428571,
+        "base_hp_final": 17.0,
+        "spawned": 74,
+        "killed": 25,
+        "leaked": 49,
+        "waves_total": 74,
+        "duration": 127.80000000000128,
+        "end_reason": "completed",
+        "path_length": 28.0,
+        "internal_waypoints": 9,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            12,
+            0
+          ],
+          [
+            12,
+            5
+          ],
+          [
+            13,
+            5
+          ],
+          [
+            13,
+            6
+          ],
+          [
+            14,
+            6
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 7
+            },
+            {
+              "type": "B",
+              "count": 7
+            },
+            {
+              "type": "B",
+              "count": 8
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 1
+            },
+            {
+              "type": "F",
+              "count": 7
+            },
+            {
+              "type": "F",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 5
+            },
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "T",
+              "count": 5
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 1
+            },
+            {
+              "type": "F",
+              "count": 7
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 1
+            },
+            {
+              "type": "T",
+              "count": 6
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 17,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 80.0,
+        "f2": -17.95,
+        "exposure": 17.95,
+        "base_hp_final": 100.0,
+        "spawned": 84,
+        "killed": 84,
+        "leaked": 0,
+        "waves_total": 84,
+        "duration": 106.00000000000097,
+        "end_reason": "completed",
+        "path_length": 30.0,
+        "internal_waypoints": 9,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            10,
+            8
+          ],
+          [
+            10,
+            2
+          ],
+          [
+            12,
+            2
+          ],
+          [
+            12,
+            8
+          ],
+          [
+            14,
+            8
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 8
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 3
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 7
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 10
+            },
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 5
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 18,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 38.0,
+        "f2": -15.381578947368421,
+        "exposure": 15.381578947368421,
+        "base_hp_final": 58.0,
+        "spawned": 47,
+        "killed": 33,
+        "leaked": 14,
+        "waves_total": 47,
+        "duration": 112.40000000000106,
+        "end_reason": "completed",
+        "path_length": 38.0,
+        "internal_waypoints": 9,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            13,
+            12
+          ],
+          [
+            14,
+            12
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 8
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 5
+            },
+            {
+              "type": "T",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 5
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 4
+            },
+            {
+              "type": "T",
+              "count": 4
+            },
+            {
+              "type": "B",
+              "count": 1
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 19,
+        "generation": 0,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 22.0,
+        "f2": -19.461309523809526,
+        "exposure": 19.461309523809526,
+        "base_hp_final": 42.0,
+        "spawned": 61,
+        "killed": 39,
+        "leaked": 22,
+        "waves_total": 61,
+        "duration": 117.00000000000112,
+        "end_reason": "completed",
+        "path_length": 42.0,
+        "internal_waypoints": 10,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            10,
+            3
+          ],
+          [
+            10,
+            12
+          ],
+          [
+            12,
+            12
+          ],
+          [
+            12,
+            5
+          ],
+          [
+            13,
+            5
+          ],
+          [
+            13,
+            7
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "T",
+              "count": 3
+            },
+            {
+              "type": "T",
+              "count": 6
+            },
+            {
+              "type": "F",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 2
+            },
+            {
+              "type": "T",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 5
+            },
+            {
+              "type": "B",
+              "count": 6
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 6
+            },
+            {
+              "type": "T",
+              "count": 3
+            },
+            {
+              "type": "F",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 20,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 20.0,
+        "f2": -16.177884615384617,
+        "exposure": 16.177884615384617,
+        "base_hp_final": 0.0,
+        "spawned": 68,
+        "killed": 25,
+        "leaked": 40,
+        "waves_total": 68,
+        "duration": 115.4000000000011,
+        "end_reason": "base_destroyed",
+        "path_length": 26.0,
+        "internal_waypoints": 9,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            4,
+            10
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            8,
+            12
+          ],
+          [
+            12,
+            12
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            13,
+            11
+          ],
+          [
+            14,
+            11
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 2
+            },
+            {
+              "type": "T",
+              "count": 2
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 5
+            },
+            {
+              "type": "B",
+              "count": 6
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 1
+            },
+            {
+              "type": "B",
+              "count": 7
+            },
+            {
+              "type": "B",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 8
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 7
+            },
+            {
+              "type": "T",
+              "count": 9
+            },
+            {
+              "type": "T",
+              "count": 8
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 21,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 58.0,
+        "f2": -19.34765625,
+        "exposure": 19.34765625,
+        "base_hp_final": 78.0,
+        "spawned": 70,
+        "killed": 56,
+        "leaked": 14,
+        "waves_total": 70,
+        "duration": 97.60000000000085,
+        "end_reason": "completed",
+        "path_length": 32.0,
+        "internal_waypoints": 10,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            13
+          ],
+          [
+            10,
+            13
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            11,
+            11
+          ],
+          [
+            11,
+            12
+          ],
+          [
+            12,
+            12
+          ],
+          [
+            12,
+            5
+          ],
+          [
+            13,
+            5
+          ],
+          [
+            13,
+            7
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 7
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 7
+            },
+            {
+              "type": "F",
+              "count": 3
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 5
+            },
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 5
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 7
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 10
+            },
+            {
+              "type": "F",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 5
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 22,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 7.0,
+        "f2": -17.58203125,
+        "exposure": 17.58203125,
+        "base_hp_final": 27.0,
+        "spawned": 62,
+        "killed": 27,
+        "leaked": 35,
+        "waves_total": 62,
+        "duration": 101.4000000000009,
+        "end_reason": "completed",
+        "path_length": 32.0,
+        "internal_waypoints": 10,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            6
+          ],
+          [
+            7,
+            7
+          ],
+          [
+            10,
+            7
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            7
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "F",
+              "count": 2
+            },
+            {
+              "type": "T",
+              "count": 6
+            },
+            {
+              "type": "F",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 2
+            },
+            {
+              "type": "T",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 5
+            },
+            {
+              "type": "B",
+              "count": 6
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 6
+            },
+            {
+              "type": "T",
+              "count": 5
+            },
+            {
+              "type": "F",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 23,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 18.0,
+        "f2": -17.48263888888889,
+        "exposure": 17.48263888888889,
+        "base_hp_final": 38.0,
+        "spawned": 67,
+        "killed": 39,
+        "leaked": 28,
+        "waves_total": 67,
+        "duration": 109.00000000000101,
+        "end_reason": "completed",
+        "path_length": 36.0,
+        "internal_waypoints": 9,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            10
+          ],
+          [
+            7,
+            10
+          ],
+          [
+            7,
+            3
+          ],
+          [
+            8,
+            3
+          ],
+          [
+            8,
+            7
+          ],
+          [
+            10,
+            7
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            14,
+            11
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "F",
+              "count": 8
+            },
+            {
+              "type": "F",
+              "count": 5
+            },
+            {
+              "type": "F",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 3
+            },
+            {
+              "type": "T",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 4
+            },
+            {
+              "type": "T",
+              "count": 6
+            },
+            {
+              "type": "F",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 4
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 7
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 24,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 2.0,
+        "f2": -14.36111111111111,
+        "exposure": 14.36111111111111,
+        "base_hp_final": 18.0,
+        "spawned": 67,
+        "killed": 21,
+        "leaked": 46,
+        "waves_total": 67,
+        "duration": 104.00000000000094,
+        "end_reason": "completed",
+        "path_length": 18.0,
+        "internal_waypoints": 5,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            12,
+            6
+          ],
+          [
+            12,
+            5
+          ],
+          [
+            14,
+            5
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 5
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 10
+            },
+            {
+              "type": "T",
+              "count": 5
+            },
+            {
+              "type": "T",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 4
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 9
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 10
+            },
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "T",
+              "count": 2
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 25,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 50.0,
+        "f2": -19.932291666666668,
+        "exposure": 19.932291666666668,
+        "base_hp_final": 70.0,
+        "spawned": 25,
+        "killed": 15,
+        "leaked": 10,
+        "waves_total": 25,
+        "duration": 57.00000000000027,
+        "end_reason": "completed",
+        "path_length": 24.0,
+        "internal_waypoints": 6,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            11
+          ],
+          [
+            12,
+            11
+          ],
+          [
+            12,
+            6
+          ],
+          [
+            13,
+            6
+          ],
+          [
+            13,
+            7
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 1
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 10
+            },
+            {
+              "type": "F",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 1
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 26,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 60.0,
+        "f2": -11.40625,
+        "exposure": 11.40625,
+        "base_hp_final": 80.0,
+        "spawned": 74,
+        "killed": 60,
+        "leaked": 14,
+        "waves_total": 74,
+        "duration": 94.4000000000008,
+        "end_reason": "completed",
+        "path_length": 24.0,
+        "internal_waypoints": 7,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            10,
+            6
+          ],
+          [
+            10,
+            2
+          ],
+          [
+            12,
+            2
+          ],
+          [
+            12,
+            3
+          ],
+          [
+            14,
+            3
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 8
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 3
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 10
+            },
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "F",
+              "count": 8
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 27,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 62.0,
+        "f2": -21.856617647058822,
+        "exposure": 21.856617647058822,
+        "base_hp_final": 82.0,
+        "spawned": 53,
+        "killed": 47,
+        "leaked": 6,
+        "waves_total": 53,
+        "duration": 106.80000000000098,
+        "end_reason": "completed",
+        "path_length": 34.0,
+        "internal_waypoints": 9,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            9
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            10,
+            14
+          ],
+          [
+            12,
+            14
+          ],
+          [
+            12,
+            6
+          ],
+          [
+            13,
+            6
+          ],
+          [
+            13,
+            9
+          ],
+          [
+            14,
+            9
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 4
+            },
+            {
+              "type": "T",
+              "count": 1
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 6
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 6
+            },
+            {
+              "type": "B",
+              "count": 1
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 6
+            },
+            {
+              "type": "T",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 8
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 28,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 16.0,
+        "f2": -16.628125,
+        "exposure": 16.628125,
+        "base_hp_final": 36.0,
+        "spawned": 58,
+        "killed": 32,
+        "leaked": 26,
+        "waves_total": 58,
+        "duration": 121.60000000000119,
+        "end_reason": "completed",
+        "path_length": 40.0,
+        "internal_waypoints": 9,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            8,
+            2
+          ],
+          [
+            8,
+            13
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            13,
+            9
+          ],
+          [
+            13,
+            5
+          ],
+          [
+            14,
+            5
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "F",
+              "count": 10
+            },
+            {
+              "type": "F",
+              "count": 3
+            },
+            {
+              "type": "T",
+              "count": 5
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 4
+            },
+            {
+              "type": "T",
+              "count": 4
+            },
+            {
+              "type": "T",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 4
+            },
+            {
+              "type": "T",
+              "count": 5
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 4
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 7
+            },
+            {
+              "type": "T",
+              "count": 2
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 29,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 29.0,
+        "f2": -16.166666666666668,
+        "exposure": 16.166666666666668,
+        "base_hp_final": 49.0,
+        "spawned": 46,
+        "killed": 29,
+        "leaked": 17,
+        "waves_total": 46,
+        "duration": 103.00000000000092,
+        "end_reason": "completed",
+        "path_length": 30.0,
+        "internal_waypoints": 9,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            4,
+            8
+          ],
+          [
+            12,
+            8
+          ],
+          [
+            12,
+            2
+          ],
+          [
+            14,
+            2
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "T",
+              "count": 1
+            },
+            {
+              "type": "T",
+              "count": 2
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 4
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 3
+            },
+            {
+              "type": "F",
+              "count": 4
+            },
+            {
+              "type": "B",
+              "count": 1
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 10
+            },
+            {
+              "type": "T",
+              "count": 8
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 30,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 23.0,
+        "f2": -14.278125,
+        "exposure": 14.278125,
+        "base_hp_final": 43.0,
+        "spawned": 64,
+        "killed": 45,
+        "leaked": 19,
+        "waves_total": 64,
+        "duration": 137.80000000000072,
+        "end_reason": "completed",
+        "path_length": 40.0,
+        "internal_waypoints": 9,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            10
+          ],
+          [
+            7,
+            10
+          ],
+          [
+            7,
+            2
+          ],
+          [
+            10,
+            2
+          ],
+          [
+            10,
+            8
+          ],
+          [
+            12,
+            8
+          ],
+          [
+            12,
+            3
+          ],
+          [
+            14,
+            3
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 7
+            },
+            {
+              "type": "F",
+              "count": 7
+            },
+            {
+              "type": "B",
+              "count": 8
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 1
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 8
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 5
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 1
+            },
+            {
+              "type": "F",
+              "count": 7
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 4
+            },
+            {
+              "type": "T",
+              "count": 6
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 31,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 77.0,
+        "f2": -19.946428571428573,
+        "exposure": 19.946428571428573,
+        "base_hp_final": 97.0,
+        "spawned": 55,
+        "killed": 54,
+        "leaked": 1,
+        "waves_total": 55,
+        "duration": 132.40000000000103,
+        "end_reason": "completed",
+        "path_length": 56.0,
+        "internal_waypoints": 9,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            8,
+            2
+          ],
+          [
+            8,
+            13
+          ],
+          [
+            10,
+            13
+          ],
+          [
+            10,
+            3
+          ],
+          [
+            12,
+            3
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            14,
+            13
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 8
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 3
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 7
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 5
+            },
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 32,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 71.0,
+        "f2": -15.232954545454545,
+        "exposure": 15.232954545454545,
+        "base_hp_final": 91.0,
+        "spawned": 50,
+        "killed": 47,
+        "leaked": 3,
+        "waves_total": 50,
+        "duration": 98.40000000000086,
+        "end_reason": "completed",
+        "path_length": 44.0,
+        "internal_waypoints": 7,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            8,
+            5
+          ],
+          [
+            8,
+            14
+          ],
+          [
+            12,
+            14
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            14,
+            1
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "F",
+              "count": 1
+            },
+            {
+              "type": "F",
+              "count": 8
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 7
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 8
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 2
+            },
+            {
+              "type": "F",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 3
+            },
+            {
+              "type": "T",
+              "count": 1
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 1
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 5
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 33,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 52.0,
+        "f2": -16.989583333333332,
+        "exposure": 16.989583333333332,
+        "base_hp_final": 72.0,
+        "spawned": 53,
+        "killed": 43,
+        "leaked": 10,
+        "waves_total": 53,
+        "duration": 94.0000000000008,
+        "end_reason": "completed",
+        "path_length": 36.0,
+        "internal_waypoints": 7,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            12,
+            3
+          ],
+          [
+            12,
+            14
+          ],
+          [
+            13,
+            14
+          ],
+          [
+            13,
+            12
+          ],
+          [
+            14,
+            12
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 2
+            },
+            {
+              "type": "T",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 1
+            },
+            {
+              "type": "F",
+              "count": 6
+            },
+            {
+              "type": "T",
+              "count": 5
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 1
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 7
+            },
+            {
+              "type": "F",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 34,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 5.0,
+        "f2": -15.802083333333334,
+        "exposure": 15.802083333333334,
+        "base_hp_final": 15.0,
+        "spawned": 68,
+        "killed": 29,
+        "leaked": 39,
+        "waves_total": 68,
+        "duration": 135.00000000000088,
+        "end_reason": "completed",
+        "path_length": 36.0,
+        "internal_waypoints": 9,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            8,
+            3
+          ],
+          [
+            8,
+            11
+          ],
+          [
+            9,
+            11
+          ],
+          [
+            9,
+            14
+          ],
+          [
+            12,
+            14
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            14,
+            9
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 7
+            },
+            {
+              "type": "F",
+              "count": 1
+            },
+            {
+              "type": "T",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 4
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 4
+            },
+            {
+              "type": "B",
+              "count": 4
+            },
+            {
+              "type": "F",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 5
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 7
+            },
+            {
+              "type": "T",
+              "count": 6
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 35,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 20.0,
+        "f2": -19.166666666666668,
+        "exposure": 19.166666666666668,
+        "base_hp_final": 0.0,
+        "spawned": 68,
+        "killed": 20,
+        "leaked": 41,
+        "waves_total": 68,
+        "duration": 97.00000000000084,
+        "end_reason": "base_destroyed",
+        "path_length": 24.0,
+        "internal_waypoints": 4,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            4,
+            12
+          ],
+          [
+            12,
+            12
+          ],
+          [
+            12,
+            7
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "F",
+              "count": 4
+            },
+            {
+              "type": "T",
+              "count": 7
+            },
+            {
+              "type": "F",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 4
+            },
+            {
+              "type": "B",
+              "count": 1
+            },
+            {
+              "type": "T",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 5
+            },
+            {
+              "type": "T",
+              "count": 6
+            },
+            {
+              "type": "F",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 6
+            },
+            {
+              "type": "B",
+              "count": 2
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 36,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 20.0,
+        "f2": -5.708333333333333,
+        "exposure": 5.708333333333333,
+        "base_hp_final": 0.0,
+        "spawned": 61,
+        "killed": 23,
+        "leaked": 38,
+        "waves_total": 61,
+        "duration": 108.000000000001,
+        "end_reason": "base_destroyed",
+        "path_length": 24.0,
+        "internal_waypoints": 3,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            14,
+            2
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "T",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 7
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 7
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 8
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 7
+            },
+            {
+              "type": "F",
+              "count": 3
+            },
+            {
+              "type": "T",
+              "count": 10
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 4
+            },
+            {
+              "type": "B",
+              "count": 1
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 1
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 10
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 37,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 32.0,
+        "f2": -15.833333333333334,
+        "exposure": 15.833333333333334,
+        "base_hp_final": 52.0,
+        "spawned": 60,
+        "killed": 40,
+        "leaked": 20,
+        "waves_total": 60,
+        "duration": 101.4000000000009,
+        "end_reason": "completed",
+        "path_length": 30.0,
+        "internal_waypoints": 5,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            11
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            10,
+            3
+          ],
+          [
+            14,
+            3
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "F",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 2
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 7
+            },
+            {
+              "type": "T",
+              "count": 2
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 38,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 20.0,
+        "f2": -14.73828125,
+        "exposure": 14.73828125,
+        "base_hp_final": 40.0,
+        "spawned": 46,
+        "killed": 26,
+        "leaked": 20,
+        "waves_total": 46,
+        "duration": 106.40000000000097,
+        "end_reason": "completed",
+        "path_length": 32.0,
+        "internal_waypoints": 10,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            11
+          ],
+          [
+            8,
+            11
+          ],
+          [
+            8,
+            2
+          ],
+          [
+            10,
+            2
+          ],
+          [
+            10,
+            4
+          ],
+          [
+            12,
+            4
+          ],
+          [
+            12,
+            6
+          ],
+          [
+            13,
+            6
+          ],
+          [
+            13,
+            7
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 3
+            },
+            {
+              "type": "T",
+              "count": 6
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "F",
+              "count": 2
+            },
+            {
+              "type": "F",
+              "count": 8
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 0
+            },
+            {
+              "type": "T",
+              "count": 10
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ]
+      },
+      {
+        "eval": 39,
+        "generation": 1,
+        "method": "hybrid",
+        "seed": 0,
+        "feasible": true,
+        "f1": 53.0,
+        "f2": -19.220588235294116,
+        "exposure": 19.220588235294116,
+        "base_hp_final": 73.0,
+        "spawned": 61,
+        "killed": 52,
+        "leaked": 9,
+        "waves_total": 61,
+        "duration": 107.80000000000099,
+        "end_reason": "completed",
+        "path_length": 34.0,
+        "internal_waypoints": 10,
+        "path": [
+          [
+            0,
+            7
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            4,
+            11
+          ],
+          [
+            8,
+            11
+          ],
+          [
+            8,
+            6
+          ],
+          [
+            10,
+            6
+          ],
+          [
+            10,
+            3
+          ],
+          [
+            12,
+            3
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            13,
+            9
+          ],
+          [
+            13,
+            7
+          ],
+          [
+            14,
+            7
+          ]
+        ],
+        "waves": [
+          [
+            {
+              "type": "B",
+              "count": 3
+            },
+            {
+              "type": "F",
+              "count": 8
+            },
+            {
+              "type": "F",
+              "count": 4
+            }
+          ],
+          [
+            {
+              "type": "F",
+              "count": 3
+            },
+            {
+              "type": "B",
+              "count": 2
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 5
+            },
+            {
+              "type": "B",
+              "count": 6
+            },
+            {
+              "type": "F",
+              "count": 7
+            }
+          ],
+          [
+            {
+              "type": "T",
+              "count": 8
+            },
+            {
+              "type": "F",
+              "count": 9
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ],
+          [
+            {
+              "type": "B",
+              "count": 5
+            },
+            {
+              "type": "F",
+              "count": 1
+            },
+            {
+              "type": "B",
+              "count": 0
+            }
+          ]
+        ]
+      }
+    ]
+  }
+}

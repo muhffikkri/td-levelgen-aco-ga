@@ -1,0 +1,14 @@
+{
+  "generated_at_utc": "2026-12-05T17:30:09.666187+00:00",
+  "git_head": "1ad1a85cce7a5b50aabe8e8f8adbfa1e0cc1a81c",
+  "git_branch": "main",
+  "git_head_subject": "feat: add result analysis, artifacts index and provenance scripts",
+  "config_fingerprint": "e9bd3d3a26994508",
+  "prototype_version": "0.1.0",
+  "config_status": "pilot-temporary-assumptions",
+  "python_version": "3.14.6",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "node_version": "v24.17.0",
+  "matplotlib_version": "3.11.2",
+  "note": "Experiment raw/summary artifacts were produced from the tracked source at this commit (the GA crossover fix); adding report/index files does not change the search code or the recorded results."
+}
