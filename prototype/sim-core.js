@@ -414,12 +414,26 @@
         nextSpawn += 1;
       }
 
+      // Visual-only shot log (never consumed by parity checks).  The Python
+      // engine remains the numeric reference; this exists so the browser can
+      // draw projectiles for the exact ticks on which towers fired.
+      const frameShots = recordTrace ? [] : null;
+
       for (let ti = 0; ti < towers.length; ti++) {
         const tower = towers[ti];
         if (now + EPS < tower.next_fire) continue;
         const target = selectTarget(tower, enemies, info);
         if (target === null) continue;
         tower.shots += 1;
+        if (recordTrace) {
+          frameShots.push({
+            from: [tower.x, tower.y],
+            to: [round6(target.x), round6(target.y)],
+            type: tower.type,
+            kind: tower.kind,
+            splash: tower.kind === "splash" ? tower.splash_radius : 0
+          });
+        }
         if (tower.kind === "splash" && tower.splash_radius > 0) {
           const tx = target.x, ty = target.y;
           for (let ei = 0; ei < enemies.length; ei++) {
@@ -472,9 +486,9 @@
         for (let ei = 0; ei < enemies.length; ei++) {
           const e = enemies[ei];
           if (!e.alive) continue;
-          frameEnemies.push([round6(e.x), round6(e.y), e.type, round6(e.hp), e.max_hp]);
+          frameEnemies.push([round6(e.x), round6(e.y), e.type, round6(e.hp), e.max_hp, e.id]);
         }
-        trace.push({ t: now, base_hp: baseHp, enemies: frameEnemies });
+        trace.push({ t: now, base_hp: baseHp, enemies: frameEnemies, shots: frameShots });
       }
 
       now += dt;

@@ -3,87 +3,194 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TD Level Generator — Prototype</title>
+  <title>TD Level Lab — Evolutionary Prototype</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="topbar">
-    <h1>TD Level Generator <span class="tag">pilot prototype</span></h1>
-    <div class="legend">
-      <span><i class="dot spawn"></i> Spawn</span>
-      <span><i class="dot base"></i> Base</span>
-      <span><i class="dot path"></i> Path</span>
-      <span><i class="dot basic"></i> Basic</span>
-      <span><i class="dot sniper"></i> Sniper</span>
-      <span><i class="dot splash"></i> Splash</span>
+    <div class="brand">
+      <span class="logo">▲</span>
+      <div>
+        <h1>Tower Defense Level Lab</h1>
+        <p>ACO × GA × NSGA-II · interactive evolutionary prototype</p>
+      </div>
+    </div>
+    <div class="status-chips">
+      <span class="chip" id="chip-method">hybrid</span>
+      <span class="chip" id="chip-gen">gen 0</span>
+      <span class="chip" id="chip-evals">0 / 300 evals</span>
+      <span class="chip" id="chip-archive">archive 0</span>
+      <span class="chip ok" id="chip-state">ready</span>
+    </div>
+    <div class="top-actions">
+      <button id="btn-run" class="btn primary" title="Run generations until the evaluation budget is spent">▶ Run</button>
+      <button id="btn-pause" class="btn" disabled>❚❚ Pause</button>
+      <button id="btn-step" class="btn" title="Evaluate one generation">Step</button>
+      <button id="btn-reset" class="btn" title="Reset to a fresh population">Reset</button>
     </div>
   </header>
 
   <main class="layout">
-    <section class="board-panel">
-      <div class="toolbar">
-        <button id="mode-edit" class="btn active" title="Click cells to build the path from Spawn to Base">Build path</button>
-        <button id="mode-inspect" class="btn" title="Click towers to inspect">Inspect</button>
-        <button id="btn-undo" class="btn">Undo</button>
-        <button id="btn-canonical" class="btn">Canonical path</button>
-        <button id="btn-random" class="btn">Random path</button>
-        <button id="btn-clear" class="btn">Clear path</button>
-        <label class="toggle"><input type="checkbox" id="chk-ranges" checked /> Show ranges</label>
-        <label class="toggle"><input type="checkbox" id="chk-grid" checked /> Grid</label>
+    <section class="stage-col">
+      <div class="arena">
+        <canvas id="board" width="840" height="840"></canvas>
+
+        <div class="arena-hud">
+          <div class="base-hud">
+            <span class="lbl">BASE</span>
+            <div class="bar"><i id="base-hp-fill"></i></div>
+            <b id="base-hp-text">100</b>
+          </div>
+          <div class="wave-hud">
+            <span id="wave-label">WAVE 0</span>
+            <span id="wave-sub">standby</span>
+          </div>
+        </div>
+
+        <div id="wave-banner" class="wave-banner">
+          <b>WAVE 1</b>
+          <span>incoming</span>
+        </div>
+        <div id="stage-toast" class="stage-toast"></div>
       </div>
-      <div class="canvas-wrap">
-        <canvas id="board" width="720" height="720"></canvas>
-        <div id="path-hint" class="path-hint"></div>
-      </div>
-      <div class="sim-bar">
-        <button id="btn-simulate" class="btn primary">Simulate</button>
-        <button id="btn-stop" class="btn" disabled>Stop</button>
+
+      <div class="control-strip">
+        <button id="btn-play" class="btn primary">▶ Deploy selected</button>
+        <button id="btn-stop" class="btn" disabled>■ Stop</button>
         <label class="toggle">Speed
-          <input type="range" id="speed" min="1" max="12" value="4" />
-          <span id="speed-label">4×</span>
+          <input type="range" id="speed" min="1" max="12" value="5" />
+          <span id="speed-label">5×</span>
         </label>
-        <button id="btn-import" class="btn">Import JSON</button>
-        <button id="btn-export" class="btn">Export JSON</button>
-        <input type="file" id="file-input" accept="application/json,.json" hidden />
+        <label class="toggle"><input type="checkbox" id="chk-ranges" checked /> ranges</label>
+        <label class="toggle"><input type="checkbox" id="chk-grid" checked /> grid</label>
+        <label class="toggle"><input type="checkbox" id="chk-labels" checked /> labels</label>
+        <span class="clock" id="sim-clock">t 0.0 s</span>
       </div>
+
+      <div class="stat-strip">
+        <div class="stat"><span>f1 = |HP−20|</span><b id="m-f1">—</b></div>
+        <div class="stat"><span>exposure E</span><b id="m-exposure">—</b></div>
+        <div class="stat"><span>f2 = −E</span><b id="m-f2">—</b></div>
+        <div class="stat"><span>base HP</span><b id="m-hp">—</b></div>
+        <div class="stat"><span>spawned</span><b id="m-spawned">—</b></div>
+        <div class="stat"><span>killed</span><b id="m-killed">—</b></div>
+        <div class="stat"><span>leaked</span><b id="m-leaked">—</b></div>
+        <div class="stat"><span>end</span><b id="m-end">—</b></div>
+      </div>
+
+      <section class="panel dossier">
+        <h2>Selected individual <span class="sub" id="sel-tag">initial</span></h2>
+        <div class="dossier-body">
+          <div id="selected-summary" class="summary-grid"></div>
+          <div class="gene-wrap">
+            <div class="gene-head"><span>Wave</span><span>slot 1</span><span>slot 2</span><span>slot 3</span></div>
+            <div id="gene-table"></div>
+            <div id="gene-total" class="gene-total"></div>
+          </div>
+        </div>
+        <div id="provenance" class="provenance"></div>
+        <p class="note">Waves are generated by the evolution loop and are read-only here. A “repair” badge means the feasibility repair operator changed the genome (bounds or total budget).</p>
+      </section>
     </section>
 
-    <aside class="side-panel">
-      <section class="card">
-        <h2>Objectives</h2>
-        <div class="metrics">
-          <div class="metric"><span class="k">Base HP</span><span id="m-hp" class="v">—</span></div>
-          <div class="metric"><span class="k">Exposure E</span><span id="m-exposure" class="v">—</span></div>
-          <div class="metric"><span class="k">f1 = |HP − 20|</span><span id="m-f1" class="v">—</span></div>
-          <div class="metric"><span class="k">f2 = −E</span><span id="m-f2" class="v">—</span></div>
-          <div class="metric"><span class="k">Spawned</span><span id="m-spawned" class="v">—</span></div>
-          <div class="metric"><span class="k">Killed</span><span id="m-killed" class="v">—</span></div>
-          <div class="metric"><span class="k">Leaked</span><span id="m-leaked" class="v">—</span></div>
-          <div class="metric"><span class="k">End reason</span><span id="m-end" class="v">—</span></div>
+    <aside class="lab-col">
+      <section class="panel">
+        <h2>Evolution parameters</h2>
+        <div class="form-grid">
+          <label>Method
+            <select id="p-method">
+              <option value="hybrid">Hybrid ACO-GA-NSGA-II</option>
+              <option value="nsga2">NSGA-II (random path)</option>
+              <option value="spea2">SPEA2 (random path)</option>
+              <option value="no_aco">No ACO (random path)</option>
+              <option value="no_ga">No GA (random waves)</option>
+              <option value="no_nsga2">No NSGA-II (weighted sum)</option>
+              <option value="random">Random search + Pareto</option>
+            </select>
+          </label>
+          <label>Seed <input id="p-seed" type="number" value="1" min="0" step="1" /></label>
+          <label>Population <input id="p-population" type="number" value="20" min="2" max="200" step="1" /></label>
+          <label>Evaluations <input id="p-evaluations" type="number" value="300" min="20" max="20000" step="10" /></label>
+          <label>Archive max <input id="p-archive" type="number" value="200" min="4" max="2000" step="1" /></label>
         </div>
-        <p class="note">Both objectives are minimised. Exposure is geometric
-          DPS-weighted coverage, <em>not</em> combat damage.</p>
+        <details id="advanced">
+          <summary>Operator parameters</summary>
+          <div class="form-grid">
+            <label>ACO α <input id="p-alpha" type="number" value="1.0" min="0" max="8" step="0.1" /></label>
+            <label>ACO β <input id="p-beta" type="number" value="2.0" min="0" max="8" step="0.1" /></label>
+            <label>ACO ρ <input id="p-rho" type="number" value="0.2" min="0" max="1" step="0.05" /></label>
+            <label>ACO q <input id="p-q" type="number" value="1.0" min="0.01" max="100" step="0.1" /></label>
+            <label>Crossover <input id="p-crossover" type="number" value="0.8" min="0" max="1" step="0.05" /></label>
+            <label>Mutation type <input id="p-muttype" type="number" value="0.05" min="0" max="1" step="0.01" /></label>
+            <label>Mutation count <input id="p-mutcount" type="number" value="0.1" min="0" max="1" step="0.01" /></label>
+          </div>
+        </details>
+        <div class="run-row">
+          <button id="btn-newrun" class="btn primary">New run</button>
+          <button id="btn-run2" class="btn">Run</button>
+          <button id="btn-step2" class="btn">Step</button>
+        </div>
+        <div class="progress"><i id="progress-fill"></i></div>
+        <div class="progress-label" id="progress-label">0 / 300 evaluations</div>
+        <p class="note">The browser engine mirrors the Python operators, but its seeded mulberry32 RNG is not Python's Mersenne Twister. Runs are deterministic per seed; the formal A–D numbers come from Python.</p>
       </section>
 
-      <section class="card">
-        <h2>Path</h2>
-        <div id="path-status" class="status">No path yet.</div>
-        <div id="path-waypoints" class="waypoints"></div>
+      <section class="panel">
+        <h2>Generation pipeline <span class="sub" id="pipe-gen">G0</span></h2>
+        <div class="pipeline">
+          <div class="pipe-step" data-step="select"><b>1</b><span>Select parents</span><i id="pipe-select">—</i></div>
+          <div class="pipe-step" data-step="cross"><b>2</b><span>Crossover</span><i id="pipe-cross">—</i></div>
+          <div class="pipe-step" data-step="mutate"><b>3</b><span>Mutation</span><i id="pipe-mutate">—</i></div>
+          <div class="pipe-step" data-step="repair"><b>4</b><span>Repair</span><i id="pipe-repair">—</i></div>
+          <div class="pipe-step" data-step="evaluate"><b>5</b><span>Evaluate</span><i id="pipe-evaluate">—</i></div>
+          <div class="pipe-step" data-step="archive"><b>6</b><span>Select / archive</span><i id="pipe-archive">—</i></div>
+        </div>
+        <p class="note">One generation creates μ offspring. Mutation is always applied; crossover and repair counts show how many children were affected.</p>
       </section>
 
-      <section class="card">
-        <h2>Waves <span class="sub">5 × 3 batch slots</span></h2>
-        <div id="wave-editor" class="wave-editor"></div>
-        <p class="note">Empty slots use count 0 and are skipped with no delay.</p>
+      <section class="panel">
+        <h2>Objective space <span class="sub">f1 vs exposure</span></h2>
+        <canvas id="plot" width="380" height="260"></canvas>
+        <div class="legend-row">
+          <span><i class="dot pop"></i>population</span>
+          <span><i class="dot front"></i>archive front</span>
+          <span><i class="dot sel"></i>selected</span>
+        </div>
+        <p class="note">Both objectives are minimised. Click a dot to inspect and deploy that individual.</p>
       </section>
 
-      <section class="card">
-        <h2>Towers</h2>
-        <div id="tower-list" class="tower-list"></div>
+      <section class="panel">
+        <h2>Population <span class="sub" id="pop-count"></span></h2>
+        <div id="population-grid" class="population-grid"></div>
       </section>
 
-      <section class="card">
-        <h2>Log</h2>
+      <section class="panel">
+        <h2>Evolution events</h2>
+        <div id="event-stream" class="event-stream"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Parameter sweep <span class="sub">browser pilot</span></h2>
+        <div class="sweep-controls">
+          <label>Axis
+            <select id="sweep-axis">
+              <option value="crossover">GA crossover pressure</option>
+              <option value="aco">ACO pheromone emphasis</option>
+              <option value="population">Population size</option>
+              <option value="mutation">Mutation pressure</option>
+            </select>
+          </label>
+          <label>Seeds <input id="sweep-seeds" value="1,2" /></label>
+          <label>Budget <input id="sweep-budget" type="number" value="120" min="40" max="1200" step="10" /></label>
+          <button id="btn-sweep" class="btn">Run sweep</button>
+        </div>
+        <div id="sweep-progress" class="progress-label"></div>
+        <div id="sweep-results" class="sweep-results"></div>
+        <p class="note">Exploratory browser pilot only — 2 seeds, small budget. Do not cite as a formal result.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Console</h2>
         <div id="log" class="log"></div>
       </section>
     </aside>
@@ -91,6 +198,7 @@
 
   <script src="config.js"></script>
   <script src="sim-core.js"></script>
+  <script src="evolution.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
