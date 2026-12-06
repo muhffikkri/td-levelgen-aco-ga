@@ -188,11 +188,14 @@ Producer: `engine/scripts/run_acceptance.py` (plus `generate_parity_data.py` / `
 
 | File | Size | Note |
 | --- | --- | --- |
-| `verification/acceptance-report.json` | 4.3 KB | Machine-readable acceptance gate results |
-| `verification/acceptance-report.md` | 1.4 KB | Human-readable acceptance gate results |
-| `verification/code-version.json` | 717 B |  |
+| `verification/acceptance-report.json` | 5.5 KB | Machine-readable acceptance gate results |
+| `verification/acceptance-report.md` | 1.6 KB | Human-readable acceptance gate results |
+| `verification/browser-e2e.log` | 780 B | Real headless-Chromium UI end-to-end test output |
+| `verification/code-version.json` | 769 B | Git commit, config fingerprint and tool versions |
+| `verification/evolution-smoke.log` | 727 B | Headless browser-evolution engine smoke test output |
 | `verification/parity-report.json` | 831 B | HTML/JS vs Python parity cases and tolerances |
 | `verification/parity.log` | 308 B | Node parity runner output |
+| `verification/prototype-lab.png` | 373.9 KB | Screenshot of the prototype lab at boot |
 | `verification/prototype-smoke.log` | 545 B | Headless prototype smoke test output |
 | `verification/unittest.log` | 7.3 KB | Full Python unittest output |
 

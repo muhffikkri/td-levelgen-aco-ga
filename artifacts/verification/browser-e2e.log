@@ -1,0 +1,22 @@
+$ node engine/scripts/browser_e2e.mjs
+
+PASS boot populates population
+PASS boot draws canvas
+PASS default path preview
+PASS new run chips
+PASS run spends budget â€” 80 / 80 evals
+PASS events stream grows â€” 36 rows
+PASS archive populated
+PASS pipeline counts update â€” 10 evaluated
+PASS pipeline archive count â€” 4 points
+PASS wave banner shown on deploy
+PASS playback advances â€” t 14.4 s
+PASS wave banner markup present
+PASS base HP updates â€” 100
+PASS playback resolves combat â€” spawned 93, killed 45, leaked 44
+PASS playback reports end reason â€” base_destroyed
+PASS sweep results table â€” 3 rows
+PASS sweep has hypervolume column
+PASS no runtime errors â€” clean
+
+ALL BROWSER E2E CHECKS PASSED

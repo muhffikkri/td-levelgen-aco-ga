@@ -31,6 +31,10 @@ DESCRIPTIONS = {
     "verification/unittest.log": "Full Python unittest output",
     "verification/parity.log": "Node parity runner output",
     "verification/prototype-smoke.log": "Headless prototype smoke test output",
+    "verification/evolution-smoke.log": "Headless browser-evolution engine smoke test output",
+    "verification/browser-e2e.log": "Real headless-Chromium UI end-to-end test output",
+    "verification/prototype-lab.png": "Screenshot of the prototype lab at boot",
+    "verification/code-version.json": "Git commit, config fingerprint and tool versions",
 }
 
 

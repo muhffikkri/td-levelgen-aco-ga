@@ -68,9 +68,10 @@ def main() -> None:
         "node_version": _node_version(),
         "matplotlib_version": _matplotlib_version(),
         "note": (
-            "Experiment raw/summary artifacts were produced from the tracked source "
-            "at this commit (the GA crossover fix); adding report/index files does "
-            "not change the search code or the recorded results."
+            "Experiment raw/summary artifacts were produced by the tracked Python "
+            "search code (including the GA crossover fix). The interactive browser "
+            "prototype and verification logs are additive: they do not change the "
+            "search code or the recorded A-D results."
         ),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)

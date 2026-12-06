@@ -68,6 +68,6 @@ test_one_second_between_enemies_in_batch (test_simulator.TestSpawnSchedule.test_
 test_wave_gap_between_waves (test_simulator.TestSpawnSchedule.test_wave_gap_between_waves) ... ok
 
 ----------------------------------------------------------------------
-Ran 66 tests in 11.903s
+Ran 66 tests in 25.451s
 
 OK

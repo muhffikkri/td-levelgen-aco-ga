@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-05T17:27:41.316053+00:00",
+  "generated_at_utc": "2026-12-06T01:56:19.434063+00:00",
   "all_gates_passed": true,
   "gates": [
     {
@@ -68,7 +68,7 @@
         "test_wave_gap_between_waves (test_simulator.TestSpawnSchedule.test_wave_gap_between_waves) ... ok",
         "",
         "----------------------------------------------------------------------",
-        "Ran 66 tests in 11.903s",
+        "Ran 66 tests in 25.451s",
         "",
         "OK"
       ]
@@ -98,8 +98,46 @@
         "",
         "ALL PROTOTYPE SMOKE CHECKS PASSED"
       ]
+    },
+    "evolution_smoke": {
+      "command": "node engine/scripts/evolution_smoke.mjs",
+      "returncode": 0,
+      "log": "artifacts/verification/evolution-smoke.log",
+      "tail": [
+        "PASS runToEnd returns result",
+        "PASS sweep rows \u00e2\u20ac\u201d 2 rows",
+        "PASS sweep summary \u00e2\u20ac\u201d 2 configs",
+        "PASS sweep reference front \u00e2\u20ac\u201d 2 points",
+        "",
+        "ALL EVOLUTION SMOKE CHECKS PASSED"
+      ]
+    },
+    "browser_e2e": {
+      "command": "node engine/scripts/browser_e2e.mjs",
+      "returncode": 0,
+      "log": "artifacts/verification/browser-e2e.log",
+      "tail": [
+        "PASS playback reports end reason \u00e2\u20ac\u201d base_destroyed",
+        "PASS sweep results table \u00e2\u20ac\u201d 3 rows",
+        "PASS sweep has hypervolume column",
+        "PASS no runtime errors \u00e2\u20ac\u201d clean",
+        "",
+        "ALL BROWSER E2E CHECKS PASSED"
+      ]
     }
   },
+  "extras": [
+    {
+      "name": "Evolution engine smoke",
+      "returncode": 0,
+      "log": "artifacts/verification/evolution-smoke.log"
+    },
+    {
+      "name": "Browser UI E2E (headless Chromium)",
+      "returncode": 0,
+      "log": "artifacts/verification/browser-e2e.log"
+    }
+  ],
   "parity_report": {
     "generated_by": "engine/scripts/parity_check.mjs",
     "cases": 8,

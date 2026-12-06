@@ -1,8 +1,9 @@
 """Run the implementation acceptance gates and record evidence.
 
-Executes the Python test suite, the Node HTML/Python parity check and the
-headless prototype smoke test, then writes a consolidated report.  This is
-evidence generation, not a substitute for reading the underlying logs.
+Executes the Python test suite, the Node HTML/Python parity check, the headless
+prototype smoke test, the browser evolution smoke test and (when a Chromium
+browser is available) the real-UI E2E check, then writes a consolidated report.
+This is evidence generation, not a substitute for reading the underlying logs.
 
 Run from the repository root:
 
@@ -64,6 +65,16 @@ def main() -> None:
     )
     parity = run(["node", "engine/scripts/parity_check.mjs"], VERIFY / "parity.log")
     smoke = run(["node", "engine/scripts/prototype_smoke.mjs"], VERIFY / "prototype-smoke.log")
+    evolution_smoke = run(
+        ["node", "engine/scripts/evolution_smoke.mjs"], VERIFY / "evolution-smoke.log"
+    )
+    browser_e2e = run(
+        ["node", "engine/scripts/browser_e2e.mjs"], VERIFY / "browser-e2e.log"
+    )
+    extras = [
+        ("Evolution engine smoke", evolution_smoke),
+        ("Browser UI E2E (headless Chromium)", browser_e2e),
+    ]
 
     parity_report = {}
     parity_path = VERIFY / "parity-report.json"
@@ -87,12 +98,26 @@ def main() -> None:
             }
         )
 
-    all_passed = all(g["passed"] for g in gates) and smoke["returncode"] == 0
+    all_passed = (
+        all(g["passed"] for g in gates)
+        and smoke["returncode"] == 0
+        and all(info["returncode"] == 0 for _, info in extras)
+    )
     report = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "all_gates_passed": all_passed,
         "gates": gates,
-        "commands": {"unittest": unittest, "parity": parity, "prototype_smoke": smoke},
+        "commands": {
+            "unittest": unittest,
+            "parity": parity,
+            "prototype_smoke": smoke,
+            "evolution_smoke": evolution_smoke,
+            "browser_e2e": browser_e2e,
+        },
+        "extras": [
+            {"name": name, "returncode": info["returncode"], "log": info["log"]}
+            for name, info in extras
+        ],
         "parity_report": parity_report,
     }
     (VERIFY / "acceptance-report.json").write_text(
@@ -120,8 +145,10 @@ def main() -> None:
         f"- Python tests: return code {unittest['returncode']} — log `{unittest['log']}`",
         f"- HTML/Python parity: return code {parity['returncode']} — log `{parity['log']}`",
         f"- Prototype smoke: return code {smoke['returncode']} — log `{smoke['log']}`",
-        "",
     ]
+    for name, info in extras:
+        lines.append(f"- {name}: return code {info['returncode']} — log `{info['log']}`")
+    lines.append("")
     (VERIFY / "acceptance-report.md").write_text("\n".join(lines), encoding="utf-8")
 
     print("\n".join(lines))

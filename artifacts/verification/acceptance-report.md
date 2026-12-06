@@ -1,6 +1,6 @@
 # Acceptance gate evidence
 
-Generated: 2026-12-05T17:27:41.316053+00:00
+Generated: 2026-12-06T01:56:19.434063+00:00
 
 Overall: **PASS**
 
@@ -20,3 +20,5 @@ Overall: **PASS**
 - Python tests: return code 0 — log `artifacts/verification/unittest.log`
 - HTML/Python parity: return code 0 — log `artifacts/verification/parity.log`
 - Prototype smoke: return code 0 — log `artifacts/verification/prototype-smoke.log`
+- Evolution engine smoke: return code 0 — log `artifacts/verification/evolution-smoke.log`
+- Browser UI E2E (headless Chromium): return code 0 — log `artifacts/verification/browser-e2e.log`
