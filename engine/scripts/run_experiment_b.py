@@ -15,16 +15,23 @@ from __future__ import annotations
 
 import sys
 
-from exp_common import EXPERIMENTS, FIGURES, environment_info, setup, write_json
+from exp_common import (
+    EXPERIMENTS,
+    FIGURES,
+    environment_info,
+    pilot_budget,
+    pilot_reference_point,
+    pilot_seeds,
+    setup,
+    write_json,
+)
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 from plot_utils import bar_with_error  # noqa: E402
 
-from td_levelgen.runner import REFERENCE_POINT, run_suite  # noqa: E402
+from td_levelgen.runner import run_suite  # noqa: E402
 
 SUITE = "B_ablation"
-SEEDS = [0, 1, 2, 3, 4]
-BUDGET = 300
 
 SPECS = [
     {"label": "hybrid_full", "method": "hybrid"},
@@ -43,19 +50,22 @@ DESCRIPTIONS = {
 
 def main() -> None:
     config, _root = setup()
+    seeds = pilot_seeds(config)
+    budget = pilot_budget(config)
+    reference = pilot_reference_point(config)
     out_dir = EXPERIMENTS / SUITE
-    print(f"Experiment B: {len(SPECS)} variants x {len(SEEDS)} seeds x {BUDGET} evals")
+    print(f"Experiment B: {len(SPECS)} variants x {len(seeds)} seeds x {budget} evals")
     result = run_suite(
-        config, SPECS, SEEDS, BUDGET, out_dir, SUITE, reference_point=REFERENCE_POINT
+        config, SPECS, seeds, budget, out_dir, SUITE, reference_point=reference
     )
 
     meta = environment_info(config)
     meta.update(
         {
             "suite": SUITE,
-            "seeds": SEEDS,
-            "budget": BUDGET,
-            "reference_point": list(REFERENCE_POINT),
+            "seeds": seeds,
+            "budget": budget,
+            "reference_point": list(reference),
             "reference_front_size": len(result["reference"]),
             "descriptions": DESCRIPTIONS,
             "note": "Reference front pooled over all B archives (pilot proxy).",

@@ -14,20 +14,27 @@ from __future__ import annotations
 
 import sys
 
-from exp_common import EXPERIMENTS, FIGURES, environment_info, setup, write_json
+from exp_common import (
+    EXPERIMENTS,
+    FIGURES,
+    environment_info,
+    pilot_budget,
+    pilot_reference_point,
+    pilot_seeds,
+    setup,
+    write_json,
+)
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 from plot_utils import line_series  # noqa: E402
 
-from td_levelgen.runner import REFERENCE_POINT, run_suite  # noqa: E402
+from td_levelgen.runner import run_suite  # noqa: E402
 
 SUITE = "C_sensitivity"
-SEEDS = [0, 1]
-BUDGET = 240
 
 # factor -> (param name, candidate values)
 GRID = {
-    "population": ("population_size", [30, 50, 100]),
+    "population": ("population_size", [20, 30, 50]),
     "crossover": ("ga_crossover", [0.6, 0.8, 0.9]),
     "mut_type": ("ga_mutation_type", [0.05, 0.1, 0.2]),
     "mut_count": ("ga_mutation_count", [0.05, 0.1, 0.2]),
@@ -39,6 +46,9 @@ GRID = {
 
 def main() -> None:
     config, _root = setup()
+    seeds = pilot_seeds(config)
+    budget = pilot_budget(config)
+    reference = pilot_reference_point(config)
     out_dir = EXPERIMENTS / SUITE
 
     specs = []
@@ -53,20 +63,20 @@ def main() -> None:
 
     print(
         f"Experiment C: {len(GRID)} factors, {len(specs)} configs x "
-        f"{len(SEEDS)} seeds x {BUDGET} evals"
+        f"{len(seeds)} seeds x {budget} evals"
     )
     result = run_suite(
-        config, specs, SEEDS, BUDGET, out_dir, SUITE, reference_point=REFERENCE_POINT
+        config, specs, seeds, budget, out_dir, SUITE, reference_point=reference
     )
 
     meta = environment_info(config)
     meta.update(
         {
             "suite": SUITE,
-            "seeds": SEEDS,
-            "budget": BUDGET,
+            "seeds": seeds,
+            "budget": budget,
             "grid": {k: {"param": v[0], "values": v[1]} for k, v in GRID.items()},
-            "reference_point": list(REFERENCE_POINT),
+            "reference_point": list(reference),
             "reference_front_size": len(result["reference"]),
             "note": (
                 "One-factor-at-a-time; budget fixed. Generations are controlled by "

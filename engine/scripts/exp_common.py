@@ -36,6 +36,26 @@ def environment_info(config: dict) -> dict:
     }
 
 
+def pilot_seeds(config: dict) -> list[int]:
+    """Pilot replication seeds, taken from the frozen config (not hardcoded)."""
+    research = config.get("research", {})
+    seeds = research.get("seeds")
+    if seeds:
+        return [int(s) for s in seeds]
+    return [int(research.get("default_seed", 0))]
+
+
+def pilot_budget(config: dict) -> int:
+    """Evaluation budget per run from the frozen config."""
+    return int(config["research"]["evaluation_budget"])
+
+
+def pilot_reference_point(config: dict) -> tuple[float, float]:
+    """Hypervolume reference point from the frozen config."""
+    point = config["research"]["reference_point"]
+    return (float(point[0]), float(point[1]))
+
+
 def write_json(path: Path, payload: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as fh:

@@ -1,5 +1,13 @@
 # Laporan Hasil Pilot — TD Level Generator (ACO–GA–NSGA-II)
 
+> **⚠ SUPERSEDED (2026-12-09).** Angka pada laporan ini dihasilkan **sebelum**
+> realignment engine ke preset `pilot-v0.1` (8 tower, aturan monotone-east,
+> budget 300, seed 0–4, reference point `(120, 5)`). Setelah commit realignment,
+> konfigurasi tower/path/ACO/GA berubah, sehingga artefak A–D di bawah **tidak
+> lagi merepresentasikan kode saat ini** dan wajib diregenerasi sebelum dikutip.
+> Preset aktif ada di `engine/configs/frozen_config.json`; gate acceptance dan
+> paritas terbaru ada di `artifacts/verification/`.
+
 > Status: **pilot / asumsi sementara**. Laporan ini hanya menyimpulkan hasil yang
 > benar-benar terukur pada artefak di `artifacts/`. Nilai yang belum disahkan
 > ditandai **TBD**, dan nilai operasional yang dipilih untuk menjalankan pilot

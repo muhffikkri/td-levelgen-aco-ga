@@ -14,17 +14,24 @@ from __future__ import annotations
 
 import sys
 
-from exp_common import EXPERIMENTS, FIGURES, environment_info, setup, write_json
+from exp_common import (
+    EXPERIMENTS,
+    FIGURES,
+    environment_info,
+    pilot_budget,
+    pilot_reference_point,
+    pilot_seeds,
+    setup,
+    write_json,
+)
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 from plot_utils import bar_with_error, scatter_fronts  # noqa: E402
 
 from td_levelgen.metrics import finite_points  # noqa: E402
-from td_levelgen.runner import REFERENCE_POINT, load_raw_runs, run_suite  # noqa: E402
+from td_levelgen.runner import load_raw_runs, run_suite  # noqa: E402
 
 SUITE = "A_algorithm_comparison"
-SEEDS = [0, 1, 2, 3, 4]
-BUDGET = 300
 
 SPECS = [
     {"label": "random", "method": "random"},
@@ -36,19 +43,22 @@ SPECS = [
 
 def main() -> None:
     config, _root = setup()
+    seeds = pilot_seeds(config)
+    budget = pilot_budget(config)
+    reference = pilot_reference_point(config)
     out_dir = EXPERIMENTS / SUITE
-    print(f"Experiment A: {len(SPECS)} methods x {len(SEEDS)} seeds x {BUDGET} evals")
+    print(f"Experiment A: {len(SPECS)} methods x {len(seeds)} seeds x {budget} evals")
     result = run_suite(
-        config, SPECS, SEEDS, BUDGET, out_dir, SUITE, reference_point=REFERENCE_POINT
+        config, SPECS, seeds, budget, out_dir, SUITE, reference_point=reference
     )
 
     meta = environment_info(config)
     meta.update(
         {
             "suite": SUITE,
-            "seeds": SEEDS,
-            "budget": BUDGET,
-            "reference_point": list(REFERENCE_POINT),
+            "seeds": seeds,
+            "budget": budget,
+            "reference_point": list(reference),
             "reference_front_size": len(result["reference"]),
             "note": "Reference front pooled over all A archives (pilot proxy).",
         }
@@ -82,7 +92,7 @@ def main() -> None:
         labels,
         [summary[l]["hypervolume_mean"] for l in labels],
         [summary[l]["hypervolume_std"] for l in labels],
-        "Hypervolume (reference point 120, 5)",
+        "Hypervolume (reference point %g, %g)" % reference,
         "Experiment A — mean hypervolume by method",
         FIGURES / "A_hypervolume.png",
     )
@@ -98,7 +108,7 @@ def main() -> None:
         labels,
         [summary[l]["runtime_mean"] for l in labels],
         [summary[l]["runtime_std"] for l in labels],
-        "Runtime per run (s, equal 300 evals)",
+        "Runtime per run (s, equal %d evals)" % budget,
         "Experiment A — mean runtime by method",
         FIGURES / "A_runtime.png",
     )

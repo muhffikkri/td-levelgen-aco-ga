@@ -16,7 +16,15 @@ import csv
 import sys
 from pathlib import Path
 
-from exp_common import EXPERIMENTS, FIGURES, environment_info, read_json, setup, write_json
+from exp_common import (
+    EXPERIMENTS,
+    FIGURES,
+    environment_info,
+    pilot_reference_point,
+    read_json,
+    setup,
+    write_json,
+)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plot_utils import scatter_fronts  # noqa: E402
@@ -28,7 +36,7 @@ from td_levelgen.metrics import (
     spacing,
     summarize,
 )
-from td_levelgen.runner import REFERENCE_POINT, load_raw_runs, representative_solutions  # noqa: E402
+from td_levelgen.runner import load_raw_runs, representative_solutions  # noqa: E402
 
 A_DIR = EXPERIMENTS / "A_algorithm_comparison"
 SUITE = "D_pareto_characteristics"
@@ -73,6 +81,7 @@ def solution_row(item: dict, kind: str) -> dict:
 
 def main() -> None:
     config, _root = setup()
+    reference = pilot_reference_point(config)
     out_dir = EXPERIMENTS / SUITE
     out_dir.mkdir(parents=True, exist_ok=True)
     if not A_DIR.exists():
@@ -89,7 +98,7 @@ def main() -> None:
     front = pareto_filter(points)
     ref = read_json(A_DIR / "config.json").get("reference_front", [])
 
-    hv = hypervolume_2d(front, REFERENCE_POINT)
+    hv = hypervolume_2d(front, reference)
     summary = summarize([p[0] for p in points])
 
     reps = representative_solutions(pooled)
@@ -118,7 +127,7 @@ def main() -> None:
         "pooled_solutions": len(points),
         "front_size": len(front),
         "hypervolume": hv,
-        "reference_point": list(REFERENCE_POINT),
+        "reference_point": list(reference),
         "spacing": spacing(front),
         "f1_stats": summary,
         "front": front,
