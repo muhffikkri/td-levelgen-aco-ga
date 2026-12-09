@@ -193,6 +193,19 @@
     if (info.internal_waypoints === 0 && path.length !== 2) {
       errors.push("inconsistent internal waypoint count");
     }
+
+    // Confirmed coverage quota: at least two unique in-range cells per tower.
+    const need = coverageQuota(config);
+    if (need > 0 && errors.length === 0) {
+      const counts = coverageCounts(all, config);
+      const records = towerRecords(config);
+      for (let i = 0; i < counts.length; i++) {
+        if (counts[i] < need) {
+          errors.push("tower " + records[i].id + " (" + records[i].type + ") covered by " +
+            counts[i] + " path cell(s), needs at least " + need);
+        }
+      }
+    }
     return { ok: errors.length === 0, errors: errors, info: info };
   }
 
@@ -217,30 +230,78 @@
     return [last[0], last[1]];
   }
 
-  function exposure(path, config, step) {
+  function towerRecords(config) {
+    const records = [];
+    (config.towers.layout || []).forEach(function (tower, index) {
+      const stats = config.towers.types[tower.type];
+      records.push({
+        index: index,
+        id: tower.id || "t" + (index + 1),
+        type: tower.type,
+        cell: [Number(tower.cell[0]), Number(tower.cell[1])],
+        range: Number(stats.range),
+        dps: towerDps(stats)
+      });
+    });
+    return records;
+  }
+
+  function coverageMasks(config) {
+    const width = Number(config.environment.grid.width);
+    const height = Number(config.environment.grid.height);
+    const masks = [];
+    towerRecords(config).forEach(function (tower) {
+      const mask = new Set();
+      const tx = tower.cell[0], ty = tower.cell[1], rng = tower.range;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const dx = x - tx, dy = y - ty;
+          if (Math.sqrt(dx * dx + dy * dy) <= rng + EPS) mask.add(x + "," + y);
+        }
+      }
+      masks.push(mask);
+    });
+    return masks;
+  }
+
+  function coverageQuota(config) {
+    return Number((config.path && config.path.coverage_min_cells_per_tower) || 0);
+  }
+
+  function coverageCounts(cells, config) {
+    const unique = new Set();
+    cells.forEach(function (c) { unique.add(c[0] + "," + c[1]); });
+    return coverageMasks(config).map(function (mask) {
+      let count = 0;
+      unique.forEach(function (key) { if (mask.has(key)) count += 1; });
+      return count;
+    });
+  }
+
+  function exposure(path, config) {
+    // Mean DPS-weighted geometric coverage of unique post-spawn cell centres,
+    // divided by the Manhattan path length.  Mirrors path.py::exposure.
     const info = pathInfo(path);
     if (info.total_length <= 0) return 0;
-    if (step == null) step = Number(config.objectives.exposure_sample_step);
-    const n = Math.max(1, Math.ceil(info.total_length / step));
-    const ds = info.total_length / n;
-    const towers = [];
-    (config.towers.layout || []).forEach(function (tower) {
-      const stats = config.towers.types[tower.type];
-      towers.push([tower.cell, Number(stats.range), towerDps(stats)]);
-    });
-    let total = 0;
-    for (let i = 0; i < n; i++) {
-      const p = positionAt(info, (i + 0.5) * ds);
-      let cov = 0;
-      for (let t = 0; t < towers.length; t++) {
-        const tx = towers[t][0][0], ty = towers[t][0][1];
-        const rng = towers[t][1], dps = towers[t][2];
-        const dx = p[0] - tx, dy = p[1] - ty;
-        if (Math.sqrt(dx * dx + dy * dy) <= rng + EPS) cov += dps;
-      }
-      total += cov;
+    const cells = pathCells(path).slice(1);
+    const seen = new Set();
+    const unique = [];
+    for (let i = 0; i < cells.length; i++) {
+      const key = cells[i][0] + "," + cells[i][1];
+      if (seen.has(key)) continue;
+      seen.add(key);
+      unique.push(cells[i]);
     }
-    return total / n;
+    const towers = towerRecords(config);
+    let total = 0;
+    for (let i = 0; i < unique.length; i++) {
+      const sx = unique[i][0], sy = unique[i][1];
+      for (let t = 0; t < towers.length; t++) {
+        const dx = sx - towers[t].cell[0], dy = sy - towers[t].cell[1];
+        if (Math.sqrt(dx * dx + dy * dy) <= towers[t].range + EPS) total += towers[t].dps;
+      }
+    }
+    return total / info.total_length;
   }
 
   function buildSpawnSchedule(waves, config) {
@@ -366,6 +427,8 @@
         killed: 0,
         leaked: 0,
         alive_at_end: 0,
+        unresolved: 0,
+        timed_out: false,
         duration: 0,
         end_reason: "infeasible_path",
         total_damage: 0,
@@ -503,6 +566,7 @@
 
     let aliveAtEnd = 0;
     for (let ei = 0; ei < enemies.length; ei++) if (enemies[ei].alive) aliveAtEnd += 1;
+    const unresolved = endReason === "timeout" ? aliveAtEnd : 0;
     const totalDamage = towers.reduce(function (s, t) { return s + t.damage_done; }, 0);
     const perType = {};
     typeKeys.forEach(function (k) {
@@ -530,6 +594,8 @@
       killed: killed,
       leaked: leaked,
       alive_at_end: aliveAtEnd,
+      unresolved: unresolved,
+      timed_out: endReason === "timeout",
       duration: now,
       end_reason: endReason,
       total_damage: totalDamage,
@@ -587,8 +653,27 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Monotone-east feasible path space for the prototype editor.        */
+  /* General orthogonal feasible path space (mirror of path.py).         */
   /* ------------------------------------------------------------------ */
+
+  function keyOf(c) { return c[0] + "," + c[1]; }
+
+  function compressWaypoints(points) {
+    const pts = points.map(function (c) { return [Number(c[0]), Number(c[1])]; });
+    if (pts.length <= 2) return pts;
+    const out = [pts[0]];
+    for (let i = 1; i < pts.length - 1; i++) {
+      const a = out[out.length - 1], b = pts[i], c = pts[i + 1];
+      const d1x = b[0] - a[0], d1y = b[1] - a[1];
+      const d2x = c[0] - b[0], d2y = c[1] - b[1];
+      const cross = d1x * d2y - d1y * d2x;
+      const dot = d1x * d2x + d1y * d2y;
+      if (cross === 0 && dot > 0) continue;
+      out.push(b);
+    }
+    out.push(pts[pts.length - 1]);
+    return out;
+  }
 
   function PathSpace(config, rng) {
     this.config = config;
@@ -597,181 +682,284 @@
     this.height = Number(config.environment.grid.height);
     this.spawn = [Number(config.environment.spawn[0]), Number(config.environment.spawn[1])];
     this.base = [Number(config.environment.base[0]), Number(config.environment.base[1])];
-    this.towers = {};
+    this.towers = new Set();
     const self = this;
-    (config.towers.layout || []).forEach(function (t) { self.towers[cellKey(t.cell)] = true; });
+    (config.towers.layout || []).forEach(function (t) { self.towers.add(keyOf(t.cell)); });
     this.kMin = Number(config.path.k_min);
     this.kMax = Number(config.path.k_max);
-    this.maxPairs = Math.max(0, Math.floor(this.kMax / 2));
-    this._memo = {};
+    this.need = coverageQuota(config);
+    this.masks = coverageMasks(config);
+    this._canonicalCache = null;
+    this._searchNodes = 0;
+    this._searchLimit = 400000;
   }
 
-  PathSpace.prototype.hClear = function (x1, x2, y) {
-    if (x1 > x2) { const tmp = x1; x1 = x2; x2 = tmp; }
-    if (y < 0 || y >= this.height || x1 < 0 || x2 >= this.width) return false;
-    for (let x = x1; x <= x2; x++) if (this.towers[cellKey([x, y])]) return false;
+  PathSpace.prototype.counts = function (cells) {
+    const unique = new Set();
+    cells.forEach(function (c) { unique.add(keyOf(c)); });
+    return this.masks.map(function (mask) {
+      let count = 0;
+      unique.forEach(function (key) { if (mask.has(key)) count += 1; });
+      return count;
+    });
+  };
+
+  PathSpace.prototype.countsAfter = function (counts, cells) {
+    const out = counts.slice();
+    const seen = new Set();
+    const self = this;
+    cells.forEach(function (c) {
+      const key = keyOf(c);
+      if (seen.has(key)) return;
+      seen.add(key);
+      for (let i = 0; i < self.masks.length; i++) if (self.masks[i].has(key)) out[i] += 1;
+    });
+    return out;
+  };
+
+  PathSpace.prototype.quotaOk = function (counts) {
+    for (let i = 0; i < counts.length; i++) if (counts[i] < this.need) return false;
     return true;
   };
 
-  PathSpace.prototype.vClear = function (x, y1, y2) {
-    if (y1 > y2) { const tmp = y1; y1 = y2; y2 = tmp; }
-    if (x < 0 || x >= this.width || y1 < 0 || y2 >= this.height) return false;
-    for (let y = y1; y <= y2; y++) if (this.towers[cellKey([x, y])]) return false;
-    return true;
-  };
-
-  PathSpace.prototype.crossesBase = function (x, yFrom, yTo) {
-    const bx = this.base[0], by = this.base[1];
-    if (x !== bx) return false;
-    if (yFrom === by && yTo !== by) return true;
-    if ((yFrom - by) * (yTo - by) < 0) return true;
+  PathSpace.prototype.pruneState = function (counts, visited) {
+    const blocked = new Set(this.towers);
+    visited.forEach(function (key) { blocked.add(key); });
+    for (let i = 0; i < counts.length; i++) {
+      if (counts[i] >= this.need) continue;
+      let potential = 0;
+      this.masks[i].forEach(function (key) { if (!blocked.has(key)) potential += 1; });
+      if (counts[i] + potential < this.need) return true;
+    }
     return false;
   };
 
-  PathSpace.prototype.pairValid = function (x, y, x2, y2) {
-    if (x2 <= x || x2 < 0 || x2 >= this.width || y2 < 0 || y2 >= this.height) return false;
-    if (y2 === y) return false;
-    if (!this.hClear(x, x2, y)) return false;
-    if (!this.vClear(x2, y, y2)) return false;
-    if (this.crossesBase(x2, y, y2)) return false;
-    return true;
+  PathSpace.prototype._segment = function (a, b) {
+    if (a[0] === b[0] && a[1] === b[1]) return null;
+    if (a[0] !== b[0] && a[1] !== b[1]) return null;
+    return segmentCells(a, b).slice(1);
   };
 
-  PathSpace.prototype.finishPossible = function (x, y) {
-    const bx = this.base[0], by = this.base[1];
-    if (x === bx && y === by) return true;
-    if (y !== by) return false;
-    if (x > bx) return false;
-    return this.hClear(x, bx, by);
-  };
-
-  PathSpace.prototype.reachable = function (x, y, pairsLeft) {
-    const key = x + "," + y + "," + pairsLeft;
-    if (Object.prototype.hasOwnProperty.call(this._memo, key)) return this._memo[key];
-    let result = false;
-    if (x === this.base[0] && y === this.base[1]) result = true;
-    else if (this.finishPossible(x, y)) result = true;
-    else if (pairsLeft <= 0) result = false;
-    else {
-      for (let x2 = x + 1; x2 < this.width && !result; x2++) {
-        for (let y2 = 0; y2 < this.height; y2++) {
-          if (!this.pairValid(x, y, x2, y2)) continue;
-          if (this.reachable(x2, y2, pairsLeft - 1)) { result = true; break; }
-        }
-      }
+  PathSpace.prototype.segment = function (current, target, visited) {
+    const cells = this._segment(current, target);
+    if (cells === null) return null;
+    for (let i = 0; i < cells.length; i++) {
+      const c = cells[i];
+      const key = keyOf(c);
+      if (c[0] < 0 || c[0] >= this.width || c[1] < 0 || c[1] >= this.height) return null;
+      if (this.towers.has(key)) return null;
+      if (visited.has(key)) return null;
+      if (c[0] === this.base[0] && c[1] === this.base[1] &&
+          !(target[0] === this.base[0] && target[1] === this.base[1])) return null;
     }
-    this._memo[key] = result;
-    return result;
+    return cells;
   };
 
-  PathSpace.prototype.candidateMoves = function (x, y, pairsLeft) {
+  PathSpace.prototype.waypointMoves = function (current, visited) {
     const moves = [];
-    if (pairsLeft <= 0) return moves;
-    for (let x2 = x + 1; x2 < this.width; x2++) {
-      for (let y2 = 0; y2 < this.height; y2++) {
-        if (!this.pairValid(x, y, x2, y2)) continue;
-        if (this.reachable(x2, y2, pairsLeft - 1)) moves.push([x2, y2]);
-      }
+    for (let x = 0; x < this.width; x++) {
+      const target = [x, current[1]];
+      if (target[0] === current[0] && target[1] === current[1]) continue;
+      if (this.segment(current, target, visited) !== null) moves.push(target);
+    }
+    for (let y = 0; y < this.height; y++) {
+      const target = [current[0], y];
+      if (target[0] === current[0] && target[1] === current[1]) continue;
+      if (this.segment(current, target, visited) !== null) moves.push(target);
     }
     return moves;
   };
 
-  PathSpace.prototype.pathFromActions = function (actions) {
-    const nodes = [this.spawn];
-    let current = this.spawn;
-    for (let i = 0; i < actions.length; i++) {
-      const action = actions[i];
-      if (action === null) {
-        if (current[1] !== this.base[1]) throw new Error("finish action requires base row");
-        if (current[0] !== this.base[0] || current[1] !== this.base[1]) nodes.push(this.base);
-        current = this.base;
-        continue;
+  PathSpace.prototype._bfsTail = function (current, visited) {
+    if (current[0] === this.base[0] && current[1] === this.base[1]) return [];
+    const blocked = new Set(this.towers);
+    visited.forEach(function (k) { blocked.add(k); });
+    blocked.delete(keyOf(current));
+    blocked.delete(keyOf(this.base));
+    const queue = [current];
+    const parent = new Map();
+    parent.set(keyOf(current), null);
+    let found = false;
+    while (queue.length) {
+      const cell = queue.shift();
+      if (cell[0] === this.base[0] && cell[1] === this.base[1]) { found = true; break; }
+      const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (let d = 0; d < dirs.length; d++) {
+        const nxt = [cell[0] + dirs[d][0], cell[1] + dirs[d][1]];
+        const nk = keyOf(nxt);
+        if (parent.has(nk)) continue;
+        if (nxt[0] < 0 || nxt[0] >= this.width || nxt[1] < 0 || nxt[1] >= this.height) continue;
+        if (blocked.has(nk)) continue;
+        parent.set(nk, cell);
+        queue.push(nxt);
       }
-      const x2 = action[0], y2 = action[1];
-      const elbow = [x2, current[1]];
-      if (elbow[0] !== nodes[nodes.length - 1][0] || elbow[1] !== nodes[nodes.length - 1][1]) nodes.push(elbow);
-      const corner = [x2, y2];
-      if (corner[0] !== nodes[nodes.length - 1][0] || corner[1] !== nodes[nodes.length - 1][1]) nodes.push(corner);
-      current = corner;
     }
-    if (current[0] !== this.base[0] || current[1] !== this.base[1]) {
-      if (current[1] !== this.base[1]) throw new Error("action sequence does not reach base row");
-      nodes.push(this.base);
+    if (!found) return null;
+    const cells = [];
+    let cursor = this.base.slice();
+    while (cursor !== null) {
+      cells.push(cursor);
+      cursor = parent.get(keyOf(cursor));
     }
-    const clean = [];
-    for (let i = 0; i < nodes.length; i++) {
-      const c = nodes[i];
-      const p = clean[clean.length - 1];
-      if (!p || p[0] !== c[0] || p[1] !== c[1]) clean.push(c);
+    cells.reverse();
+    if (cells[0][0] !== current[0] || cells[0][1] !== current[1]) return null;
+    const waypoints = [cells[0]];
+    for (let i = 1; i < cells.length - 1; i++) {
+      const prev = cells[i - 1], here = cells[i], nxt = cells[i + 1];
+      const d1 = [here[0] - prev[0], here[1] - prev[1]];
+      const d2 = [nxt[0] - here[0], nxt[1] - here[1]];
+      if (d1[0] !== d2[0] || d1[1] !== d2[1]) waypoints.push(here);
     }
-    return clean;
+    waypoints.push(cells[cells.length - 1]);
+    return waypoints.slice(1);
+  };
+
+  PathSpace.prototype.finishFrom = function (nodes, visited, counts) {
+    if (!this.quotaOk(this.countsAfter(counts, [this.base]))) return null;
+    const tail = this._bfsTail(nodes[nodes.length - 1], visited);
+    if (tail === null) return null;
+    const path = compressWaypoints(nodes.concat(tail));
+    return validatePath(path, this.config, false).ok ? path : null;
+  };
+
+  PathSpace.prototype.coverageGain = function (counts, cells) {
+    const next = this.countsAfter(counts, cells);
+    let gain = 0;
+    for (let i = 0; i < counts.length; i++) {
+      if (counts[i] < this.need) gain += Math.max(0, Math.min(this.need, next[i]) - counts[i]);
+    }
+    return gain;
   };
 
   PathSpace.prototype.randomPath = function (maxAttempts) {
     maxAttempts = maxAttempts || 120;
+    const rng = this.rng;
+    const self = this;
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
-      const actions = [];
-      let x = this.spawn[0], y = this.spawn[1];
-      let pairsLeft = this.maxPairs;
-      let ok = true;
-      for (let step = 0; step < this.maxPairs + 2; step++) {
-        if (x === this.base[0] && y === this.base[1]) break;
-        const moves = this.candidateMoves(x, y, pairsLeft);
-        const canFinish = this.finishPossible(x, y);
-        if (canFinish && (moves.length === 0 || this.rng() < 0.38)) {
-          actions.push(null);
-          x = this.base[0]; y = this.base[1];
+      let nodes = [this.spawn.slice()];
+      let visited = new Set([keyOf(this.spawn)]);
+      let counts = this.counts(nodes);
+      while (true) {
+        const internal = nodes.length - 1;
+        if (internal >= this.kMin && this.quotaOk(this.countsAfter(counts, [this.base]))) {
+          if (rng() < 0.45 || internal >= this.kMax) {
+            const finished = this.finishFrom(nodes, visited, counts);
+            if (finished !== null) return finished;
+          }
+        }
+        if (internal >= this.kMax) break;
+        const moves = this.waypointMoves(nodes[nodes.length - 1], visited);
+        if (!moves.length) {
+          const finished = this.finishFrom(nodes, visited, counts);
+          if (finished !== null) return finished;
           break;
         }
-        if (!moves.length) { ok = false; break; }
-        const move = moves[Math.floor(this.rng() * moves.length)];
-        actions.push(move);
-        x = move[0]; y = move[1];
-        pairsLeft -= 1;
+        const scored = [];
+        for (let i = 0; i < moves.length; i++) {
+          const segment = this.segment(nodes[nodes.length - 1], moves[i], visited);
+          if (segment === null) continue;
+          const newCounts = this.countsAfter(counts, segment);
+          let gain = 0;
+          for (let k = 0; k < counts.length; k++) {
+            if (counts[k] < this.need) gain += Math.max(0, Math.min(this.need, newCounts[k]) - counts[k]);
+          }
+          const dist = Math.abs(moves[i][0] - this.base[0]) + Math.abs(moves[i][1] - this.base[1]);
+          scored.push({ gain: gain, dist: dist, r: rng(), move: moves[i], segment: segment, counts: newCounts });
+        }
+        if (!scored.length) break;
+        let choice;
+        if (!this.quotaOk(counts)) {
+          let bestGain = -Infinity;
+          for (let i = 0; i < scored.length; i++) bestGain = Math.max(bestGain, scored[i].gain);
+          let pool = scored.filter(function (s) { return s.gain === bestGain; });
+          if (bestGain === 0) pool = scored;
+          choice = pool[Math.floor(rng() * pool.length)];
+        } else {
+          scored.sort(function (a, b) { return (a.dist - b.dist) || (a.r - b.r); });
+          const window = scored.slice(0, Math.min(6, scored.length));
+          choice = window[Math.floor(rng() * window.length)];
+        }
+        nodes = nodes.concat([choice.move]);
+        choice.segment.forEach(function (c) { visited.add(keyOf(c)); });
+        counts = choice.counts;
       }
-      if (!ok) continue;
-      try {
-        const path = this.pathFromActions(actions);
-        if (validatePath(path, this.config, true).ok) return path;
-      } catch (err) { /* retry */ }
+      const finished = this.finishFrom(nodes, visited, counts);
+      if (finished !== null) return finished;
     }
     return this.canonicalPath();
   };
 
   PathSpace.prototype.canonicalPath = function () {
-    const path = this._canonical(this.spawn[0], this.spawn[1], this.maxPairs);
-    if (!path) throw new Error("no feasible path exists in the configured path space");
-    return path;
+    if (this._canonicalCache !== null) return this._canonicalCache;
+    this._searchNodes = 0;
+    const result = this._search(
+      [this.spawn.slice()],
+      new Set([keyOf(this.spawn)]),
+      this.counts([this.spawn])
+    );
+    if (result === null) throw new Error("no feasible path satisfies the coverage quota");
+    this._canonicalCache = result;
+    return result;
   };
 
-  PathSpace.prototype._canonical = function (x, y, pairsLeft) {
-    if (x === this.base[0] && y === this.base[1]) return [this.base];
-    if (this.finishPossible(x, y)) return [[x, y], this.base];
-    if (pairsLeft <= 0) return null;
-    const moves = this.candidateMoves(x, y, pairsLeft);
-    moves.sort(function (a, b) {
-      const da = Math.abs(a[1] - 7), db = Math.abs(b[1] - 7);
-      if (da !== db) return da - db;
-      return b[0] - a[0];
-    });
+  PathSpace.prototype._search = function (nodes, visited, counts) {
+    this._searchNodes += 1;
+    if (this._searchNodes > this._searchLimit) return null;
+    const internal = nodes.length - 1;
+    if (internal >= this.kMin) {
+      const finished = this.finishFrom(nodes, visited, counts);
+      if (finished !== null) return finished;
+    }
+    if (internal >= this.kMax) return null;
+    const moves = this.waypointMoves(nodes[nodes.length - 1], visited);
+    if (!moves.length) return null;
+    const scored = [];
     for (let i = 0; i < moves.length; i++) {
-      const x2 = moves[i][0], y2 = moves[i][1];
-      const tail = this._canonical(x2, y2, pairsLeft - 1);
-      if (!tail) continue;
-      const fragment = [[x, y]];
-      const elbow = [x2, y];
-      if (elbow[0] !== fragment[fragment.length - 1][0] || elbow[1] !== fragment[fragment.length - 1][1]) fragment.push(elbow);
-      const corner = [x2, y2];
-      if (corner[0] !== fragment[fragment.length - 1][0] || corner[1] !== fragment[fragment.length - 1][1]) fragment.push(corner);
-      for (let t = 0; t < tail.length; t++) {
-        const c = tail[t];
-        const last = fragment[fragment.length - 1];
-        if (c[0] !== last[0] || c[1] !== last[1]) fragment.push(c);
+      const segment = this.segment(nodes[nodes.length - 1], moves[i], visited);
+      if (segment === null) continue;
+      const newCounts = this.countsAfter(counts, segment);
+      const newVisited = new Set(visited);
+      segment.forEach(function (c) { newVisited.add(keyOf(c)); });
+      if (this.pruneState(newCounts, newVisited)) continue;
+      let gain = 0;
+      for (let k = 0; k < counts.length; k++) {
+        if (counts[k] < this.need) gain += Math.max(0, Math.min(this.need, newCounts[k]) - counts[k]);
       }
-      return fragment;
+      const dist = Math.abs(moves[i][0] - this.base[0]) + Math.abs(moves[i][1] - this.base[1]);
+      scored.push({
+        gain: gain, dist: dist, y: moves[i][1], x: moves[i][0],
+        move: moves[i], segment: segment, counts: newCounts, visited: newVisited
+      });
+    }
+    scored.sort(function (a, b) {
+      if (a.gain !== b.gain) return b.gain - a.gain;
+      if (a.dist !== b.dist) return a.dist - b.dist;
+      if (a.y !== b.y) return a.y - b.y;
+      return a.x - b.x;
+    });
+    for (let i = 0; i < scored.length; i++) {
+      const s = scored[i];
+      const result = this._search(nodes.concat([s.move]), s.visited, s.counts);
+      if (result !== null) return result;
     }
     return null;
   };
+
+  PathSpace.prototype.allPathsSample = function (n) {
+    const seen = new Set();
+    const out = [];
+    let attempts = 0;
+    while (out.length < n && attempts < n * 20) {
+      attempts += 1;
+      const path = this.randomPath();
+      const key = path.map(keyOf).join(";");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(path);
+    }
+    return out;
+  };
+
 
   return {
     EPS: EPS,
@@ -784,6 +972,10 @@
     positionAt: positionAt,
     exposure: exposure,
     computeExposure: exposure,
+    coverageMasks: coverageMasks,
+    coverageCounts: coverageCounts,
+    coverageQuota: coverageQuota,
+    towerRecords: towerRecords,
     buildSpawnSchedule: buildSpawnSchedule,
     simulate: simulate,
     evaluate: evaluate,

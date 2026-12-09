@@ -18,7 +18,7 @@
     <div class="status-chips">
       <span class="chip" id="chip-method">hybrid</span>
       <span class="chip" id="chip-gen">gen 0</span>
-      <span class="chip" id="chip-evals">0 / 300 evals</span>
+      <span class="chip" id="chip-evals">0 / 1530 evals</span>
       <span class="chip" id="chip-archive">archive 0</span>
       <span class="chip ok" id="chip-state">ready</span>
     </div>
@@ -108,10 +108,10 @@
               <option value="random">Random search + Pareto</option>
             </select>
           </label>
-          <label>Seed <input id="p-seed" type="number" value="1" min="0" step="1" /></label>
-          <label>Population <input id="p-population" type="number" value="20" min="2" max="200" step="1" /></label>
-          <label>Evaluations <input id="p-evaluations" type="number" value="300" min="20" max="20000" step="10" /></label>
-          <label>Archive max <input id="p-archive" type="number" value="200" min="4" max="2000" step="1" /></label>
+          <label>Seed <input id="p-seed" type="number" value="0" min="0" step="1" /></label>
+          <label>Population <input id="p-population" type="number" value="30" min="2" max="200" step="1" /></label>
+          <label>Evaluations <input id="p-evaluations" type="number" value="1530" min="20" max="20000" step="10" /></label>
+          <label>Archive max <input id="p-archive" type="number" value="100" min="4" max="2000" step="1" /></label>
         </div>
         <details id="advanced">
           <summary>Operator parameters</summary>
@@ -121,7 +121,7 @@
             <label>ACO ρ <input id="p-rho" type="number" value="0.2" min="0" max="1" step="0.05" /></label>
             <label>ACO q <input id="p-q" type="number" value="1.0" min="0.01" max="100" step="0.1" /></label>
             <label>Crossover <input id="p-crossover" type="number" value="0.8" min="0" max="1" step="0.05" /></label>
-            <label>Mutation type <input id="p-muttype" type="number" value="0.05" min="0" max="1" step="0.01" /></label>
+            <label>Mutation type <input id="p-muttype" type="number" value="0.1" min="0" max="1" step="0.01" /></label>
             <label>Mutation count <input id="p-mutcount" type="number" value="0.1" min="0" max="1" step="0.01" /></label>
           </div>
         </details>
@@ -131,7 +131,7 @@
           <button id="btn-step2" class="btn">Step</button>
         </div>
         <div class="progress"><i id="progress-fill"></i></div>
-        <div class="progress-label" id="progress-label">0 / 300 evaluations</div>
+        <div class="progress-label" id="progress-label">0 / 1530 evaluations</div>
         <p class="note">The browser engine mirrors the Python operators, but its seeded mulberry32 RNG is not Python's Mersenne Twister. Runs are deterministic per seed; the formal A–D numbers come from Python.</p>
       </section>
 
@@ -180,7 +180,7 @@
               <option value="mutation">Mutation pressure</option>
             </select>
           </label>
-          <label>Seeds <input id="sweep-seeds" value="1,2" /></label>
+          <label>Seeds <input id="sweep-seeds" value="0,1,2" /></label>
           <label>Budget <input id="sweep-budget" type="number" value="120" min="40" max="1200" step="10" /></label>
           <button id="btn-sweep" class="btn">Run sweep</button>
         </div>

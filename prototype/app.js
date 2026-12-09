@@ -179,16 +179,16 @@
   function readParams() {
     return {
       method: $("p-method").value,
-      seed: Math.floor(readNumber("p-seed", 1, 0, 1e9)),
-      population: Math.floor(readNumber("p-population", 20, 2, 200)),
-      evaluations: Math.floor(readNumber("p-evaluations", 300, 20, 20000)),
-      archiveMax: Math.floor(readNumber("p-archive", 200, 4, 2000)),
+      seed: Math.floor(readNumber("p-seed", 0, 0, 1e9)),
+      population: Math.floor(readNumber("p-population", 30, 2, 200)),
+      evaluations: Math.floor(readNumber("p-evaluations", 1530, 20, 20000)),
+      archiveMax: Math.floor(readNumber("p-archive", 100, 4, 2000)),
       acoAlpha: readNumber("p-alpha", 1, 0, 8),
       acoBeta: readNumber("p-beta", 2, 0, 8),
       acoRho: readNumber("p-rho", 0.2, 0, 1),
       acoQ: readNumber("p-q", 1, 0.01, 100),
       crossover: readNumber("p-crossover", 0.8, 0, 1),
-      mutType: readNumber("p-muttype", 0.05, 0, 1),
+      mutType: readNumber("p-muttype", 0.1, 0, 1),
       mutCount: readNumber("p-mutcount", 0.1, 0, 1)
     };
   }
@@ -1059,7 +1059,11 @@
       }
     }
 
-    drawScene(ts);
+    // Draw on the same clock used to stamp projectile/particle `born` values
+    // (performance.now).  The requestAnimationFrame timestamp can diverge from
+    // that clock (notably in headless drivers), which would make `now - born`
+    // negative and produce illegal negative canvas radii.
+    drawScene(performance.now());
     requestAnimationFrame(loop);
   }
 
@@ -1640,16 +1644,16 @@
     },
     population: function () {
       return [
-        { label: "μ 10", method: "hybrid", overrides: { population: 10 } },
-        { label: "μ 20", method: "hybrid", overrides: { population: 20 } },
-        { label: "μ 40", method: "hybrid", overrides: { population: 40 } }
+        { label: "μ 15", method: "hybrid", overrides: { population: 15 } },
+        { label: "μ 30", method: "hybrid", overrides: { population: 30 } },
+        { label: "μ 60", method: "hybrid", overrides: { population: 60 } }
       ];
     },
     mutation: function () {
       return [
-        { label: "light mutation", method: "hybrid", overrides: { mutType: 0.02, mutCount: 0.05 } },
-        { label: "default mutation", method: "hybrid", overrides: { mutType: 0.05, mutCount: 0.1 } },
-        { label: "heavy mutation", method: "hybrid", overrides: { mutType: 0.15, mutCount: 0.25 } }
+        { label: "light mutation", method: "hybrid", overrides: { mutType: 0.05, mutCount: 0.05 } },
+        { label: "default mutation", method: "hybrid", overrides: { mutType: 0.1, mutCount: 0.1 } },
+        { label: "heavy mutation", method: "hybrid", overrides: { mutType: 0.2, mutCount: 0.25 } }
       ];
     }
   };

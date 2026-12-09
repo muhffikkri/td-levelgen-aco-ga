@@ -6,7 +6,8 @@ PASS frozen_empty_batches
 PASS no_tower_batch_overlap
 PASS no_tower_empty_level
 PASS frozen_splash_cluster
+PASS timeout_unresolved
 PASS invalid_diagonal_path
 PASS invalid_tower_crossing
 
-8/8 parity cases passed (atol 0.000001)
+9/9 parity cases passed (atol 0.000001)

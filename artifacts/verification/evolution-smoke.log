@@ -9,12 +9,12 @@ PASS initial population size â€” 8 individuals
 PASS initial archive populated â€” 2 archive
 PASS budget consumed â€” 40 / 40
 PASS generations recorded â€” 4 generations
-PASS final archive non-empty â€” 1 points
-PASS hypervolume non-decreasing â€” 3033.95 -> 3797.86
-PASS archive paths valid â€” 1/1
+PASS final archive non-empty â€” 4 points
+PASS hypervolume non-decreasing â€” 3070.52 -> 4034.04
+PASS archive paths valid â€” 4/4
 PASS runToEnd returns result
 PASS sweep rows â€” 2 rows
 PASS sweep summary â€” 2 configs
-PASS sweep reference front â€” 2 points
+PASS sweep reference front â€” 3 points
 
 ALL EVOLUTION SMOKE CHECKS PASSED

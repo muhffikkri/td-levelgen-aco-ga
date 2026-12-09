@@ -40,17 +40,17 @@ function check(name, cond, detail) {
 }
 
 check("config loaded", !!config && config.environment.grid.width === 15);
-check("tower roster is 8", config.towers.layout.length === 8);
+check("tower roster is 9", config.towers.layout.length === 9);
 
 const space = new sim.PathSpace(config, mulberry32(7));
 const canonical = space.canonicalPath();
-const canonicalVal = sim.validatePath(canonical, config, true);
-check("canonical path valid & monotone", canonicalVal.ok, canonical.length + " waypoints");
+const canonicalVal = sim.validatePath(canonical, config, false);
+check("canonical path valid", canonicalVal.ok, canonical.length + " waypoints");
 
 let randomOk = 0;
 for (let i = 0; i < 30; i++) {
   const p = new sim.PathSpace(config, mulberry32(100 + i)).randomPath();
-  if (sim.validatePath(p, config, true).ok) randomOk += 1;
+  if (sim.validatePath(p, config, false).ok) randomOk += 1;
 }
 check("random paths valid", randomOk === 30, randomOk + "/30");
 

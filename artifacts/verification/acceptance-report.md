@@ -1,6 +1,6 @@
 # Acceptance gate evidence
 
-Generated: 2026-12-06T01:56:19.434063+00:00
+Generated: 2026-12-09T15:59:17.546606+00:00
 
 Overall: **PASS**
 
@@ -13,7 +13,7 @@ Overall: **PASS**
 | 5 | Two objectives computed with correct (minimisation) direction | `engine/tests/test_objectives_algorithms.py` | PASS |
 | 6 | NSGA-II dominance/crowding/archive nondominated; pheromone from archive | `engine/tests/test_objectives_algorithms.py + engine/td_levelgen/algorithms.py` | PASS |
 | 7 | Same seed+config deterministic | `engine/tests/test_objectives_algorithms.py` | PASS |
-| 8 | HTML and Python reference cases align | `engine/tests/reference_cases.json + engine/scripts/parity_check.mjs` | PASS (8/8 cases) |
+| 8 | HTML and Python reference cases align | `engine/tests/reference_cases.json + engine/scripts/parity_check.mjs` | PASS (9/9 cases) |
 
 ## Command results
 

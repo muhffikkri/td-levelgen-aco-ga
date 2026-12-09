@@ -94,57 +94,120 @@
   }
 
   function repairWaves(waves, config, rng, report) {
+    // Deterministic pilot repair, mirroring engine/td_levelgen/ga.py.
     const maxCount = Number(config.waves.max_count_per_batch);
+    const minWave = Number(config.waves.min_total_per_wave != null ? config.waves.min_total_per_wave : 1);
+    const maxWave = Number(config.waves.max_total_per_wave != null ? config.waves.max_total_per_wave : 20);
     const maxTotal = Number(config.waves.max_total_enemies);
     const minTotal = Number(config.waves.min_total_enemies || 0);
+    const waveCount = Number(config.waves.count || 5);
+    const slotsPerWave = Number(config.waves.batches_per_wave || 3);
     const slots = [];
-    for (let wi = 0; wi < waves.length; wi++) {
-      for (let bi = 0; bi < waves[wi].length; bi++) {
-        const b = waves[wi][bi];
+    for (let wi = 0; wi < waveCount; wi++) {
+      const wave = waves[wi] || [];
+      for (let bi = 0; bi < slotsPerWave; bi++) {
+        const b = wave[bi] || { type: "B", count: 0 };
         const type = TYPES.indexOf(b.type) >= 0 ? b.type : "B";
         slots.push([type, Math.max(0, Math.min(maxCount, Math.floor(b.count)))]);
       }
     }
-    let total = slots.reduce(function (s, slot) { return s + slot[1]; }, 0);
-    const before = total;
-    let changed = false;
+    const before = slots.reduce(function (s, slot) { return s + slot[1]; }, 0);
 
-    while (total > maxTotal) {
-      const cand = [];
-      for (let i = 0; i < slots.length; i++) if (slots[i][1] > 0) cand.push(i);
-      if (!cand.length) break;
-      const idx = cand[randInt(rng, 0, cand.length - 1)];
-      slots[idx][1] -= 1;
-      total -= 1;
-      changed = true;
+    function waveTotal(wi) {
+      let sum = 0;
+      for (let o = 0; o < slotsPerWave; o++) sum += slots[wi * slotsPerWave + o][1];
+      return sum;
     }
 
-    let guard = 0;
-    while (total < minTotal && guard < minTotal * 20) {
-      guard += 1;
-      const cand = [];
-      for (let i = 0; i < slots.length; i++) if (slots[i][1] < maxCount) cand.push(i);
-      if (!cand.length) break;
-      const idx = cand[randInt(rng, 0, cand.length - 1)];
-      slots[idx][1] += 1;
-      total += 1;
-      changed = true;
+    // 1) Per-slot clamp already applied on construction.
+    // 2) / 3) Per-wave bounds.
+    for (let wi = 0; wi < waveCount; wi++) {
+      const start = wi * slotsPerWave;
+      let total = waveTotal(wi);
+      if (total < minWave) {
+        slots[start][1] = Math.max(slots[start][1], minWave);
+        total = waveTotal(wi);
+      }
+      if (total > maxWave) {
+        for (let offset = slotsPerWave - 1; offset >= 0 && total > maxWave; offset--) {
+          const index = start + offset;
+          while (total > maxWave && slots[index][1] > 0) {
+            slots[index][1] -= 1;
+            total -= 1;
+          }
+        }
+      }
+    }
+
+    let total = slots.reduce(function (s, slot) { return s + slot[1]; }, 0);
+
+    // 4) Level minimum: round-robin forward over wave/slot order.
+    if (total < minTotal) {
+      let guard = 0;
+      while (total < minTotal && guard < 100000) {
+        guard += 1;
+        let progressed = false;
+        for (let wi = 0; wi < waveCount && total < minTotal; wi++) {
+          const start = wi * slotsPerWave;
+          let wave = waveTotal(wi);
+          for (let offset = 0; offset < slotsPerWave; offset++) {
+            if (total >= minTotal) break;
+            const index = start + offset;
+            if (slots[index][1] >= maxCount) continue;
+            if (wave >= maxWave) continue;
+            slots[index][1] += 1;
+            wave += 1;
+            total += 1;
+            progressed = true;
+          }
+        }
+        if (!progressed) break;
+      }
+    }
+
+    // 5) Level maximum: round-robin reverse over wave/slot order.
+    if (total > maxTotal) {
+      let guard = 0;
+      while (total > maxTotal && guard < 100000) {
+        guard += 1;
+        let progressed = false;
+        for (let wi = waveCount - 1; wi >= 0 && total > maxTotal; wi--) {
+          const start = wi * slotsPerWave;
+          let wave = waveTotal(wi);
+          for (let offset = slotsPerWave - 1; offset >= 0; offset--) {
+            if (total <= maxTotal) break;
+            const index = start + offset;
+            if (slots[index][1] <= 0) continue;
+            if (wave <= minWave) continue;
+            slots[index][1] -= 1;
+            wave -= 1;
+            total -= 1;
+            progressed = true;
+          }
+        }
+        if (!progressed) break;
+      }
+    }
+
+    for (let i = 0; i < slots.length; i++) {
+      slots[i][1] = Math.max(0, Math.min(maxCount, slots[i][1]));
     }
 
     const out = [];
     let k = 0;
-    for (let wi = 0; wi < 5; wi++) {
+    for (let wi = 0; wi < waveCount; wi++) {
       const row = [];
-      for (let bi = 0; bi < 3; bi++) {
+      for (let bi = 0; bi < slotsPerWave; bi++) {
         const slot = slots[k++];
         row.push({ type: slot[1] > 0 ? slot[0] : "B", count: slot[1] });
       }
       out.push(row);
     }
+    const after = slots.reduce(function (s, slot) { return s + slot[1]; }, 0);
     if (report) {
-      report.changed = changed || total !== before;
+      report.changed = after !== before;
       report.before = before;
-      report.after = total;
+      report.after = after;
     }
     return out;
   }
@@ -152,10 +215,12 @@
   function randomWaves(rng, config, emptyProbability) {
     const emptyProb = emptyProbability == null ? 0.28 : emptyProbability;
     const maxCount = Number(config.waves.max_count_per_batch);
+    const waveCount = Number(config.waves.count || 5);
+    const slotsPerWave = Number(config.waves.batches_per_wave || 3);
     const waves = [];
-    for (let wi = 0; wi < 5; wi++) {
+    for (let wi = 0; wi < waveCount; wi++) {
       const row = [];
-      for (let bi = 0; bi < 3; bi++) {
+      for (let bi = 0; bi < slotsPerWave; bi++) {
         if (rng() < emptyProb) {
           row.push({ type: "B", count: 0 });
           continue;
@@ -182,6 +247,8 @@
 
   function cloneBatch(b) { return { type: b.type, count: b.count }; }
 
+  const COUNT_DELTAS = [-3, -2, -1, 1, 2, 3];
+
   function mutateWaves(waves, config, rng, pType, pCount) {
     const maxCount = Number(config.waves.max_count_per_batch);
     const out = [];
@@ -196,18 +263,14 @@
           type = randChoice(rng, choices);
         }
         if (rng() < pCount) {
-          if (count === 0 && rng() < 0.5) {
-            count = randInt(rng, 1, Math.min(5, maxCount));
-          } else {
-            const delta = randChoice(rng, [-2, -1, 1, 2]);
-            count = Math.max(0, Math.min(maxCount, count + delta));
-          }
+          const delta = randChoice(rng, COUNT_DELTAS);
+          count = Math.max(0, Math.min(maxCount, count + delta));
         }
         row.push({ type: count > 0 ? type : "B", count: count });
       }
       out.push(row);
     }
-    return out;
+    return repairWaves(out, config, rng);
   }
 
   /* ------------------------------------------------------------------ */
@@ -475,6 +538,8 @@
   /* ACO path builder (mirror of aco.py)                                 */
   /* ------------------------------------------------------------------ */
 
+  function ckey(c) { return c[0] + "," + c[1]; }
+
   function ACO(space, config, rng, alpha, beta, rho, q) {
     this.space = space;
     this.config = config;
@@ -483,121 +548,107 @@
     this.beta = Number(beta);
     this.rho = Number(rho);
     this.q = Number(q);
+    const r = config.research || {};
+    this.tauInit = Number(r.aco_tau_init != null ? r.aco_tau_init : 1.0);
+    this.tauMin = Number(r.aco_tau_min != null ? r.aco_tau_min : 1e-6);
+    this.tauMax = Number(r.aco_tau_max != null ? r.aco_tau_max : 10.0);
+    this.maxSteps = Number(r.aco_max_steps != null ? r.aco_max_steps : 100);
     this.tau = new Map();
-    this.coverage = [];
-    this._buildCoverage();
   }
 
-  ACO.prototype._buildCoverage = function () {
-    const w = this.space.width, h = this.space.height;
-    const towers = [];
-    const layout = this.config.towers.layout || [];
-    for (let i = 0; i < layout.length; i++) {
-      const t = layout[i];
-      const stats = this.config.towers.types[t.type];
-      towers.push([t.cell, Number(stats.range), Number(stats.damage) * Number(stats.fire_rate)]);
+  ACO.prototype._edgeKey = function (a, b) {
+    return a[0] + "," + a[1] + ">" + b[0] + "," + b[1];
+  };
+
+  ACO.prototype._tau = function (a, b) {
+    const key = this._edgeKey(a, b);
+    return this.tau.has(key) ? this.tau.get(key) : this.tauInit;
+  };
+
+  ACO.prototype._depositEdge = function (a, b, amount) {
+    const key = this._edgeKey(a, b);
+    const value = (this.tau.has(key) ? this.tau.get(key) : this.tauInit) + amount;
+    this.tau.set(key, Math.max(this.tauMin, Math.min(this.tauMax, value)));
+  };
+
+  ACO.prototype._eta = function (target) {
+    const d = Math.abs(target[0] - this.space.base[0]) + Math.abs(target[1] - this.space.base[1]);
+    return 1.0 / (1.0 + d);
+  };
+
+  ACO.prototype._choose = function (current, moves) {
+    const weights = [];
+    let total = 0;
+    for (let i = 0; i < moves.length; i++) {
+      const tauValue = Math.max(this.tauMin, Math.min(this.tauMax, this._tau(current, moves[i])));
+      const weight = Math.max(Math.pow(Math.max(tauValue, EPS), this.alpha) *
+        Math.pow(Math.max(this._eta(moves[i]), EPS), this.beta), EPS);
+      weights.push(weight);
+      total += weight;
     }
-    for (let y = 0; y < h; y++) {
-      const row = [];
-      for (let x = 0; x < w; x++) {
-        let cov = 0;
-        for (let k = 0; k < towers.length; k++) {
-          const dx = x - towers[k][0][0], dy = y - towers[k][0][1];
-          if (Math.sqrt(dx * dx + dy * dy) <= towers[k][1] + 1e-9) cov += towers[k][2];
-        }
-        row.push(cov);
-      }
-      this.coverage.push(row);
+    if (total <= 0) return randInt(this.rng, 0, moves.length - 1);
+    const r = this.rng() * total;
+    let acc = 0;
+    for (let i = 0; i < moves.length; i++) {
+      acc += weights[i];
+      if (r <= acc) return i;
     }
-  };
-
-  ACO.prototype._segmentCoverage = function (a, b) {
-    const cells = global.TDSim.segmentCells(a, b);
-    if (!cells.length) return 0;
-    let sum = 0;
-    for (let i = 0; i < cells.length; i++) sum += this.coverage[cells[i][1]][cells[i][0]];
-    return sum / cells.length;
-  };
-
-  ACO.prototype._pairEta = function (x, y, x2, y2) {
-    const horizontal = this._segmentCoverage([x, y], [x2, y]);
-    const vertical = this._segmentCoverage([x2, y], [x2, y2]);
-    const avg = 0.5 * (horizontal + vertical);
-    const progress = (x2 - x) / Math.max(1, this.space.width - 1);
-    return 0.05 + avg / (avg + 8.0) + 0.20 * progress;
-  };
-
-  ACO.prototype._finishEta = function (x, y) {
-    const avg = this._segmentCoverage([x, y], this.space.base);
-    return 0.05 + 0.5 * avg / (avg + 8.0);
-  };
-
-  ACO.prototype._tau = function (cell) {
-    const key = cell[0] + "," + cell[1];
-    return this.tau.has(key) ? this.tau.get(key) : 1.0;
-  };
-
-  ACO.prototype._addTau = function (cell, amount) {
-    const key = cell[0] + "," + cell[1];
-    this.tau.set(key, (this.tau.has(key) ? this.tau.get(key) : 1.0) + amount);
-  };
-
-  ACO.prototype._weights = function (options, currentY) {
-    const out = [];
-    for (let i = 0; i < options.length; i++) {
-      const action = options[i].action;
-      let tauValue;
-      if (action === null) {
-        tauValue = this._tau(this.space.base);
-      } else {
-        tauValue = this._tau([action[0], currentY]) * this._tau([action[0], action[1]]);
-      }
-      out.push(Math.pow(Math.max(tauValue, EPS), this.alpha) *
-        Math.pow(Math.max(options[i].eta, EPS), this.beta));
-    }
-    return out;
+    return moves.length - 1;
   };
 
   ACO.prototype.constructPath = function () {
-    const actions = [];
-    let x = this.space.spawn[0], y = this.space.spawn[1];
-    let pairsLeft = this.space.maxPairs;
-    const maxPairs = this.space.maxPairs;
-    for (let step = 0; step < maxPairs + 2; step++) {
-      if (x === this.space.base[0] && y === this.space.base[1]) break;
-      const moves = this.space.candidateMoves(x, y, pairsLeft);
-      const canFinish = this.space.finishPossible(x, y);
-      const options = [];
-      for (let i = 0; i < moves.length; i++) {
-        options.push({ action: moves[i], eta: this._pairEta(x, y, moves[i][0], moves[i][1]) });
+    const attempts = Math.max(1, this.maxSteps);
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      const path = this._constructOnce();
+      if (path !== null) return path;
+    }
+    return this.space.canonicalPath();
+  };
+
+  ACO.prototype._constructOnce = function () {
+    const space = this.space;
+    let nodes = [space.spawn.slice()];
+    let visited = new Set([ckey(space.spawn)]);
+    let counts = space.counts(nodes);
+    let steps = 0;
+    while (steps < this.maxSteps) {
+      steps += 1;
+      const current = nodes[nodes.length - 1];
+      const complete = space.quotaOk(space.countsAfter(counts, [space.base]));
+      if (complete && (this.rng() < 0.4 || steps >= this.maxSteps)) {
+        const finished = space.finishFrom(nodes, visited, counts);
+        if (finished !== null) return finished;
       }
-      if (canFinish) options.push({ action: null, eta: this._finishEta(x, y) });
-      if (!options.length) return this.space.canonicalPath();
-      const weights = this._weights(options, y);
-      let total = 0;
-      for (let i = 0; i < weights.length; i++) total += weights[i];
-      let chosen;
-      if (total <= 0) {
-        chosen = options[randInt(this.rng, 0, options.length - 1)].action;
-      } else {
-        const r = this.rng() * total;
-        let acc = 0;
-        chosen = options[options.length - 1].action;
-        for (let i = 0; i < options.length; i++) {
-          acc += weights[i];
-          if (r <= acc) { chosen = options[i].action; break; }
+      const moves = space.waypointMoves(current, visited);
+      if (!moves.length) return space.finishFrom(nodes, visited, counts);
+
+      let scored = [];
+      for (let i = 0; i < moves.length; i++) {
+        const segment = space.segment(current, moves[i], visited);
+        if (segment === null) continue;
+        const newCounts = space.countsAfter(counts, segment);
+        const newVisited = new Set(visited);
+        for (let k = 0; k < segment.length; k++) newVisited.add(ckey(segment[k]));
+        if (space.pruneState(newCounts, newVisited)) continue;
+        scored.push({ move: moves[i], segment: segment, counts: newCounts });
+      }
+      if (!scored.length) return space.finishFrom(nodes, visited, counts);
+
+      if (!space.quotaOk(counts)) {
+        const gains = scored.map(function (s) { return space.coverageGain(counts, s.segment); });
+        let bestGain = 0;
+        for (let i = 0; i < gains.length; i++) bestGain = Math.max(bestGain, gains[i]);
+        if (bestGain > 0) {
+          scored = scored.filter(function (_, i) { return gains[i] === bestGain; });
         }
       }
-      if (chosen === null) { actions.push(null); break; }
-      actions.push(chosen);
-      pairsLeft -= 1;
-      x = chosen[0]; y = chosen[1];
+      const choiceIndex = this._choose(current, scored.map(function (s) { return s.move; }));
+      const choice = scored[choiceIndex];
+      nodes = nodes.concat([choice.move]);
+      for (let k = 0; k < choice.segment.length; k++) visited.add(ckey(choice.segment[k]));
+      counts = choice.counts;
     }
-    try {
-      const path = this.space.pathFromActions(actions);
-      if (global.TDSim.validatePath(path, this.config, true).ok) return path;
-    } catch (err) { /* fall through */ }
-    return this.space.canonicalPath();
+    return space.finishFrom(nodes, visited, counts);
   };
 
   ACO.prototype.constructMany = function (n) {
@@ -607,13 +658,15 @@
     while (out.length < n && attempts < n * 8) {
       attempts += 1;
       const path = this.constructPath();
-      const key = path.map(function (c) { return c[0] + "," + c[1]; }).join(";");
+      const key = path.map(ckey).join(";");
       if (seen.has(key)) continue;
       seen.add(key);
       out.push(path);
     }
     while (out.length < n) {
       const path = this.space.randomPath();
+      const key = path.map(ckey).join(";");
+      if (!seen.has(key)) seen.add(key);
       out.push(path);
     }
     return out;
@@ -622,25 +675,25 @@
   ACO.prototype.evaporate = function () {
     const self = this;
     Array.from(this.tau.keys()).forEach(function (key) {
-      self.tau.set(key, Math.max(0.05, (1 - self.rho) * self.tau.get(key)));
+      const value = (1 - self.rho) * self.tau.get(key);
+      self.tau.set(key, Math.max(self.tauMin, Math.min(self.tauMax, value)));
     });
   };
 
+  ACO.prototype.deposit = function (paths, amount) {
+    if (amount <= 0) return;
+    for (let p = 0; p < paths.length; p++) {
+      const path = paths[p];
+      for (let i = 0; i + 1 < path.length; i++) this._depositEdge(path[i], path[i + 1], amount);
+    }
+  };
+
   ACO.prototype.updatePheromone = function (archiveItems) {
+    const feasible = archiveItems.filter(function (ind) { return ind.feasible; });
     this.evaporate();
-    if (!archiveItems.length) return;
-    let eScale = 10.0;
-    for (let i = 0; i < archiveItems.length; i++) {
-      eScale = Math.max(eScale, Math.max(1e-6, -archiveItems[i].f2));
-    }
-    const f1Scale = 80.0;
-    for (let i = 0; i < archiveItems.length; i++) {
-      const ind = archiveItems[i];
-      const weight = 1.0 / (1.0 + ind.f1 / f1Scale + Math.max(0, -ind.f2) / eScale);
-      if (weight <= 0) continue;
-      const cells = global.TDSim.pathCells(ind.path);
-      for (let c = 0; c < cells.length; c++) this._addTau(cells[c], this.q * weight);
-    }
+    if (!feasible.length) return;
+    const amount = this.q / feasible.length;
+    this.deposit(feasible.map(function (ind) { return ind.path; }), amount);
   };
 
   /* ------------------------------------------------------------------ */
@@ -660,22 +713,23 @@
   function defaultParams(seed) {
     return {
       method: "hybrid",
-      seed: seed == null ? 1 : seed,
-      population: 20,
-      evaluations: 300,
-      archiveMax: 200,
+      seed: seed == null ? 0 : seed,
+      population: 30,
+      evaluations: 1530,
+      maxGenerations: 50,
+      archiveMax: 100,
       acoAlpha: 1.0,
       acoBeta: 2.0,
       acoRho: 0.2,
       acoQ: 1.0,
       crossover: 0.8,
-      mutType: 0.05,
+      mutType: 0.1,
       mutCount: 0.1,
       wsW1: 0.5,
       wsW2: 0.5,
       wsF1Scale: 80.0,
-      wsF2Scale: 30.0,
-      referencePoint: [120.0, 5.0]
+      wsF2Scale: 94.2,
+      referencePoint: [81.0, 1.0]
     };
   }
 
@@ -688,6 +742,7 @@
     this.space = new global.TDSim.PathSpace(config, this.rng);
     this.budget = Math.max(1, Math.floor(Number(this.params.evaluations)));
     this.mu = Math.max(2, Math.min(Math.floor(Number(this.params.population)), this.budget));
+    this.maxGenerations = Math.max(1, Math.floor(Number(this.params.maxGenerations != null ? this.params.maxGenerations : 50)));
     this.evaluations = 0;
     this.feasibleEvaluations = 0;
     this.generation = 0;
@@ -719,11 +774,19 @@
 
   Session.prototype._init = function () {
     const size = Math.min(this.mu, this.budget - this.evaluations);
-    const paths = this._randomPaths(size);
+    const paths = this.info.useAco
+      ? this.aco.constructMany(size)
+      : this._randomPaths(size);
+    const compositions = [];
+    for (let i = 0; i < size; i++) compositions.push(randomWaves(this.rngInit, this.config));
+    // One-to-one pairing of path/composition, then a seeded evaluation order.
+    const order = [];
+    for (let i = 0; i < Math.min(paths.length, compositions.length); i++) order.push(i);
+    const shuffledOrder = shuffled(this.rngInit, order);
     const pop = [];
-    for (let i = 0; i < paths.length; i++) {
-      const waves = randomWaves(this.rngInit, this.config);
-      pop.push(this.evaluate(paths[i], waves, 0));
+    for (let k = 0; k < shuffledOrder.length; k++) {
+      const i = shuffledOrder[k];
+      pop.push(this.evaluate(paths[i], compositions[i], 0));
     }
     this.population = pop;
     this.archive.update(pop);
@@ -811,6 +874,7 @@
   Session.prototype.step = function () {
     if (this.done) return null;
     if (!this.canEvaluate()) { this.done = true; return null; }
+    if (this.generation >= this.maxGenerations) { this.done = true; return null; }
 
     this.generation += 1;
     const gen = this.generation;
@@ -1127,7 +1191,7 @@
       const archive = run.result.archive.map(function (ind) {
         return { f1: ind.objectives[0], f2: ind.objectives[1] };
       });
-      const metrics = metricsForArchive(archive, ref, params.referencePoint || [120, 5]);
+      const metrics = metricsForArchive(archive, ref, params.referencePoint || [81, 1]);
       return {
         label: run.label,
         method: run.method,

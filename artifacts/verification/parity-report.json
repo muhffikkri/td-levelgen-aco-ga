@@ -1,7 +1,7 @@
 {
   "generated_by": "engine/scripts/parity_check.mjs",
-  "cases": 8,
-  "passed": 8,
+  "cases": 9,
+  "passed": 9,
   "failed": 0,
   "tolerance": 0.000001,
   "results": [
@@ -32,6 +32,11 @@
     },
     {
       "id": "frozen_splash_cluster",
+      "ok": true,
+      "diffs": []
+    },
+    {
+      "id": "timeout_unresolved",
       "ok": true,
       "diffs": []
     },

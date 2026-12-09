@@ -2,10 +2,13 @@ $ C:\Users\muhffikkri\AppData\Local\Programs\Python\Python314\python.exe -m unit
 
 test_fingerprint_is_stable (test_config_domain.TestConfig.test_fingerprint_is_stable) ... ok
 test_frozen_config_is_valid (test_config_domain.TestConfig.test_frozen_config_is_valid) ... ok
+test_nine_tower_roster (test_config_domain.TestConfig.test_nine_tower_roster) ... ok
 test_no_tower_variant_stays_valid_except_roster (test_config_domain.TestConfig.test_no_tower_variant_stays_valid_except_roster) ... ok
+test_path_waypoint_and_quota_bounds (test_config_domain.TestConfig.test_path_waypoint_and_quota_bounds) ... ok
 test_roster_mismatch_is_detected (test_config_domain.TestConfig.test_roster_mismatch_is_detected) ... ok
 test_spawn_and_base_are_confirmed (test_config_domain.TestConfig.test_spawn_and_base_are_confirmed) ... ok
 test_spawn_interval_must_be_one_second (test_config_domain.TestConfig.test_spawn_interval_must_be_one_second) ... ok
+test_wave_bounds (test_config_domain.TestConfig.test_wave_bounds) ... ok
 test_empty_batch_serialises_as_basic (test_config_domain.TestDomain.test_empty_batch_serialises_as_basic) ... ok
 test_normalize_wave_pads_and_truncates (test_config_domain.TestDomain.test_normalize_wave_pads_and_truncates) ... ok
 test_normalize_wave_unknown_type_defaults_basic (test_config_domain.TestDomain.test_normalize_wave_unknown_type_defaults_basic) ... ok
@@ -13,12 +16,16 @@ test_normalize_waves_five_by_three (test_config_domain.TestDomain.test_normalize
 test_segment_cells_horizontal_inclusive (test_config_domain.TestDomain.test_segment_cells_horizontal_inclusive) ... ok
 test_segment_cells_rejects_diagonal (test_config_domain.TestDomain.test_segment_cells_rejects_diagonal) ... ok
 test_segment_cells_vertical_descending (test_config_domain.TestDomain.test_segment_cells_vertical_descending) ... ok
+test_constructs_feasible_paths (test_objectives_algorithms.TestACO.test_constructs_feasible_paths) ... ok
+test_pheromone_clamped_and_deposited_from_archive (test_objectives_algorithms.TestACO.test_pheromone_clamped_and_deposited_from_archive) ... ok
 test_budget_respected (test_objectives_algorithms.TestAlgorithms.test_budget_respected) ... ok
 test_determinism_same_seed (test_objectives_algorithms.TestAlgorithms.test_determinism_same_seed) ... ok
 test_hybrid_archive_nondominated (test_objectives_algorithms.TestAlgorithms.test_hybrid_archive_nondominated) ... ok
+test_count_deltas_match_spec (test_objectives_algorithms.TestGA.test_count_deltas_match_spec) ... ok
 test_crossover_preserves_batch_blocks (test_objectives_algorithms.TestGA.test_crossover_preserves_batch_blocks) ... ok
 test_random_waves_shape (test_objectives_algorithms.TestGA.test_random_waves_shape) ... ok
 test_repair_enforces_total_bounds (test_objectives_algorithms.TestGA.test_repair_enforces_total_bounds) ... ok
+test_repair_enforces_wave_and_level_bounds (test_objectives_algorithms.TestGA.test_repair_enforces_wave_and_level_bounds) ... ok
 test_hypervolume_known_value (test_objectives_algorithms.TestMetrics.test_hypervolume_known_value) ... ok
 test_hypervolume_two_points (test_objectives_algorithms.TestMetrics.test_hypervolume_two_points) ... ok
 test_igd_zero_on_identical_front (test_objectives_algorithms.TestMetrics.test_igd_zero_on_identical_front) ... ok
@@ -36,16 +43,19 @@ test_infeasible_objectives_are_infinite (test_objectives_algorithms.TestObjectiv
 test_reference_cases_feasibility_matches_python (test_objectives_algorithms.TestReferenceCases.test_reference_cases_feasibility_matches_python) ... ok
 test_exposure_invariant_to_enemy_spawn (test_path.TestPathGeometry.test_exposure_invariant_to_enemy_spawn) ... ok
 test_exposure_is_geometric_not_damage (test_path.TestPathGeometry.test_exposure_is_geometric_not_damage) ... ok
+test_exposure_matches_unique_cell_formula (test_path.TestPathGeometry.test_exposure_matches_unique_cell_formula) ... ok
 test_exposure_zero_without_towers (test_path.TestPathGeometry.test_exposure_zero_without_towers) ... ok
-test_path_cells_are_unique_for_valid_path (test_path.TestPathGeometry.test_path_cells_are_unique_for_valid_path) ... ok
 test_total_length_matches_manhattan (test_path.TestPathGeometry.test_total_length_matches_manhattan) ... ok
 test_canonical_path_deterministic (test_path.TestPathSpace.test_canonical_path_deterministic) ... ok
-test_path_from_actions_finish (test_path.TestPathSpace.test_path_from_actions_finish) ... ok
-test_random_paths_are_feasible_and_monotone (test_path.TestPathSpace.test_random_paths_are_feasible_and_monotone) ... ok
-test_reachable_from_spawn (test_path.TestPathSpace.test_reachable_from_spawn) ... ok
+test_random_paths_are_feasible_without_monotone_rule (test_path.TestPathSpace.test_random_paths_are_feasible_without_monotone_rule) ... ok
+test_waypoint_bounds (test_path.TestPathSpace.test_waypoint_bounds) ... ok
+test_canonical_path_counts_as_unique_cells (test_path.TestPathValidation.test_canonical_path_counts_as_unique_cells) ... ok
 test_canonical_path_is_valid (test_path.TestPathValidation.test_canonical_path_is_valid) ... ok
+test_coverage_quota_counts_unique_cells (test_path.TestPathValidation.test_coverage_quota_counts_unique_cells) ... ok
+test_coverage_quota_is_enforced (test_path.TestPathValidation.test_coverage_quota_is_enforced) ... ok
 test_diagonal_rejected (test_path.TestPathValidation.test_diagonal_rejected) ... ok
 test_k_max_respected (test_path.TestPathValidation.test_k_max_respected) ... ok
+test_k_min_enforced (test_path.TestPathValidation.test_k_min_enforced) ... ok
 test_out_of_bounds_rejected (test_path.TestPathValidation.test_out_of_bounds_rejected) ... ok
 test_self_intersection_rejected (test_path.TestPathValidation.test_self_intersection_rejected) ... ok
 test_tower_crossing_rejected (test_path.TestPathValidation.test_tower_crossing_rejected) ... ok
@@ -59,15 +69,16 @@ test_leak_reduces_base_hp_by_base_damage (test_simulator.TestSimulation.test_lea
 test_simulation_is_deterministic (test_simulator.TestSimulation.test_simulation_is_deterministic) ... ok
 test_splash_hits_multiple_enemies (test_simulator.TestSimulation.test_splash_hits_multiple_enemies) ... ok
 test_tank_base_damage_is_three (test_simulator.TestSimulation.test_tank_base_damage_is_three) ... ok
+test_timeout_reports_unresolved_enemies (test_simulator.TestSimulation.test_timeout_reports_unresolved_enemies) ... ok
 test_towers_kill_enemies (test_simulator.TestSimulation.test_towers_kill_enemies) ... ok
 test_trace_records_alive_enemies (test_simulator.TestSimulation.test_trace_records_alive_enemies) ... ok
 test_empty_batch_skipped_without_delay (test_simulator.TestSpawnSchedule.test_empty_batch_skipped_without_delay) ... ok
 test_empty_wave_adds_no_time (test_simulator.TestSpawnSchedule.test_empty_wave_adds_no_time) ... ok
 test_next_batch_starts_after_prior_batch_spawned (test_simulator.TestSpawnSchedule.test_next_batch_starts_after_prior_batch_spawned) ... ok
 test_one_second_between_enemies_in_batch (test_simulator.TestSpawnSchedule.test_one_second_between_enemies_in_batch) ... ok
-test_wave_gap_between_waves (test_simulator.TestSpawnSchedule.test_wave_gap_between_waves) ... ok
+test_wave_gap_is_five_seconds_after_last_spawn (test_simulator.TestSpawnSchedule.test_wave_gap_is_five_seconds_after_last_spawn) ... ok
 
 ----------------------------------------------------------------------
-Ran 66 tests in 25.451s
+Ran 77 tests in 33.967s
 
 OK

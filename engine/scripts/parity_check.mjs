@@ -97,6 +97,8 @@ function summarize(caseData) {
       killed: s.killed,
       leaked: s.leaked,
       alive_at_end: s.alive_at_end,
+      unresolved: s.unresolved,
+      timed_out: s.timed_out,
       duration: s.duration,
       end_reason: s.end_reason,
       total_damage: s.total_damage,
