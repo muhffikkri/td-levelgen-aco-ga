@@ -10,7 +10,7 @@ from td_levelgen.domain import Batch, normalize_waves
 from td_levelgen.path import PathSpace
 from td_levelgen.simulator import build_spawn_schedule, simulate
 
-STRAIGHT = [(0, 7), (14, 7)]
+TURN = [(0, 7), (0, 6), (14, 6), (14, 7)]
 
 
 def waves(rows):
@@ -48,15 +48,15 @@ class TestSpawnSchedule(unittest.TestCase):
         # Slot 3 follows slot 1 directly; empty slot adds no gap.
         self.assertEqual(by_batch[2], [2.0, 3.0])
 
-    def test_wave_gap_between_waves(self) -> None:
+    def test_wave_gap_is_five_seconds_after_last_spawn(self) -> None:
         cfg = config_without_towers(frozen_config())
         schedule = build_spawn_schedule(
             waves([ [("B", 2)], [("B", 1)] ]), cfg
         )
         times = {e.wave: [x.time for x in schedule if x.wave == e.wave] for e in schedule}
         self.assertEqual(times[0], [0.0, 1.0])
-        # Wave 0 last spawn at 1.0 + wave_gap 3.0 = 4.0.
-        self.assertEqual(times[1], [4.0])
+        # Wave 0 last spawn at 1.0 + wave_gap 5.0 = 6.0.
+        self.assertEqual(times[1], [6.0])
 
     def test_empty_wave_adds_no_time(self) -> None:
         cfg = config_without_towers(frozen_config())
@@ -69,7 +69,7 @@ class TestSpawnSchedule(unittest.TestCase):
 class TestSimulation(unittest.TestCase):
     def test_empty_level_keeps_base_hp(self) -> None:
         cfg = config_without_towers(frozen_config())
-        result = simulate(STRAIGHT, waves([]), cfg)
+        result = simulate(TURN, waves([]), cfg)
         self.assertTrue(result["feasible"])
         self.assertEqual(result["spawned"], 0)
         self.assertEqual(result["base_hp_final"], 100)
@@ -77,7 +77,7 @@ class TestSimulation(unittest.TestCase):
 
     def test_leak_reduces_base_hp_by_base_damage(self) -> None:
         cfg = config_without_towers(frozen_config())
-        result = simulate(STRAIGHT, waves([ [("B", 5)] ]), cfg)
+        result = simulate(TURN, waves([ [("B", 5)] ]), cfg)
         self.assertEqual(result["spawned"], 5)
         self.assertEqual(result["leaked"], 5)
         self.assertEqual(result["killed"], 0)
@@ -85,13 +85,13 @@ class TestSimulation(unittest.TestCase):
 
     def test_tank_base_damage_is_three(self) -> None:
         cfg = config_without_towers(frozen_config())
-        result = simulate(STRAIGHT, waves([ [("T", 2)] ]), cfg)
+        result = simulate(TURN, waves([ [("T", 2)] ]), cfg)
         self.assertEqual(result["leaked"], 2)
         self.assertEqual(result["base_hp_final"], 100 - 2 * 3)
 
     def test_batches_overlap_without_waiting_for_death(self) -> None:
         cfg = config_without_towers(frozen_config())
-        result = simulate(STRAIGHT, waves([ [("T", 3), ("F", 3)] ]), cfg)
+        result = simulate(TURN, waves([ [("T", 3), ("F", 3)] ]), cfg)
         # All six spawn; fast enemies must spawn (and move) even while tanks live.
         self.assertEqual(result["spawned"], 6)
 
@@ -105,7 +105,8 @@ class TestSimulation(unittest.TestCase):
     def test_splash_hits_multiple_enemies(self) -> None:
         cfg = frozen_config()
         path = PathSpace(cfg).canonical_path()
-        result = simulate(path, waves([ [("F", 10), ("F", 10), ("F", 10)] ]), cfg)
+        # Tanks survive long enough to reach the Splash cluster on the right.
+        result = simulate(path, waves([ [("T", 10), ("T", 10), ("T", 10)] ]), cfg)
         splash = [t for t in result["tower_stats"] if t["type"] == "splash"]
         self.assertTrue(any(t["shots"] > 0 for t in splash))
 
@@ -129,13 +130,23 @@ class TestSimulation(unittest.TestCase):
     def test_early_stop_on_base_destroyed(self) -> None:
         cfg = config_without_towers(frozen_config())
         cfg["environment"]["base_hp"] = 2
-        result = simulate(STRAIGHT, waves([ [("B", 10)] ]), cfg)
+        result = simulate(TURN, waves([ [("B", 10)] ]), cfg)
         self.assertEqual(result["base_hp_final"], 0)
         self.assertEqual(result["end_reason"], "base_destroyed")
 
+    def test_timeout_reports_unresolved_enemies(self) -> None:
+        cfg = config_without_towers(frozen_config())
+        cfg["simulation"]["timeout"] = 2.0
+        result = simulate(TURN, waves([ [("T", 3), ("T", 3), ("T", 3)] ]), cfg)
+        self.assertEqual(result["end_reason"], "timeout")
+        self.assertTrue(result["timed_out"])
+        self.assertGreater(result["unresolved"], 0)
+        self.assertEqual(result["unresolved"], result["alive_at_end"])
+        self.assertEqual(result["leaked"], 0)
+
     def test_trace_records_alive_enemies(self) -> None:
         cfg = config_without_towers(frozen_config())
-        result = simulate(STRAIGHT, waves([ [("B", 2)] ]), cfg, record_trace=True)
+        result = simulate(TURN, waves([ [("B", 2)] ]), cfg, record_trace=True)
         self.assertIsNotNone(result["trace"])
         self.assertTrue(any(frame["enemies"] for frame in result["trace"]))
 

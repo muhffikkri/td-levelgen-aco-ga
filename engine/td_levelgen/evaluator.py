@@ -80,6 +80,8 @@ class ResearchEvaluator:
             "killed": sim["killed"],
             "leaked": sim["leaked"],
             "alive_at_end": sim["alive_at_end"],
+            "unresolved": sim.get("unresolved", 0),
+            "timed_out": sim.get("timed_out", False),
             "duration": sim["duration"],
             "end_reason": sim["end_reason"],
             "total_damage": sim["total_damage"],

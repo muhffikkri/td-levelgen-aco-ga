@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 from td_levelgen.config import load_config, validate_config  # noqa: E402
 from td_levelgen.domain import Batch  # noqa: E402
 from td_levelgen.objectives import evaluate_level  # noqa: E402
-from td_levelgen.path import PathSpace, exposure, path_length  # noqa: E402
+from td_levelgen.path import PathSpace, coverage_details, exposure, path_length  # noqa: E402
 
 
 def main() -> None:
@@ -23,7 +23,7 @@ def main() -> None:
     space = PathSpace(cfg)
     canonical = space.canonical_path()
     print("canonical path:", canonical)
-    print("reachable:", space.reachable(*space.spawn, space.max_pairs))
+    print("coverage:", [(d["id"], d["count"]) for d in coverage_details(canonical, cfg)])
     rng = random.Random(0)
     paths = space.all_paths_sample(rng, 10)
     print("sampled paths:", len(paths))

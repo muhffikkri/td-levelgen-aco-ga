@@ -1,12 +1,20 @@
-"""Ant Colony Optimization for monotone-east orthogonal paths.
+"""Ant Colony Optimization for the general orthogonal path space.
 
-Pheromone is stored per grid cell.  An ant chooses a *pair move*
-``(x, y) -> (x2, y) -> (x2, y2)`` or a final horizontal finish.  Candidate
-moves are filtered by the completion-aware reachability DP in ``PathSpace``,
-so every constructed action sequence can reach the Base.
+Pheromone is stored on directed *waypoint edges* ``(i, j)`` of the path
+representation.  Each ant walks from Spawn to Base by repeatedly choosing a
+valid orthogonal waypoint move.  The pilot parameters from
+``spec/experiments.md`` are used:
 
-Pheromone evaporation and deposit follow the confirmed decision that deposit
-uses the nondominated paths in the Pareto archive (not only one best path).
+* ``alpha = 1``, ``beta = 2``, ``rho = 0.2``, ``Q = 1``;
+* heuristic ``eta(i, j) = 1 / (1 + d_Manhattan(j, G))``;
+* initial pheromone ``tau_0 = 1``, clamped to ``[10^-6, 10]``;
+* evaporation first, then every feasible nondominated archive path deposits
+  ``Q / |A|`` on each waypoint edge it uses.
+
+While the per-tower coverage quota is still incomplete, an ant restricts its
+choices to moves that make the most quota progress; the pheromone/heuristic
+roulette then acts inside that set.  Dead ends are rejected and reconstructed,
+and a deterministic feasible path is used as the final fallback.
 """
 
 from __future__ import annotations
@@ -17,7 +25,7 @@ from collections import defaultdict
 from typing import Any, Sequence
 
 from .domain import Cell
-from .path import PathSpace, path_cells, segment_cells, tower_dps, validate_path
+from .path import PathSpace
 
 EPS = 1e-12
 
@@ -40,103 +48,102 @@ class ACOPathBuilder:
         self.beta = float(beta)
         self.rho = float(rho)
         self.q = float(q)
-        self.tau: dict[Cell, float] = defaultdict(lambda: 1.0)
-        self._build_coverage()
+        research = config.get("research", {})
+        self.tau_init = float(research.get("aco_tau_init", 1.0))
+        self.tau_min = float(research.get("aco_tau_min", 1e-6))
+        self.tau_max = float(research.get("aco_tau_max", 10.0))
+        self.max_steps = int(research.get("aco_max_steps", 100))
+        self.tau: dict[tuple[Cell, Cell], float] = defaultdict(lambda: self.tau_init)
 
-    def _build_coverage(self) -> None:
-        width = self.space.width
-        height = self.space.height
-        towers = []
-        for tower in self.config["towers"]["layout"]:
-            stats = self.config["towers"]["types"][tower["type"]]
-            towers.append((tuple(tower["cell"]), float(stats["range"]), tower_dps(stats)))
-        self.coverage = [[0.0] * width for _ in range(height)]
-        for y in range(height):
-            for x in range(width):
-                cov = 0.0
-                for (tx, ty), rng, dps in towers:
-                    dx = x - tx
-                    dy = y - ty
-                    if (dx * dx + dy * dy) ** 0.5 <= rng + 1e-9:
-                        cov += dps
-                self.coverage[y][x] = cov
+    # -- heuristic -----------------------------------------------------
+    def eta(self, target: Cell) -> float:
+        distance = abs(target[0] - self.space.base[0]) + abs(target[1] - self.space.base[1])
+        return 1.0 / (1.0 + float(distance))
 
-    def _segment_coverage(self, a: Cell, b: Cell) -> float:
-        cells = segment_cells(a, b)
-        if not cells:
-            return 0.0
-        return sum(self.coverage[y][x] for x, y in cells) / len(cells)
-
-    def _pair_eta(self, x: int, y: int, x2: int, y2: int) -> float:
-        horizontal = self._segment_coverage((x, y), (x2, y))
-        vertical = self._segment_coverage((x2, y), (x2, y2))
-        avg = 0.5 * (horizontal + vertical)
-        progress = (x2 - x) / max(1, self.space.width - 1)
-        return 0.05 + avg / (avg + 8.0) + 0.20 * progress
-
-    def _finish_eta(self, x: int, y: int) -> float:
-        avg = self._segment_coverage((x, y), self.space.base)
-        return 0.05 + 0.5 * avg / (avg + 8.0)
-
-    def _weights(self, options: Sequence[tuple[tuple[int, int] | None, float]]) -> list[float]:
+    def _weights(self, current: Cell, moves: Sequence[Cell]) -> list[float]:
         weights: list[float] = []
-        for action, eta in options:
-            if action is None:
-                tau_value = self.tau[self.space.base]
-            else:
-                x2, y2 = action
-                # Current row is encoded by the first waypoint of the pair.
-                tau_value = self.tau.get((x2, self._current_y), 1.0) * self.tau[(x2, y2)]
-            w = (max(tau_value, EPS) ** self.alpha) * (max(eta, EPS) ** self.beta)
-            weights.append(w)
+        for move in moves:
+            tau_value = max(self.tau_min, min(self.tau_max, self.tau[(current, move)]))
+            weight = (tau_value ** self.alpha) * (self.eta(move) ** self.beta)
+            weights.append(max(weight, EPS))
         return weights
 
+    def _choose(self, current: Cell, moves: Sequence[Cell]) -> Cell:
+        weights = self._weights(current, moves)
+        total = sum(weights)
+        if total <= 0:
+            return moves[self.rng.randrange(len(moves))]
+        r = self.rng.random() * total
+        acc = 0.0
+        for move, weight in zip(moves, weights):
+            acc += weight
+            if r <= acc:
+                return move
+        return moves[-1]
+
+    # -- construction --------------------------------------------------
     def construct_path(self) -> tuple[Cell, ...]:
-        actions: list[tuple[int, int] | None] = []
-        x, y = self.space.spawn
-        pairs_left = self.space.max_pairs
-        self._current_y = y
-        for _ in range(self.space.max_pairs + 2):
-            if (x, y) == self.space.base:
-                break
-            moves = self.space.candidate_moves(x, y, pairs_left)
-            can_finish = self.space.finish_possible(x, y)
-            options: list[tuple[tuple[int, int] | None, float]] = []
-            self._current_y = y
-            for x2, y2 in moves:
-                options.append(((x2, y2), self._pair_eta(x, y, x2, y2)))
-            if can_finish:
-                options.append((None, self._finish_eta(x, y)))
-            if not options:
-                return self.space.canonical_path()
-            weights = self._weights(options)
-            total = sum(weights)
-            if total <= 0:
-                chosen = options[self.rng.randrange(len(options))][0]
-            else:
-                r = self.rng.random() * total
-                acc = 0.0
-                chosen = options[-1][0]
-                for (action, _eta), w in zip(options, weights):
-                    acc += w
-                    if r <= acc:
-                        chosen = action
-                        break
-            if chosen is None:
-                actions.append(None)
-                break
-            x2, y2 = chosen
-            actions.append((x2, y2))
-            pairs_left -= 1
-            x, y = x2, y2
-        try:
-            path = self.space.path_from_actions(actions)
-            feasible, _errors, _info = validate_path(path, self.config, require_monotone_east=True)
-            if feasible:
+        for _attempt in range(max(1, self.max_steps)):
+            path = self._construct_once()
+            if path is not None:
                 return path
-        except ValueError:
-            pass
         return self.space.canonical_path()
+
+    def _construct_once(self) -> tuple[Cell, ...] | None:
+        nodes: list[Cell] = [self.space.spawn]
+        visited: set[Cell] = {self.space.spawn}
+        counts = self.space.counts(visited)
+        steps = 0
+        while steps < self.max_steps:
+            steps += 1
+            current = nodes[-1]
+            complete = self.space.quota_ok(self.space.counts_after(counts, [self.space.base]))
+            if complete and (self.rng.random() < 0.4 or steps >= self.max_steps):
+                finished = self.space.finish_from(nodes, visited, counts)
+                if finished is not None:
+                    return finished
+
+            moves = self.space.waypoint_moves(current, visited)
+            if not moves:
+                finished = self.space.finish_from(nodes, visited, counts)
+                return finished
+
+            scored: list[tuple[Cell, list[Cell], list[int]]] = []
+            for move in moves:
+                segment = self.space.segment(current, move, visited)
+                if segment is None:
+                    continue
+                new_counts = self.space.counts_after(counts, segment)
+                if self.space.prune_state(new_counts, visited | set(segment)):
+                    continue
+                scored.append((move, segment, new_counts))
+            if not scored:
+                finished = self.space.finish_from(nodes, visited, counts)
+                return finished
+
+            if not self.space.quota_ok(counts):
+                gains = [self.space.coverage_gain(counts, segment) for _m, segment, _c in scored]
+                best_gain = max(gains)
+                if best_gain > 0:
+                    scored = [item for item, gain in zip(scored, gains) if gain == best_gain]
+            move, segment, counts = self._pick(current, scored)
+            nodes.append(move)
+            visited.update(segment)
+
+        finished = self.space.finish_from(nodes, visited, counts)
+        return finished
+
+    def _pick(
+        self,
+        current: Cell,
+        scored: Sequence[tuple[Cell, list[Cell], list[int]]],
+    ) -> tuple[Cell, list[Cell], list[int]]:
+        moves = [item[0] for item in scored]
+        chosen = self._choose(current, moves)
+        for item in scored:
+            if item[0] == chosen:
+                return item
+        return scored[-1]
 
     def construct_many(self, n: int) -> list[tuple[Cell, ...]]:
         seen: set[tuple[Cell, ...]] = set()
@@ -153,33 +160,28 @@ class ACOPathBuilder:
             path = self.space.random_path(self.rng)
             if path not in seen:
                 seen.add(path)
-                out.append(path)
-            else:
-                out.append(path)
+            out.append(path)
         return out
 
+    # -- pheromone -----------------------------------------------------
     def evaporate(self) -> None:
-        for cell in list(self.tau.keys()):
-            self.tau[cell] = max(0.05, (1.0 - self.rho) * self.tau[cell])
+        for edge in list(self.tau.keys()):
+            value = (1.0 - self.rho) * self.tau[edge]
+            self.tau[edge] = max(self.tau_min, min(self.tau_max, value))
 
-    def deposit(self, paths_and_weights: Sequence[tuple[Sequence[Cell], float]]) -> None:
-        for path, weight in paths_and_weights:
-            if weight <= 0:
-                continue
-            for cell in path_cells(path):
-                self.tau[cell] += self.q * weight
+    def deposit(self, paths: Sequence[Sequence[Cell]], amount: float) -> None:
+        if amount <= 0:
+            return
+        for path in paths:
+            for a, b in zip(path, path[1:]):
+                edge = (tuple(a), tuple(b))
+                value = self.tau[edge] + amount
+                self.tau[edge] = max(self.tau_min, min(self.tau_max, value))
 
     def update_pheromone(self, archive_items: Sequence[Any]) -> None:
+        feasible = [ind for ind in archive_items if getattr(ind, "feasible", False)]
         self.evaporate()
-        if not archive_items:
+        if not feasible:
             return
-        f1_values = [float(ind.objectives[0]) for ind in archive_items]
-        e_values = [max(1e-6, -float(ind.objectives[1])) for ind in archive_items]
-        e_scale = max(10.0, max(e_values))
-        f1_scale = 80.0
-        deposits: list[tuple[Sequence[Cell], float]] = []
-        for ind in archive_items:
-            f1, f2 = float(ind.objectives[0]), float(ind.objectives[1])
-            weight = 1.0 / (1.0 + f1 / f1_scale + max(0.0, -f2) / e_scale)
-            deposits.append((ind.path, weight))
-        self.deposit(deposits)
+        amount = self.q / float(len(feasible))
+        self.deposit([ind.path for ind in feasible], amount)

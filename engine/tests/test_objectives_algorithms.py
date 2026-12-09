@@ -10,9 +10,11 @@ import unittest
 from helpers import config_without_towers, frozen_config, reference_cases, reference_expected
 
 from td_levelgen.algorithms import run_algorithm
+from td_levelgen.aco import ACOPathBuilder
 from td_levelgen.archive import Individual, NondominatedArchive
 from td_levelgen.domain import Batch, normalize_waves
 from td_levelgen.ga import (
+    COUNT_DELTAS,
     crossover_waves,
     random_waves,
     repair_waves,
@@ -21,7 +23,7 @@ from td_levelgen.ga import (
 from td_levelgen.metrics import gd, hypervolume_2d, igd, pareto_filter, reference_front, spacing
 from td_levelgen.nsga2 import dominates, environmental_selection, fast_nondominated_sort
 from td_levelgen.objectives import evaluate_level
-from td_levelgen.path import PathSpace
+from td_levelgen.path import PathSpace, validate_path
 from td_levelgen.simulator import simulate
 
 
@@ -29,25 +31,27 @@ def _params(cfg):
     r = cfg["research"]
     return {
         "population_size": r["population_size"],
+        "max_generations": r["max_generations"],
         "aco_alpha": r["aco_alpha"],
         "aco_beta": r["aco_beta"],
         "aco_rho": r["aco_rho"],
         "aco_q": r["aco_q"],
+        "ga_crossover": r["ga_crossover"],
         "ga_mutation_type": r["ga_mutation_type"],
         "ga_mutation_count": r["ga_mutation_count"],
         "archive_max_size": r["archive_max_size"],
-        "reference_point": [120.0, 5.0],
-        "weighted_sum_w1": 0.5,
-        "weighted_sum_w2": 0.5,
-        "weighted_sum_f1_scale": 80.0,
-        "weighted_sum_f2_scale": 30.0,
+        "reference_point": list(r["reference_point"]),
+        "weighted_sum_w1": r["weighted_sum_w1"],
+        "weighted_sum_w2": r["weighted_sum_w2"],
+        "weighted_sum_f1_scale": r["weighted_sum_f1_scale"],
+        "weighted_sum_f2_scale": r["weighted_sum_f2_scale"],
     }
 
 
 class TestObjectives(unittest.TestCase):
     def test_f1_is_abs_hp_deviation_from_target(self) -> None:
         cfg = config_without_towers(frozen_config())
-        path = [(0, 7), (14, 7)]
+        path = [(0, 7), (0, 6), (14, 6), (14, 7)]
         wv = normalize_waves([[Batch("B", 5), Batch("B", 0), Batch("B", 0)]] + [[]] * 4)
         result = evaluate_level(path, wv, cfg)
         self.assertEqual(result["simulation"]["base_hp_final"], 95)
@@ -107,6 +111,45 @@ class TestGA(unittest.TestCase):
         wv = random_waves(random.Random(1), cfg)
         self.assertEqual(len(wv), 5)
         self.assertTrue(all(len(w) == 3 for w in wv))
+
+    def test_repair_enforces_wave_and_level_bounds(self) -> None:
+        cfg = frozen_config()
+        rng = random.Random(5)
+        for _ in range(20):
+            wv = random_waves(rng, cfg)
+            self.assertGreaterEqual(waves_total(wv), cfg["waves"]["min_total_enemies"])
+            self.assertLessEqual(waves_total(wv), cfg["waves"]["max_total_enemies"])
+            for wave in wv:
+                total = sum(b.count for b in wave)
+                self.assertGreaterEqual(total, cfg["waves"]["min_total_per_wave"])
+                self.assertLessEqual(total, cfg["waves"]["max_total_per_wave"])
+
+    def test_count_deltas_match_spec(self) -> None:
+        self.assertEqual(tuple(COUNT_DELTAS), (-3, -2, -1, 1, 2, 3))
+
+
+class TestACO(unittest.TestCase):
+    def test_constructs_feasible_paths(self) -> None:
+        cfg = frozen_config()
+        space = PathSpace(cfg)
+        aco = ACOPathBuilder(space, cfg, random.Random(0))
+        for path in aco.construct_many(5):
+            ok, errors, _ = validate_path(path, cfg)
+            self.assertTrue(ok, errors)
+
+    def test_pheromone_clamped_and_deposited_from_archive(self) -> None:
+        cfg = frozen_config()
+        space = PathSpace(cfg)
+        aco = ACOPathBuilder(space, cfg, random.Random(1))
+        path = space.canonical_path()
+        first, second, third = path[0], path[1], path[2]
+        ind = Individual(path, tuple(), (10.0, -5.0), {}, True)
+        aco.update_pheromone([ind])
+        value = aco.tau[(first, second)]
+        self.assertGreater(value, 0.0)
+        self.assertLessEqual(value, aco.tau_max)
+        self.assertGreaterEqual(value, aco.tau_min)
+        self.assertEqual(value, aco.tau[(second, third)])
 
 
 class TestNSGA2(unittest.TestCase):
@@ -184,7 +227,10 @@ class TestAlgorithms(unittest.TestCase):
         inds = [
             Individual(
                 tuple(tuple(c) for c in item["path"]),
-                tuple(),
+                tuple(
+                    tuple(Batch(b["type"], b["count"]) for b in wave)
+                    for wave in item["waves"]
+                ),
                 tuple(item["objectives"]),
                 {},
                 True,

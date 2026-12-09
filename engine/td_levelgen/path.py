@@ -1,21 +1,34 @@
-"""Path geometry, validation, exposure and the monotone-east path space.
+"""Path geometry, validation, exposure and the feasible pilot path space.
 
-The path space is a temporary operational constraint (see
-``configs/ASSUMPTIONS.md``): paths may only move east (x non-decreasing) while
-allowing arbitrary vertical detours.  This makes the path graph a DAG and
-guarantees that ACO can always complete a constructible path.
+The pilot preset uses a general orthogonal waypoint graph (see
+``configs/ASSUMPTIONS.md`` and ``spec/research-design.md``):
+
+* a path is ``[S, W1, ..., WK, G]`` with ``1 <= K <= 12`` internal waypoints,
+* every segment is axis-aligned and valid (stays on the grid, does not cross a
+  tower cell and does not repeat a cell),
+* the path must pass at least two unique cells inside the range of every tower;
+  a single cell may satisfy the quota of several towers at once.
+
+Paths are constructed from candidate waypoints rather than from a monotone
+pair-move DAG.  The helpers below deliberately keep all geometry deterministic
+so the Python reference, Node parity checks and the browser prototype agree.
 """
 
 from __future__ import annotations
 
 import math
 import random
-from functools import lru_cache
+from collections import deque
 from typing import Any, Iterable, Sequence
 
 from .domain import Cell, PathInfo, segment_cells
 
 EPS = 1e-9
+
+
+# ---------------------------------------------------------------------------
+# Basic geometry
+# ---------------------------------------------------------------------------
 
 
 def build_path_info(path: Sequence[Cell]) -> PathInfo:
@@ -52,6 +65,90 @@ def path_cells(path: Sequence[Cell]) -> list[Cell]:
     for a, b in zip(path, path[1:]):
         cells.extend(segment_cells(a, b)[1:])
     return cells
+
+
+# ---------------------------------------------------------------------------
+# Tower coverage (used by validation, ACO and exposure)
+# ---------------------------------------------------------------------------
+
+
+def tower_dps(tower_type: dict[str, Any]) -> float:
+    return float(tower_type["damage"]) * float(tower_type["fire_rate"])
+
+
+def tower_records(config: dict[str, Any]) -> list[dict[str, Any]]:
+    records: list[dict[str, Any]] = []
+    for index, tower in enumerate(config["towers"]["layout"]):
+        stats = config["towers"]["types"][tower["type"]]
+        records.append(
+            {
+                "index": index,
+                "id": tower.get("id", f"t{index + 1}"),
+                "type": tower["type"],
+                "cell": (int(tower["cell"][0]), int(tower["cell"][1])),
+                "range": float(stats["range"]),
+                "dps": tower_dps(stats),
+            }
+        )
+    return records
+
+
+def coverage_masks(config: dict[str, Any]) -> list[set[Cell]]:
+    width = int(config["environment"]["grid"]["width"])
+    height = int(config["environment"]["grid"]["height"])
+    masks: list[set[Cell]] = []
+    for tower in tower_records(config):
+        tx, ty = tower["cell"]
+        rng = tower["range"]
+        mask: set[Cell] = set()
+        for y in range(height):
+            for x in range(width):
+                dx = x - tx
+                dy = y - ty
+                if (dx * dx + dy * dy) ** 0.5 <= rng + EPS:
+                    mask.add((x, y))
+        masks.append(mask)
+    return masks
+
+
+def coverage_counts(cells: Iterable[Cell], config: dict[str, Any]) -> list[int]:
+    unique = set(cells)
+    counts = [0] * len(config["towers"]["layout"])
+    for index, mask in enumerate(coverage_masks(config)):
+        counts[index] = len(unique & mask)
+    return counts
+
+
+def coverage_quota(config: dict[str, Any]) -> int:
+    return int(config.get("path", {}).get("coverage_min_cells_per_tower", 2))
+
+
+def quota_satisfied(counts: Sequence[int], config: dict[str, Any]) -> bool:
+    need = coverage_quota(config)
+    return all(int(count) >= need for count in counts)
+
+
+def coverage_details(path: Sequence[Cell], config: dict[str, Any]) -> list[dict[str, Any]]:
+    cells = set(path_cells(path))
+    details = []
+    for record, mask in zip(tower_records(config), coverage_masks(config)):
+        inside = sorted(cells & mask)
+        details.append(
+            {
+                "index": record["index"],
+                "id": record["id"],
+                "type": record["type"],
+                "cell": list(record["cell"]),
+                "count": len(inside),
+                "cells": [list(c) for c in inside],
+            }
+        )
+    return details
+
+
+# ---------------------------------------------------------------------------
+# Validation
+# ---------------------------------------------------------------------------
 
 
 def validate_path(
@@ -119,7 +216,48 @@ def validate_path(
     if info.internal_waypoints == 0 and len(path) != 2:
         errors.append("inconsistent internal waypoint count")
 
+    # Confirmed coverage quota: two unique in-range cells per tower.  A cell
+    # may satisfy the quota of several towers at the same time.
+    need = coverage_quota(config)
+    if need > 0 and not errors:
+        counts = coverage_counts(all_cells, config)
+        for record, count in zip(tower_records(config), counts):
+            if count < need:
+                errors.append(
+                    f"tower {record['id']} ({record['type']}) covered by {count} path cell(s), "
+                    f"needs at least {need}"
+                )
+
     return (len(errors) == 0), errors, info
+
+
+# ---------------------------------------------------------------------------
+# Waypoint normalisation
+# ---------------------------------------------------------------------------
+
+
+def compress_waypoints(path: Sequence[Cell]) -> tuple[Cell, ...]:
+    """Drop redundant collinear intermediate waypoints, keeping S and G."""
+    points = [tuple((int(c[0]), int(c[1]))) for c in path]
+    if len(points) <= 2:
+        return tuple(points)
+    out: list[Cell] = [points[0]]
+    for i in range(1, len(points) - 1):
+        a, b, c = out[-1], points[i], points[i + 1]
+        d1 = (b[0] - a[0], b[1] - a[1])
+        d2 = (c[0] - b[0], c[1] - b[1])
+        cross = d1[0] * d2[1] - d1[1] * d2[0]
+        dot = d1[0] * d2[0] + d1[1] * d2[1]
+        if cross == 0 and dot > 0:
+            continue
+        out.append(b)
+    out.append(points[-1])
+    return tuple(out)
+
+
+# ---------------------------------------------------------------------------
+# Continuous geometry and the geometric exposure objective
+# ---------------------------------------------------------------------------
 
 
 def position_at(info: PathInfo, distance: float) -> tuple[float, float]:
@@ -129,7 +267,6 @@ def position_at(info: PathInfo, distance: float) -> tuple[float, float]:
     if distance >= info.total_length:
         x, y = info.waypoints[-1]
         return float(x), float(y)
-    # Small path lists: a linear scan is faster than binary search bookkeeping.
     for (a, b, length), start in zip(info.segments, info.cumulative[:-1]):
         if distance <= start + length + EPS:
             t = (distance - start) / length
@@ -144,62 +281,64 @@ def path_length(path: Sequence[Cell]) -> float:
     return build_path_info(path).total_length
 
 
-def tower_dps(tower_type: dict[str, Any]) -> float:
-    return float(tower_type["damage"]) * float(tower_type["fire_rate"])
-
-
 def exposure(path: Sequence[Cell], config: dict[str, Any], step: float | None = None) -> float:
-    """Average DPS-weighted geometric coverage along the path.
+    """Mean DPS-weighted geometric coverage of unique path cells after Spawn.
 
-    The value is normalised by path length: ``(1/L) * integral coverage ds``.
-    Splash radius is deliberately ignored here (splash affects actual damage,
-    not the geometric objective).  Midpoint sampling with a uniform step is
-    used so the HTML and Python implementations agree exactly.
+    ``E = (1/L) * sum_s sum_q I[d_Euclidean(s, T_q) <= R_q] * DPS_q``
+
+    ``s`` runs over the centre of every unique path cell after Spawn, ``L`` is
+    the Manhattan path length (equal to the number of those cells for a
+    non-repeating path).  Splash is deliberately ignored: exposure is a
+    geometric potential, not combat damage.  ``step`` is accepted for backwards
+    compatibility and ignored.
     """
+    del step
     info = build_path_info(path)
     if info.total_length <= 0:
         return 0.0
-    if step is None:
-        step = float(config["objectives"]["exposure_sample_step"])
-    n = max(1, int(math.ceil(info.total_length / step)))
-    ds = info.total_length / n
-    towers = []
-    for tower in config["towers"]["layout"]:
-        stats = config["towers"]["types"][tower["type"]]
-        towers.append((tuple(tower["cell"]), float(stats["range"]), tower_dps(stats)))
+    cells = path_cells(path)[1:]
+    unique_cells: list[Cell] = []
+    seen: set[Cell] = set()
+    for cell in cells:
+        if cell in seen:
+            continue
+        seen.add(cell)
+        unique_cells.append(cell)
+    towers = [(record["cell"], record["range"], record["dps"]) for record in tower_records(config)]
     total = 0.0
-    for i in range(n):
-        px, py = position_at(info, (i + 0.5) * ds)
-        cov = 0.0
+    for sx, sy in unique_cells:
         for (tx, ty), rng, dps in towers:
-            dx = px - tx
-            dy = py - ty
+            dx = sx - tx
+            dy = sy - ty
             if (dx * dx + dy * dy) ** 0.5 <= rng + EPS:
-                cov += dps
-        total += cov
-    return total / n
+                total += dps
+    return total / info.total_length
 
 
 def exposure_breakdown(path: Sequence[Cell], config: dict[str, Any], step: float | None = None) -> dict[str, Any]:
     info = build_path_info(path)
     value = exposure(path, config, step)
     towers = []
-    for idx, tower in enumerate(config["towers"]["layout"]):
-        stats = config["towers"]["types"][tower["type"]]
+    for record in tower_records(config):
         towers.append(
             {
-                "index": idx,
-                "type": tower["type"],
-                "cell": tower["cell"],
-                "range": float(stats["range"]),
-                "dps": tower_dps(stats),
+                "index": record["index"],
+                "type": record["type"],
+                "cell": list(record["cell"]),
+                "range": record["range"],
+                "dps": record["dps"],
             }
         )
     return {"exposure": value, "path_length": info.total_length, "towers": towers}
 
 
+# ---------------------------------------------------------------------------
+# General orthogonal path space
+# ---------------------------------------------------------------------------
+
+
 class PathSpace:
-    """Monotone-east orthogonal path space with completion-aware moves."""
+    """General orthogonal waypoint space with coverage-quota completion."""
 
     def __init__(self, config: dict[str, Any]):
         self.config = config
@@ -210,204 +349,267 @@ class PathSpace:
         self.towers: set[Cell] = {tuple(t["cell"]) for t in config["towers"]["layout"]}
         self.k_min = int(config["path"]["k_min"])
         self.k_max = int(config["path"]["k_max"])
-        self.max_pairs = max(0, self.k_max // 2)
-        self.monotone_east = bool(config["path"].get("monotone_east", True))
-        self._build_prefixes()
+        self.need = coverage_quota(config)
+        self.masks = coverage_masks(config)
+        self._canonical_cache: tuple[Cell, ...] | None = None
+        self._search_nodes = 0
+        self._search_limit = 400_000
 
-    # ------------------------------------------------------------------
-    # O(1) segment clearance
-    # ------------------------------------------------------------------
-    def _build_prefixes(self) -> None:
-        self.row_prefix = [[0] * (self.width + 1) for _ in range(self.height)]
-        for y in range(self.height):
-            for x in range(self.width):
-                self.row_prefix[y][x + 1] = self.row_prefix[y][x] + (1 if (x, y) in self.towers else 0)
-        self.col_prefix = [[0] * (self.height + 1) for _ in range(self.width)]
+    # -- coverage bookkeeping -----------------------------------------
+    def counts(self, cells: Iterable[Cell]) -> list[int]:
+        unique = set(cells)
+        return [len(unique & mask) for mask in self.masks]
+
+    def counts_after(self, counts: Sequence[int], cells: Iterable[Cell]) -> list[int]:
+        out = list(counts)
+        for cell in set(cells):
+            for index, mask in enumerate(self.masks):
+                if cell in mask:
+                    out[index] += 1
+        return out
+
+    def quota_ok(self, counts: Sequence[int]) -> bool:
+        return all(int(count) >= self.need for count in counts)
+
+    def _prune(self, counts: Sequence[int], visited: set[Cell]) -> bool:
+        """Reject a state where a deficient tower can no longer reach quota."""
+        blocked = self.towers | visited
+        for index, count in enumerate(counts):
+            if count >= self.need:
+                continue
+            potential = len(self.masks[index] - blocked)
+            if count + potential < self.need:
+                return True
+        return False
+
+    # -- geometry primitives ------------------------------------------
+    def _segment_cells(self, a: Cell, b: Cell) -> list[Cell] | None:
+        """Cells traversed by ``a -> b`` excluding ``a``, or ``None``."""
+        if a == b:
+            return None
+        if a[0] != b[0] and a[1] != b[1]:
+            return None
+        try:
+            cells = segment_cells(a, b)
+        except ValueError:
+            return None
+        return cells[1:]
+
+    def _move_cells(self, current: Cell, target: Cell, visited: set[Cell]) -> list[Cell] | None:
+        cells = self._segment_cells(current, target)
+        if cells is None:
+            return None
+        for cell in cells:
+            if not (0 <= cell[0] < self.width and 0 <= cell[1] < self.height):
+                return None
+            if cell in self.towers:
+                return None
+            if cell in visited:
+                return None
+            # The Base is terminal: it may not be crossed and then left.
+            if cell == self.base and target != self.base:
+                return None
+        return cells
+
+    def waypoint_moves(self, current: Cell, visited: set[Cell]) -> list[Cell]:
+        moves: list[Cell] = []
         for x in range(self.width):
-            for y in range(self.height):
-                self.col_prefix[x][y + 1] = self.col_prefix[x][y] + (1 if (x, y) in self.towers else 0)
-
-    def h_clear(self, x1: int, x2: int, y: int) -> bool:
-        if x1 > x2:
-            x1, x2 = x2, x1
-        if not (0 <= y < self.height and 0 <= x1 <= x2 < self.width):
-            return False
-        return self.row_prefix[y][x2 + 1] - self.row_prefix[y][x1] == 0
-
-    def v_clear(self, x: int, y1: int, y2: int) -> bool:
-        if y1 > y2:
-            y1, y2 = y2, y1
-        if not (0 <= x < self.width and 0 <= y1 <= y2 < self.height):
-            return False
-        return self.col_prefix[x][y2 + 1] - self.col_prefix[x][y1] == 0
-
-    def _crosses_base(self, x: int, y_from: int, y_to: int) -> bool:
-        bx, by = self.base
-        if x != bx:
-            return False
-        # Leaving the base cell is only possible through an invalid continuation.
-        if y_from == by and y_to != by:
-            return True
-        # Crossing the base row at the base column passes through the base.
-        if (y_from - by) * (y_to - by) < 0:
-            return True
-        return False
-
-    def pair_valid(self, x: int, y: int, x2: int, y2: int) -> bool:
-        if x2 <= x or not (0 <= x2 < self.width) or not (0 <= y2 < self.height):
-            return False
-        if y2 == y:
-            return False
-        if not self.h_clear(x, x2, y):
-            return False
-        if not self.v_clear(x2, y, y2):
-            return False
-        if self._crosses_base(x2, y, y2):
-            return False
-        return True
-
-    def finish_possible(self, x: int, y: int) -> bool:
-        bx, by = self.base
-        if (x, y) == (bx, by):
-            return True
-        if y != by:
-            return False
-        if x > bx:
-            return False
-        return self.h_clear(x, bx, by)
-
-    @lru_cache(maxsize=None)
-    def reachable(self, x: int, y: int, pairs_left: int) -> bool:
-        if (x, y) == self.base:
-            return True
-        if self.finish_possible(x, y):
-            return True
-        if pairs_left <= 0:
-            return False
-        for x2 in range(x + 1, self.width):
-            for y2 in range(self.height):
-                if not self.pair_valid(x, y, x2, y2):
-                    continue
-                if self.reachable(x2, y2, pairs_left - 1):
-                    return True
-        return False
-
-    def candidate_moves(self, x: int, y: int, pairs_left: int) -> list[tuple[int, int]]:
-        moves: list[tuple[int, int]] = []
-        if pairs_left <= 0:
-            return moves
-        for x2 in range(x + 1, self.width):
-            for y2 in range(self.height):
-                if not self.pair_valid(x, y, x2, y2):
-                    continue
-                if self.reachable(x2, y2, pairs_left - 1):
-                    moves.append((x2, y2))
+            target = (x, current[1])
+            if target != current and self._move_cells(current, target, visited) is not None:
+                moves.append(target)
+        for y in range(self.height):
+            target = (current[0], y)
+            if target != current and self._move_cells(current, target, visited) is not None:
+                moves.append(target)
         return moves
 
-    def path_from_actions(self, actions: Sequence[tuple[int, int] | None]) -> tuple[Cell, ...]:
-        """``None`` in an action list denotes the final horizontal finish."""
-        nodes: list[Cell] = [self.spawn]
-        current = self.spawn
-        for action in actions:
-            if action is None:
-                target = self.base
-                if current[1] == target[1]:
-                    if current != target:
-                        nodes.append(target)
-                    current = target
-                else:
-                    raise ValueError("finish action requires current row == base row")
-                continue
-            x2, y2 = action
-            elbow = (x2, current[1])
-            if elbow != nodes[-1]:
-                nodes.append(elbow)
-            corner = (x2, y2)
-            if corner != nodes[-1]:
-                nodes.append(corner)
-            current = corner
-        if current != self.base:
-            if current[1] != self.base[1]:
-                raise ValueError("action sequence does not reach base row")
-            nodes.append(self.base)
-        # Remove accidental consecutive duplicates.
-        clean: list[Cell] = []
-        for cell in nodes:
-            if not clean or clean[-1] != cell:
-                clean.append(cell)
-        return tuple(clean)
+    def _bfs_tail(self, current: Cell, visited: set[Cell]) -> list[Cell] | None:
+        """Shortest cell path from ``current`` to Base, compressed to waypoints."""
+        if current == self.base:
+            return []
+        blocked = self.towers | visited
+        blocked.discard(current)
+        blocked.discard(self.base)
+        queue: deque[Cell] = deque([current])
+        parent: dict[Cell, Cell | None] = {current: None}
+        found = False
+        while queue:
+            cell = queue.popleft()
+            if cell == self.base:
+                found = True
+                break
+            x, y = cell
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nxt = (x + dx, y + dy)
+                if nxt in parent:
+                    continue
+                if not (0 <= nxt[0] < self.width and 0 <= nxt[1] < self.height):
+                    continue
+                if nxt in blocked:
+                    continue
+                parent[nxt] = cell
+                queue.append(nxt)
+        if not found:
+            return None
+        cells: list[Cell] = []
+        cursor: Cell | None = self.base
+        while cursor is not None:
+            cells.append(cursor)
+            cursor = parent[cursor]
+        cells.reverse()
+        if cells[0] != current:
+            return None
+        # Compress collinear runs into turn waypoints; the Base stays terminal.
+        waypoints: list[Cell] = [cells[0]]
+        for i in range(1, len(cells) - 1):
+            prev, here, nxt = cells[i - 1], cells[i], cells[i + 1]
+            d1 = (here[0] - prev[0], here[1] - prev[1])
+            d2 = (nxt[0] - here[0], nxt[1] - here[1])
+            if d1 != d2:
+                waypoints.append(here)
+        waypoints.append(cells[-1])
+        return waypoints[1:]
 
-    def random_path(self, rng: random.Random, max_attempts: int = 80) -> tuple[Cell, ...]:
+    def _finish(self, nodes: list[Cell], visited: set[Cell], counts: Sequence[int]) -> tuple[Cell, ...] | None:
+        if not self.quota_ok(self.counts_after(counts, [self.base])):
+            return None
+        tail = self._bfs_tail(nodes[-1], visited)
+        if tail is None:
+            return None
+        path = compress_waypoints(tuple(nodes + tail))
+        ok, _errors, _info = validate_path(path, self.config)
+        return path if ok else None
+
+    # -- public helpers used by ACO -----------------------------------
+    def segment(self, current: Cell, target: Cell, visited: set[Cell]) -> list[Cell] | None:
+        return self._move_cells(current, target, visited)
+
+    def finish_from(self, nodes: list[Cell], visited: set[Cell], counts: Sequence[int]) -> tuple[Cell, ...] | None:
+        return self._finish(nodes, visited, counts)
+
+    def prune_state(self, counts: Sequence[int], visited: set[Cell]) -> bool:
+        return self._prune(counts, visited)
+
+    def coverage_gain(self, counts: Sequence[int], cells: Iterable[Cell]) -> int:
+        new_counts = self.counts_after(counts, cells)
+        gain = 0
+        for index, count in enumerate(counts):
+            if count < self.need:
+                gain += max(0, min(self.need, new_counts[index]) - count)
+        return gain
+
+
+    # -- random construction ------------------------------------------
+    def random_path(self, rng: random.Random, max_attempts: int = 120) -> tuple[Cell, ...]:
         for _ in range(max_attempts):
-            actions: list[tuple[int, int] | None] = []
-            x, y = self.spawn
-            pairs_left = self.max_pairs
-            ok = True
-            for _step in range(self.max_pairs + 2):
-                if (x, y) == self.base:
+            nodes: list[Cell] = [self.spawn]
+            visited: set[Cell] = {self.spawn}
+            counts = self.counts(visited)
+            while True:
+                internal = len(nodes) - 1
+                if internal >= self.k_min and self.quota_ok(self.counts_after(counts, [self.base])):
+                    if rng.random() < 0.45 or internal >= self.k_max:
+                        finished = self._finish(nodes, visited, counts)
+                        if finished is not None:
+                            return finished
+                if internal >= self.k_max:
                     break
-                moves = self.candidate_moves(x, y, pairs_left)
-                can_finish = self.finish_possible(x, y)
-                if can_finish and (not moves or rng.random() < 0.38):
-                    actions.append(None)
-                    x, y = self.base
-                    break
+                moves = self.waypoint_moves(nodes[-1], visited)
                 if not moves:
-                    ok = False
+                    finished = self._finish(nodes, visited, counts)
+                    if finished is not None:
+                        return finished
                     break
-                x2, y2 = moves[rng.randrange(len(moves))]
-                actions.append((x2, y2))
-                x, y = x2, y2
-                pairs_left -= 1
-            if not ok:
-                continue
-            try:
-                path = self.path_from_actions(actions)
-            except ValueError:
-                continue
-            feasible, _errors, _info = validate_path(path, self.config, require_monotone_east=True)
-            if feasible:
-                return path
+                scored = []
+                for move in moves:
+                    segment = self._move_cells(nodes[-1], move, visited)
+                    assert segment is not None
+                    new_counts = self.counts_after(counts, segment)
+                    gain = 0
+                    for index, count in enumerate(counts):
+                        if count < self.need:
+                            gain += max(0, min(self.need, new_counts[index]) - count)
+                    dist = abs(move[0] - self.base[0]) + abs(move[1] - self.base[1])
+                    scored.append((gain, dist, rng.random(), move, segment, new_counts))
+                if not self.quota_ok(counts):
+                    best_gain = max(item[0] for item in scored)
+                    pool = [item for item in scored if item[0] == best_gain]
+                    if best_gain == 0:
+                        pool = scored
+                    choice = pool[rng.randrange(len(pool))]
+                else:
+                    scored.sort(key=lambda item: (item[1], item[2]))
+                    window = scored[: min(6, len(scored))]
+                    choice = window[rng.randrange(len(window))]
+                _gain, _dist, _r, move, segment, counts = choice
+                nodes.append(move)
+                visited.update(segment)
+            # try once more at the end of the step budget
+            finished = self._finish(nodes, visited, counts)
+            if finished is not None:
+                return finished
         return self.canonical_path()
 
+    # -- deterministic construction -----------------------------------
     def canonical_path(self) -> tuple[Cell, ...]:
-        path = self._canonical(self.spawn[0], self.spawn[1], self.max_pairs)
-        if path is None:
-            raise RuntimeError("no feasible path exists in the configured path space")
-        return path
+        if self._canonical_cache is not None:
+            return self._canonical_cache
+        self._search_nodes = 0
+        result = self._search([self.spawn], {self.spawn}, self.counts({self.spawn}))
+        if result is None:
+            raise RuntimeError("no feasible path satisfies the coverage quota")
+        self._canonical_cache = result
+        return result
 
-    def _canonical(self, x: int, y: int, pairs_left: int) -> tuple[Cell, ...] | None:
-        """Return a canonical path fragment starting at ``(x, y)``."""
-        if (x, y) == self.base:
-            return (self.base,)
-        if self.finish_possible(x, y):
-            return ((x, y), self.base)
-        if pairs_left <= 0:
+    def _search(
+        self,
+        nodes: list[Cell],
+        visited: set[Cell],
+        counts: Sequence[int],
+    ) -> tuple[Cell, ...] | None:
+        self._search_nodes += 1
+        if self._search_nodes > self._search_limit:
             return None
-        moves = self.candidate_moves(x, y, pairs_left)
-        moves.sort(key=lambda m: (abs(m[1] - self.base[1]), -m[0]))
-        for x2, y2 in moves:
-            tail = self._canonical(x2, y2, pairs_left - 1)
-            if tail is None:
+        internal = len(nodes) - 1
+        if internal >= self.k_min:
+            finished = self._finish(nodes, visited, counts)
+            if finished is not None:
+                return finished
+        if internal >= self.k_max:
+            return None
+        moves = self.waypoint_moves(nodes[-1], visited)
+        if not moves:
+            return None
+        scored = []
+        for move in moves:
+            segment = self._move_cells(nodes[-1], move, visited)
+            assert segment is not None
+            new_counts = self.counts_after(counts, segment)
+            if self._prune(new_counts, visited | set(segment)):
                 continue
-            fragment: list[Cell] = [(x, y)]
-            elbow = (x2, y)
-            if elbow != fragment[-1]:
-                fragment.append(elbow)
-            corner = (x2, y2)
-            if corner != fragment[-1]:
-                fragment.append(corner)
-            for cell in tail:
-                if cell != fragment[-1]:
-                    fragment.append(cell)
-            return tuple(fragment)
+            gain = 0
+            for index, count in enumerate(counts):
+                if count < self.need:
+                    gain += max(0, min(self.need, new_counts[index]) - count)
+            dist = abs(move[0] - self.base[0]) + abs(move[1] - self.base[1])
+            scored.append((gain, dist, move[1], move[0], move, segment, new_counts))
+        scored.sort(key=lambda item: (-item[0], item[1], item[2], item[3]))
+        for _gain, _dist, _y, _x, move, segment, new_counts in scored:
+            result = self._search(
+                nodes + [move],
+                visited | set(segment),
+                new_counts,
+            )
+            if result is not None:
+                return result
         return None
 
+    # -- sampling ------------------------------------------------------
     def all_paths_sample(self, rng: random.Random, n: int) -> list[tuple[Cell, ...]]:
         seen: set[tuple[Cell, ...]] = set()
         out: list[tuple[Cell, ...]] = []
         attempts = 0
-        while len(out) < n and attempts < n * 10:
+        while len(out) < n and attempts < n * 20:
             attempts += 1
             path = self.random_path(rng)
             if path in seen:

@@ -26,6 +26,29 @@ class TestConfig(unittest.TestCase):
         self.assertEqual(cfg["environment"]["base"], [14, 7])
         self.assertEqual(cfg["environment"]["grid"], {"width": 15, "height": 15})
 
+    def test_nine_tower_roster(self) -> None:
+        cfg = frozen_config()
+        self.assertEqual(cfg["towers"]["roster"], {"basic": 3, "sniper": 3, "splash": 3})
+        counts = {}
+        for tower in cfg["towers"]["layout"]:
+            counts[tower["type"]] = counts.get(tower["type"], 0) + 1
+        self.assertEqual(counts, cfg["towers"]["roster"])
+
+    def test_path_waypoint_and_quota_bounds(self) -> None:
+        cfg = frozen_config()
+        self.assertEqual(cfg["path"]["k_min"], 1)
+        self.assertEqual(cfg["path"]["k_max"], 12)
+        self.assertFalse(cfg["path"]["monotone_east"])
+        self.assertEqual(cfg["path"]["coverage_min_cells_per_tower"], 2)
+
+    def test_wave_bounds(self) -> None:
+        cfg = frozen_config()
+        self.assertEqual(cfg["waves"]["max_count_per_batch"], 10)
+        self.assertEqual(cfg["waves"]["min_total_per_wave"], 1)
+        self.assertEqual(cfg["waves"]["max_total_per_wave"], 20)
+        self.assertEqual(cfg["waves"]["min_total_enemies"], 25)
+        self.assertEqual(cfg["waves"]["max_total_enemies"], 100)
+
     def test_spawn_interval_must_be_one_second(self) -> None:
         cfg = frozen_config()
         cfg["simulation"]["spawn_interval"] = 2.0

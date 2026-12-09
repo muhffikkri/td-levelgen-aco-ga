@@ -17,8 +17,8 @@ from .metrics import (
     reference_front,
 )
 
-# Temporary pilot reference point (minimisation): worse than any observed value.
-REFERENCE_POINT = (120.0, 5.0)
+# Pilot reference point (minimisation), frozen before runs: f1 <= 80 and f2 <= 0.
+REFERENCE_POINT = (81.0, 1.0)
 
 METRIC_KEYS = ["hypervolume", "igd", "gd", "spacing", "spread", "front_size", "best_f1", "best_f2"]
 
@@ -27,6 +27,7 @@ def default_params(config: dict[str, Any], overrides: dict[str, Any] | None = No
     r = config["research"]
     params = {
         "population_size": r["population_size"],
+        "max_generations": r["max_generations"],
         "aco_alpha": r["aco_alpha"],
         "aco_beta": r["aco_beta"],
         "aco_rho": r["aco_rho"],
@@ -35,11 +36,11 @@ def default_params(config: dict[str, Any], overrides: dict[str, Any] | None = No
         "ga_mutation_type": r["ga_mutation_type"],
         "ga_mutation_count": r["ga_mutation_count"],
         "archive_max_size": r["archive_max_size"],
-        "reference_point": list(REFERENCE_POINT),
-        "weighted_sum_w1": 0.5,
-        "weighted_sum_w2": 0.5,
-        "weighted_sum_f1_scale": 80.0,
-        "weighted_sum_f2_scale": 30.0,
+        "reference_point": list(r.get("reference_point", REFERENCE_POINT)),
+        "weighted_sum_w1": r.get("weighted_sum_w1", 0.5),
+        "weighted_sum_w2": r.get("weighted_sum_w2", 0.5),
+        "weighted_sum_f1_scale": r.get("weighted_sum_f1_scale", 80.0),
+        "weighted_sum_f2_scale": r.get("weighted_sum_f2_scale", 94.2),
     }
     if overrides:
         params.update(overrides)

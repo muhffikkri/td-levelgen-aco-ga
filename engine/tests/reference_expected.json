@@ -37,18 +37,6 @@
           "enemy_type": "B"
         },
         {
-          "time": 7.0,
-          "wave": 1,
-          "batch": 0,
-          "enemy_type": "B"
-        },
-        {
-          "time": 8.0,
-          "wave": 1,
-          "batch": 0,
-          "enemy_type": "B"
-        },
-        {
           "time": 9.0,
           "wave": 1,
           "batch": 0,
@@ -67,26 +55,14 @@
           "enemy_type": "B"
         },
         {
-          "time": 14.0,
-          "wave": 2,
+          "time": 12.0,
+          "wave": 1,
           "batch": 0,
           "enemy_type": "B"
         },
         {
-          "time": 15.0,
-          "wave": 2,
-          "batch": 0,
-          "enemy_type": "B"
-        },
-        {
-          "time": 16.0,
-          "wave": 2,
-          "batch": 0,
-          "enemy_type": "B"
-        },
-        {
-          "time": 17.0,
-          "wave": 2,
+          "time": 13.0,
+          "wave": 1,
           "batch": 0,
           "enemy_type": "B"
         },
@@ -97,91 +73,117 @@
           "enemy_type": "B"
         },
         {
+          "time": 19.0,
+          "wave": 2,
+          "batch": 0,
+          "enemy_type": "B"
+        },
+        {
+          "time": 20.0,
+          "wave": 2,
+          "batch": 0,
+          "enemy_type": "B"
+        },
+        {
           "time": 21.0,
-          "wave": 3,
+          "wave": 2,
           "batch": 0,
           "enemy_type": "B"
         },
         {
           "time": 22.0,
-          "wave": 3,
+          "wave": 2,
           "batch": 0,
           "enemy_type": "B"
         },
         {
-          "time": 23.0,
-          "wave": 3,
-          "batch": 0,
-          "enemy_type": "B"
-        },
-        {
-          "time": 24.0,
-          "wave": 3,
-          "batch": 0,
-          "enemy_type": "B"
-        },
-        {
-          "time": 25.0,
+          "time": 27.0,
           "wave": 3,
           "batch": 0,
           "enemy_type": "B"
         },
         {
           "time": 28.0,
-          "wave": 4,
+          "wave": 3,
           "batch": 0,
           "enemy_type": "B"
         },
         {
           "time": 29.0,
-          "wave": 4,
+          "wave": 3,
           "batch": 0,
           "enemy_type": "B"
         },
         {
           "time": 30.0,
-          "wave": 4,
+          "wave": 3,
           "batch": 0,
           "enemy_type": "B"
         },
         {
           "time": 31.0,
+          "wave": 3,
+          "batch": 0,
+          "enemy_type": "B"
+        },
+        {
+          "time": 36.0,
           "wave": 4,
           "batch": 0,
           "enemy_type": "B"
         },
         {
-          "time": 32.0,
+          "time": 37.0,
+          "wave": 4,
+          "batch": 0,
+          "enemy_type": "B"
+        },
+        {
+          "time": 38.0,
+          "wave": 4,
+          "batch": 0,
+          "enemy_type": "B"
+        },
+        {
+          "time": 39.0,
+          "wave": 4,
+          "batch": 0,
+          "enemy_type": "B"
+        },
+        {
+          "time": 40.0,
           "wave": 4,
           "batch": 0,
           "enemy_type": "B"
         }
       ],
-      "exposure": 13.046875,
+      "exposure": 51.5,
       "objectives": {
-        "f1": 71.0,
-        "f2": -13.046875,
-        "exposure": 13.046875,
-        "base_hp_final": 91.0
+        "f1": 80.0,
+        "f2": -51.5,
+        "exposure": 51.5,
+        "base_hp_final": 100.0
       },
       "simulation": {
         "feasible": true,
-        "base_hp_final": 91.0,
+        "base_hp_final": 100.0,
         "spawned": 25,
-        "killed": 16,
-        "leaked": 9,
+        "killed": 25,
+        "leaked": 0,
         "alive_at_end": 0,
-        "duration": 48.00000000000014,
+        "unresolved": 0,
+        "timed_out": false,
+        "duration": 53.100000000000485,
         "end_reason": "completed",
-        "total_damage": 2250.0,
-        "path_length": 16.0,
-        "internal_waypoints": 3,
+        "total_damage": 2500.0,
+        "path_length": 22.0,
+        "internal_waypoints": 7,
         "waves_total": 25,
         "per_type": {
           "B": {
             "spawned": 25,
-            "killed": 16,
-            "leaked": 9,
+            "killed": 25,
+            "leaked": 0,
             "alive": 0
           },
           "F": {
@@ -202,52 +204,52 @@
             "index": 0,
             "type": "sniper",
             "cell": [
-              11,
+              8,
               7
             ],
-            "shots": 20,
-            "damage": 550.0,
-            "kills": 11
+            "shots": 27,
+            "damage": 790.0,
+            "kills": 6
           },
           {
             "index": 1,
             "type": "splash",
             "cell": [
-              1,
-              8
+              12,
+              7
             ],
-            "shots": 25,
-            "damage": 825.0,
+            "shots": 0,
+            "damage": 0.0,
             "kills": 0
           },
           {
             "index": 2,
             "type": "basic",
             "cell": [
-              5,
+              11,
               7
             ],
-            "shots": 37,
-            "damage": 370.0,
+            "shots": 0,
+            "damage": 0.0,
             "kills": 0
           },
           {
             "index": 3,
             "type": "sniper",
             "cell": [
-              13,
-              10
+              9,
+              4
             ],
-            "shots": 9,
-            "damage": 265.0,
-            "kills": 4
+            "shots": 24,
+            "damage": 690.0,
+            "kills": 9
           },
           {
             "index": 4,
             "type": "splash",
             "cell": [
               13,
-              4
+              7
             ],
             "shots": 0,
             "damage": 0.0,
@@ -257,12 +259,12 @@
             "index": 5,
             "type": "basic",
             "cell": [
-              9,
-              4
+              12,
+              6
             ],
-            "shots": 24,
-            "damage": 240.0,
-            "kills": 1
+            "shots": 0,
+            "damage": 0.0,
+            "kills": 0
           },
           {
             "index": 6,
@@ -271,20 +273,31 @@
               9,
               10
             ],
-            "shots": 0,
-            "damage": 0.0,
-            "kills": 0
+            "shots": 19,
+            "damage": 550.0,
+            "kills": 9
           },
           {
             "index": 7,
             "type": "splash",
             "cell": [
-              4,
-              4
+              12,
+              8
             ],
             "shots": 0,
             "damage": 0.0,
             "kills": 0
+          },
+          {
+            "index": 8,
+            "type": "basic",
+            "cell": [
+              3,
+              7
+            ],
+            "shots": 47,
+            "damage": 470.0,
+            "kills": 1
           }
         ]
       }
@@ -362,18 +375,6 @@
           "enemy_type": "T"
         },
         {
-          "time": 13.0,
-          "wave": 1,
-          "batch": 0,
-          "enemy_type": "F"
-        },
-        {
-          "time": 14.0,
-          "wave": 1,
-          "batch": 0,
-          "enemy_type": "F"
-        },
-        {
           "time": 15.0,
           "wave": 1,
           "batch": 0,
@@ -400,14 +401,14 @@
         {
           "time": 19.0,
           "wave": 1,
-          "batch": 2,
-          "enemy_type": "T"
+          "batch": 0,
+          "enemy_type": "F"
         },
         {
           "time": 20.0,
           "wave": 1,
-          "batch": 2,
-          "enemy_type": "T"
+          "batch": 0,
+          "enemy_type": "F"
         },
         {
           "time": 21.0,
@@ -416,64 +417,40 @@
           "enemy_type": "T"
         },
         {
-          "time": 24.0,
+          "time": 22.0,
+          "wave": 1,
+          "batch": 2,
+          "enemy_type": "T"
+        },
+        {
+          "time": 23.0,
+          "wave": 1,
+          "batch": 2,
+          "enemy_type": "T"
+        },
+        {
+          "time": 28.0,
           "wave": 2,
           "batch": 0,
           "enemy_type": "T"
         },
         {
-          "time": 25.0,
-          "wave": 2,
-          "batch": 0,
-          "enemy_type": "T"
-        },
-        {
-          "time": 26.0,
-          "wave": 2,
-          "batch": 0,
-          "enemy_type": "T"
-        },
-        {
-          "time": 27.0,
+          "time": 29.0,
           "wave": 2,
           "batch": 0,
           "enemy_type": "T"
         },
         {
           "time": 30.0,
-          "wave": 3,
+          "wave": 2,
           "batch": 0,
-          "enemy_type": "B"
+          "enemy_type": "T"
         },
         {
           "time": 31.0,
-          "wave": 3,
+          "wave": 2,
           "batch": 0,
-          "enemy_type": "B"
-        },
-        {
-          "time": 32.0,
-          "wave": 3,
-          "batch": 0,
-          "enemy_type": "B"
-        },
-        {
-          "time": 33.0,
-          "wave": 3,
-          "batch": 0,
-          "enemy_type": "B"
-        },
-        {
-          "time": 34.0,
-          "wave": 3,
-          "batch": 0,
-          "enemy_type": "B"
-        },
-        {
-          "time": 35.0,
-          "wave": 3,
-          "batch": 0,
-          "enemy_type": "B"
+          "enemy_type": "T"
         },
         {
           "time": 36.0,
@@ -490,38 +467,38 @@
         {
           "time": 38.0,
           "wave": 3,
-          "batch": 1,
-          "enemy_type": "F"
+          "batch": 0,
+          "enemy_type": "B"
         },
         {
           "time": 39.0,
           "wave": 3,
-          "batch": 1,
-          "enemy_type": "F"
+          "batch": 0,
+          "enemy_type": "B"
         },
         {
           "time": 40.0,
           "wave": 3,
-          "batch": 1,
-          "enemy_type": "F"
+          "batch": 0,
+          "enemy_type": "B"
         },
         {
           "time": 41.0,
           "wave": 3,
-          "batch": 1,
-          "enemy_type": "F"
+          "batch": 0,
+          "enemy_type": "B"
         },
         {
           "time": 42.0,
           "wave": 3,
-          "batch": 1,
-          "enemy_type": "F"
+          "batch": 0,
+          "enemy_type": "B"
         },
         {
           "time": 43.0,
           "wave": 3,
-          "batch": 1,
-          "enemy_type": "F"
+          "batch": 0,
+          "enemy_type": "B"
         },
         {
           "time": 44.0,
@@ -538,68 +515,56 @@
         {
           "time": 46.0,
           "wave": 3,
-          "batch": 2,
-          "enemy_type": "T"
+          "batch": 1,
+          "enemy_type": "F"
         },
         {
           "time": 47.0,
           "wave": 3,
-          "batch": 2,
-          "enemy_type": "T"
+          "batch": 1,
+          "enemy_type": "F"
         },
         {
           "time": 48.0,
           "wave": 3,
-          "batch": 2,
-          "enemy_type": "T"
+          "batch": 1,
+          "enemy_type": "F"
         },
         {
           "time": 49.0,
+          "wave": 3,
+          "batch": 1,
+          "enemy_type": "F"
+        },
+        {
+          "time": 50.0,
+          "wave": 3,
+          "batch": 1,
+          "enemy_type": "F"
+        },
+        {
+          "time": 51.0,
           "wave": 3,
           "batch": 2,
           "enemy_type": "T"
         },
         {
           "time": 52.0,
-          "wave": 4,
-          "batch": 0,
-          "enemy_type": "F"
+          "wave": 3,
+          "batch": 2,
+          "enemy_type": "T"
         },
         {
           "time": 53.0,
-          "wave": 4,
-          "batch": 0,
-          "enemy_type": "F"
+          "wave": 3,
+          "batch": 2,
+          "enemy_type": "T"
         },
         {
           "time": 54.0,
-          "wave": 4,
-          "batch": 0,
-          "enemy_type": "F"
-        },
-        {
-          "time": 55.0,
-          "wave": 4,
-          "batch": 0,
-          "enemy_type": "F"
-        },
-        {
-          "time": 56.0,
-          "wave": 4,
-          "batch": 0,
-          "enemy_type": "F"
-        },
-        {
-          "time": 57.0,
-          "wave": 4,
-          "batch": 0,
-          "enemy_type": "F"
-        },
-        {
-          "time": 58.0,
-          "wave": 4,
-          "batch": 0,
-          "enemy_type": "F"
+          "wave": 3,
+          "batch": 2,
+          "enemy_type": "T"
         },
         {
           "time": 59.0,
@@ -622,32 +587,32 @@
         {
           "time": 62.0,
           "wave": 4,
-          "batch": 1,
-          "enemy_type": "B"
+          "batch": 0,
+          "enemy_type": "F"
         },
         {
           "time": 63.0,
           "wave": 4,
-          "batch": 1,
-          "enemy_type": "B"
+          "batch": 0,
+          "enemy_type": "F"
         },
         {
           "time": 64.0,
           "wave": 4,
-          "batch": 1,
-          "enemy_type": "B"
+          "batch": 0,
+          "enemy_type": "F"
         },
         {
           "time": 65.0,
           "wave": 4,
-          "batch": 1,
-          "enemy_type": "B"
+          "batch": 0,
+          "enemy_type": "F"
         },
         {
           "time": 66.0,
           "wave": 4,
-          "batch": 1,
-          "enemy_type": "B"
+          "batch": 0,
+          "enemy_type": "F"
         },
         {
           "time": 67.0,
@@ -682,20 +647,20 @@
         {
           "time": 72.0,
           "wave": 4,
-          "batch": 2,
-          "enemy_type": "T"
+          "batch": 1,
+          "enemy_type": "B"
         },
         {
           "time": 73.0,
           "wave": 4,
-          "batch": 2,
-          "enemy_type": "T"
+          "batch": 1,
+          "enemy_type": "B"
         },
         {
           "time": 74.0,
           "wave": 4,
-          "batch": 2,
-          "enemy_type": "T"
+          "batch": 1,
+          "enemy_type": "B"
         },
         {
           "time": 75.0,
@@ -708,45 +673,59 @@
           "wave": 4,
           "batch": 2,
           "enemy_type": "T"
+        },
+        {
+          "time": 77.0,
+          "wave": 4,
+          "batch": 2,
+          "enemy_type": "T"
+        },
+        {
+          "time": 78.0,
+          "wave": 4,
+          "batch": 2,
+          "enemy_type": "T"
         }
       ],
-      "exposure": 7.697368421052632,
+      "exposure": 40.43636363636362,
       "objectives": {
-        "f1": 13.0,
-        "f2": -7.697368421052632,
-        "exposure": 7.697368421052632,
-        "base_hp_final": 33.0
+        "f1": 48.0,
+        "f2": -40.43636363636362,
+        "exposure": 40.43636363636362,
+        "base_hp_final": 68.0
       },
       "simulation": {
         "feasible": true,
-        "base_hp_final": 33.0,
-        "spawned": 69,
-        "killed": 36,
-        "leaked": 33,
+        "base_hp_final": 68.0,
+        "spawned": 63,
+        "killed": 45,
+        "leaked": 18,
         "alive_at_end": 0,
-        "duration": 139.40000000000063,
+        "unresolved": 0,
+        "timed_out": false,
+        "duration": 114.69999999999776,
         "end_reason": "completed",
-        "total_damage": 6645.0,
-        "path_length": 38.0,
-        "internal_waypoints": 7,
-        "waves_total": 69,
+        "total_damage": 8084.0,
+        "path_length": 22.0,
+        "internal_waypoints": 5,
+        "waves_total": 63,
         "per_type": {
           "B": {
-            "spawned": 23,
-            "killed": 16,
-            "leaked": 7,
+            "spawned": 21,
+            "killed": 13,
+            "leaked": 8,
             "alive": 0
           },
           "F": {
-            "spawned": 28,
-            "killed": 19,
-            "leaked": 9,
+            "spawned": 25,
+            "killed": 22,
+            "leaked": 3,
             "alive": 0
           },
           "T": {
-            "spawned": 18,
-            "killed": 1,
-            "leaked": 17,
+            "spawned": 17,
+            "killed": 10,
+            "leaked": 7,
             "alive": 0
           }
         },
@@ -755,67 +734,67 @@
             "index": 0,
             "type": "sniper",
             "cell": [
-              11,
+              8,
               7
             ],
-            "shots": 45,
-            "damage": 1310.0,
-            "kills": 19
+            "shots": 57,
+            "damage": 1580.0,
+            "kills": 12
           },
           {
             "index": 1,
             "type": "splash",
             "cell": [
-              1,
-              8
+              12,
+              7
             ],
-            "shots": 58,
-            "damage": 1860.0,
+            "shots": 44,
+            "damage": 760.0,
             "kills": 0
           },
           {
             "index": 2,
             "type": "basic",
             "cell": [
-              5,
+              11,
               7
             ],
-            "shots": 59,
-            "damage": 590.0,
-            "kills": 1
+            "shots": 46,
+            "damage": 420.0,
+            "kills": 6
           },
           {
             "index": 3,
             "type": "sniper",
             "cell": [
-              13,
-              10
+              9,
+              4
             ],
-            "shots": 21,
-            "damage": 620.0,
-            "kills": 8
+            "shots": 55,
+            "damage": 1576.0,
+            "kills": 6
           },
           {
             "index": 4,
             "type": "splash",
             "cell": [
               13,
-              4
+              7
             ],
-            "shots": 0,
-            "damage": 0.0,
-            "kills": 0
+            "shots": 39,
+            "damage": 668.0,
+            "kills": 4
           },
           {
             "index": 5,
             "type": "basic",
             "cell": [
-              9,
-              4
+              12,
+              6
             ],
-            "shots": 72,
-            "damage": 705.0,
-            "kills": 6
+            "shots": 74,
+            "damage": 730.0,
+            "kills": 5
           },
           {
             "index": 6,
@@ -824,20 +803,31 @@
               9,
               10
             ],
-            "shots": 46,
-            "damage": 1560.0,
-            "kills": 2
+            "shots": 37,
+            "damage": 958.0,
+            "kills": 10
           },
           {
             "index": 7,
             "type": "splash",
             "cell": [
-              4,
-              4
+              12,
+              8
             ],
-            "shots": 0,
-            "damage": 0.0,
-            "kills": 0
+            "shots": 26,
+            "damage": 522.0,
+            "kills": 1
+          },
+          {
+            "index": 8,
+            "type": "basic",
+            "cell": [
+              3,
+              7
+            ],
+            "shots": 87,
+            "damage": 870.0,
+            "kills": 1
           }
         ]
       }
@@ -909,97 +899,99 @@
           "enemy_type": "F"
         },
         {
-          "time": 12.0,
+          "time": 14.0,
           "wave": 1,
           "batch": 1,
           "enemy_type": "T"
         },
         {
-          "time": 13.0,
+          "time": 15.0,
           "wave": 1,
           "batch": 1,
           "enemy_type": "T"
-        },
-        {
-          "time": 16.0,
-          "wave": 3,
-          "batch": 0,
-          "enemy_type": "B"
-        },
-        {
-          "time": 17.0,
-          "wave": 3,
-          "batch": 0,
-          "enemy_type": "B"
-        },
-        {
-          "time": 18.0,
-          "wave": 3,
-          "batch": 0,
-          "enemy_type": "B"
-        },
-        {
-          "time": 19.0,
-          "wave": 3,
-          "batch": 1,
-          "enemy_type": "F"
         },
         {
           "time": 20.0,
           "wave": 3,
-          "batch": 1,
-          "enemy_type": "F"
+          "batch": 0,
+          "enemy_type": "B"
         },
         {
           "time": 21.0,
+          "wave": 3,
+          "batch": 0,
+          "enemy_type": "B"
+        },
+        {
+          "time": 22.0,
+          "wave": 3,
+          "batch": 0,
+          "enemy_type": "B"
+        },
+        {
+          "time": 23.0,
           "wave": 3,
           "batch": 1,
           "enemy_type": "F"
         },
         {
-          "time": 22.0,
+          "time": 24.0,
+          "wave": 3,
+          "batch": 1,
+          "enemy_type": "F"
+        },
+        {
+          "time": 25.0,
+          "wave": 3,
+          "batch": 1,
+          "enemy_type": "F"
+        },
+        {
+          "time": 26.0,
           "wave": 3,
           "batch": 2,
           "enemy_type": "T"
         }
       ],
-      "exposure": 13.046875,
+      "exposure": 51.5,
       "objectives": {
-        "f1": 64.0,
-        "f2": -13.046875,
-        "exposure": 13.046875,
-        "base_hp_final": 84.0
+        "f1": 80.0,
+        "f2": -51.5,
+        "exposure": 51.5,
+        "base_hp_final": 100.0
       },
       "simulation": {
         "feasible": true,
-        "base_hp_final": 84.0,
+        "base_hp_final": 100.0,
         "spawned": 19,
-        "killed": 9,
-        "leaked": 10,
+        "killed": 19,
+        "leaked": 0,
         "alive_at_end": 0,
-        "duration": 48.80000000000015,
+        "unresolved": 0,
+        "timed_out": false,
+        "duration": 47.80000000000041,
         "end_reason": "completed",
-        "total_damage": 1735.0,
-        "path_length": 16.0,
-        "internal_waypoints": 3,
+        "total_damage": 2330.0,
+        "path_length": 22.0,
+        "internal_waypoints": 7,
         "waves_total": 19,
         "per_type": {
           "B": {
             "spawned": 8,
-            "killed": 2,
-            "leaked": 6,
+            "killed": 8,
+            "leaked": 0,
             "alive": 0
           },
           "F": {
             "spawned": 8,
-            "killed": 7,
-            "leaked": 1,
+            "killed": 8,
+            "leaked": 0,
             "alive": 0
           },
           "T": {
             "spawned": 3,
-            "killed": 0,
-            "leaked": 3,
+            "killed": 3,
+            "leaked": 0,
             "alive": 0
           }
         },
@@ -1008,63 +1000,63 @@
             "index": 0,
             "type": "sniper",
             "cell": [
-              11,
+              8,
               7
             ],
-            "shots": 19,
-            "damage": 625.0,
-            "kills": 6
+            "shots": 24,
+            "damage": 680.0,
+            "kills": 3
           },
           {
             "index": 1,
             "type": "splash",
             "cell": [
-              1,
-              8
+              12,
+              7
             ],
-            "shots": 19,
-            "damage": 510.0,
-            "kills": 0
+            "shots": 7,
+            "damage": 66.0,
+            "kills": 1
           },
           {
             "index": 2,
             "type": "basic",
             "cell": [
-              5,
+              11,
               7
             ],
-            "shots": 28,
-            "damage": 280.0,
-            "kills": 0
+            "shots": 14,
+            "damage": 116.0,
+            "kills": 3
           },
           {
             "index": 3,
             "type": "sniper",
             "cell": [
-              13,
-              10
+              9,
+              4
             ],
-            "shots": 8,
-            "damage": 250.0,
-            "kills": 3
+            "shots": 20,
+            "damage": 590.0,
+            "kills": 4
           },
           {
             "index": 4,
             "type": "splash",
             "cell": [
               13,
-              4
+              7
             ],
-            "shots": 0,
-            "damage": 0.0,
+            "shots": 1,
+            "damage": 8.0,
             "kills": 0
           },
           {
             "index": 5,
             "type": "basic",
             "cell": [
-              9,
-              4
+              12,
+              6
             ],
             "shots": 7,
             "damage": 70.0,
@@ -1077,20 +1069,31 @@
               9,
               10
             ],
-            "shots": 0,
-            "damage": 0.0,
-            "kills": 0
+            "shots": 16,
+            "damage": 440.0,
+            "kills": 5
           },
           {
             "index": 7,
             "type": "splash",
             "cell": [
-              4,
-              4
+              12,
+              8
             ],
-            "shots": 0,
-            "damage": 0.0,
-            "kills": 0
+            "shots": 3,
+            "damage": 20.0,
+            "kills": 2
+          },
+          {
+            "index": 8,
+            "type": "basic",
+            "cell": [
+              3,
+              7
+            ],
+            "shots": 34,
+            "damage": 340.0,
+            "kills": 1
           }
         ]
       }
@@ -1152,11 +1155,13 @@
         "killed": 0,
         "leaked": 6,
         "alive_at_end": 0,
-        "duration": 25.39999999999994,
+        "unresolved": 0,
+        "timed_out": false,
+        "duration": 28.700000000000138,
         "end_reason": "completed",
         "total_damage": 0,
-        "path_length": 14.0,
-        "internal_waypoints": 0,
+        "path_length": 16.0,
+        "internal_waypoints": 2,
         "waves_total": 6,
         "per_type": {
           "B": {
@@ -1201,11 +1206,13 @@
         "killed": 0,
         "leaked": 0,
         "alive_at_end": 0,
-        "duration": 0.2,
+        "unresolved": 0,
+        "timed_out": false,
+        "duration": 0.1,
         "end_reason": "completed",
         "total_damage": 0,
-        "path_length": 14.0,
-        "internal_waypoints": 0,
+        "path_length": 16.0,
+        "internal_waypoints": 2,
         "waves_total": 0,
         "per_type": {
           "B": {
@@ -1287,13 +1294,13 @@
         {
           "time": 8.0,
           "wave": 0,
-          "batch": 0,
+          "batch": 1,
           "enemy_type": "F"
         },
         {
           "time": 9.0,
           "wave": 0,
-          "batch": 0,
+          "batch": 1,
           "enemy_type": "F"
         },
         {
@@ -1329,114 +1336,56 @@
         {
           "time": 15.0,
           "wave": 0,
-          "batch": 1,
+          "batch": 2,
           "enemy_type": "F"
         },
         {
           "time": 16.0,
           "wave": 0,
-          "batch": 1,
+          "batch": 2,
           "enemy_type": "F"
         },
         {
           "time": 17.0,
           "wave": 0,
-          "batch": 1,
+          "batch": 2,
           "enemy_type": "F"
         },
         {
           "time": 18.0,
           "wave": 0,
-          "batch": 1,
+          "batch": 2,
           "enemy_type": "F"
         },
         {
           "time": 19.0,
           "wave": 0,
-          "batch": 1,
-          "enemy_type": "F"
-        },
-        {
-          "time": 20.0,
-          "wave": 0,
-          "batch": 2,
-          "enemy_type": "F"
-        },
-        {
-          "time": 21.0,
-          "wave": 0,
-          "batch": 2,
-          "enemy_type": "F"
-        },
-        {
-          "time": 22.0,
-          "wave": 0,
-          "batch": 2,
-          "enemy_type": "F"
-        },
-        {
-          "time": 23.0,
-          "wave": 0,
-          "batch": 2,
-          "enemy_type": "F"
-        },
-        {
-          "time": 24.0,
-          "wave": 0,
-          "batch": 2,
-          "enemy_type": "F"
-        },
-        {
-          "time": 25.0,
-          "wave": 0,
-          "batch": 2,
-          "enemy_type": "F"
-        },
-        {
-          "time": 26.0,
-          "wave": 0,
-          "batch": 2,
-          "enemy_type": "F"
-        },
-        {
-          "time": 27.0,
-          "wave": 0,
-          "batch": 2,
-          "enemy_type": "F"
-        },
-        {
-          "time": 28.0,
-          "wave": 0,
-          "batch": 2,
-          "enemy_type": "F"
-        },
-        {
-          "time": 29.0,
-          "wave": 0,
           "batch": 2,
           "enemy_type": "F"
         }
       ],
-      "exposure": 13.046875,
+      "exposure": 51.5,
       "objectives": {
-        "f1": 72.0,
-        "f2": -13.046875,
-        "exposure": 13.046875,
-        "base_hp_final": 92.0
+        "f1": 80.0,
+        "f2": -51.5,
+        "exposure": 51.5,
+        "base_hp_final": 100.0
       },
       "simulation": {
         "feasible": true,
-        "base_hp_final": 92.0,
-        "spawned": 30,
-        "killed": 22,
-        "leaked": 8,
+        "base_hp_final": 100.0,
+        "spawned": 20,
+        "killed": 20,
+        "leaked": 0,
         "alive_at_end": 0,
-        "duration": 37.19999999999999,
+        "unresolved": 0,
+        "timed_out": false,
+        "duration": 26.900000000000112,
         "end_reason": "completed",
-        "total_damage": 1680.0,
-        "path_length": 16.0,
-        "internal_waypoints": 3,
-        "waves_total": 30,
+        "total_damage": 1200.0,
+        "path_length": 22.0,
+        "internal_waypoints": 7,
+        "waves_total": 20,
         "per_type": {
           "B": {
             "spawned": 0,
@@ -1445,9 +1394,9 @@
             "alive": 0
           },
           "F": {
-            "spawned": 30,
-            "killed": 22,
-            "leaked": 8,
+            "spawned": 20,
+            "killed": 20,
+            "leaked": 0,
             "alive": 0
           },
           "T": {
@@ -1462,52 +1411,52 @@
             "index": 0,
             "type": "sniper",
             "cell": [
-              11,
+              8,
               7
             ],
-            "shots": 17,
-            "damage": 575.0,
-            "kills": 13
+            "shots": 14,
+            "damage": 370.0,
+            "kills": 4
           },
           {
             "index": 1,
             "type": "splash",
             "cell": [
-              1,
-              8
+              12,
+              7
             ],
-            "shots": 22,
-            "damage": 330.0,
+            "shots": 0,
+            "damage": 0.0,
             "kills": 0
           },
           {
             "index": 2,
             "type": "basic",
             "cell": [
-              5,
+              11,
               7
             ],
-            "shots": 32,
-            "damage": 320.0,
+            "shots": 8,
+            "damage": 80.0,
             "kills": 0
           },
           {
             "index": 3,
             "type": "sniper",
             "cell": [
-              13,
-              10
+              9,
+              4
             ],
-            "shots": 13,
-            "damage": 455.0,
-            "kills": 9
+            "shots": 12,
+            "damage": 250.0,
+            "kills": 8
           },
           {
             "index": 4,
             "type": "splash",
             "cell": [
               13,
-              4
+              7
             ],
             "shots": 0,
             "damage": 0.0,
@@ -1517,12 +1466,12 @@
             "index": 5,
             "type": "basic",
             "cell": [
-              9,
-              4
+              12,
+              6
             ],
-            "shots": 0,
-            "damage": 0.0,
-            "kills": 0
+            "shots": 3,
+            "damage": 30.0,
+            "kills": 3
           },
           {
             "index": 6,
@@ -1531,22 +1480,139 @@
               9,
               10
             ],
-            "shots": 0,
-            "damage": 0.0,
-            "kills": 0
+            "shots": 10,
+            "damage": 250.0,
+            "kills": 4
           },
           {
             "index": 7,
             "type": "splash",
             "cell": [
-              4,
-              4
+              12,
+              8
             ],
             "shots": 0,
             "damage": 0.0,
             "kills": 0
+          },
+          {
+            "index": 8,
+            "type": "basic",
+            "cell": [
+              3,
+              7
+            ],
+            "shots": 22,
+            "damage": 220.0,
+            "kills": 1
           }
         ]
+      }
+    },
+    "timeout_unresolved": {
+      "validation": {
+        "ok": true,
+        "errors": []
+      },
+      "schedule": [
+        {
+          "time": 0.0,
+          "wave": 0,
+          "batch": 0,
+          "enemy_type": "T"
+        },
+        {
+          "time": 1.0,
+          "wave": 0,
+          "batch": 0,
+          "enemy_type": "T"
+        },
+        {
+          "time": 2.0,
+          "wave": 0,
+          "batch": 0,
+          "enemy_type": "T"
+        },
+        {
+          "time": 3.0,
+          "wave": 0,
+          "batch": 1,
+          "enemy_type": "T"
+        },
+        {
+          "time": 4.0,
+          "wave": 0,
+          "batch": 1,
+          "enemy_type": "T"
+        },
+        {
+          "time": 5.0,
+          "wave": 0,
+          "batch": 1,
+          "enemy_type": "T"
+        },
+        {
+          "time": 6.0,
+          "wave": 0,
+          "batch": 2,
+          "enemy_type": "T"
+        },
+        {
+          "time": 7.0,
+          "wave": 0,
+          "batch": 2,
+          "enemy_type": "T"
+        },
+        {
+          "time": 8.0,
+          "wave": 0,
+          "batch": 2,
+          "enemy_type": "T"
+        }
+      ],
+      "exposure": 0.0,
+      "objectives": {
+        "f1": 80.0,
+        "f2": -0.0,
+        "exposure": 0.0,
+        "base_hp_final": 100.0
+      },
+      "simulation": {
+        "feasible": true,
+        "base_hp_final": 100.0,
+        "spawned": 3,
+        "killed": 0,
+        "leaked": 0,
+        "alive_at_end": 3,
+        "unresolved": 3,
+        "timed_out": true,
+        "duration": 2.1000000000000005,
+        "end_reason": "timeout",
+        "total_damage": 0,
+        "path_length": 16.0,
+        "internal_waypoints": 2,
+        "waves_total": 9,
+        "per_type": {
+          "B": {
+            "spawned": 0,
+            "killed": 0,
+            "leaked": 0,
+            "alive": 0
+          },
+          "F": {
+            "spawned": 0,
+            "killed": 0,
+            "leaked": 0,
+            "alive": 0
+          },
+          "T": {
+            "spawned": 3,
+            "killed": 0,
+            "leaked": 0,
+            "alive": 3
+          }
+        },
+        "tower_stats": []
       }
     },
     "invalid_diagonal_path": {
@@ -1569,7 +1635,8 @@
       "validation": {
         "ok": false,
         "errors": [
-          "segment crosses tower cell (5, 7)"
+          "internal waypoint count 0 outside [1, 12]",
+          "segment crosses tower cell (3, 7)"
         ]
       },
       "schedule": [],

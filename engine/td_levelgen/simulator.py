@@ -164,8 +164,11 @@ def _select_target(tower: TowerState, enemies: Sequence[EnemyState], info: PathI
         if (dx * dx + dy * dy) ** 0.5 <= tower.range + EPS:
             if best is None or enemy.progress > best.progress + EPS:
                 best = enemy
-            elif abs(enemy.progress - best.progress) <= EPS and enemy.id < best.id:
-                best = enemy
+            elif abs(enemy.progress - best.progress) <= EPS:
+                if enemy.spawn_time < best.spawn_time - EPS:
+                    best = enemy
+                elif abs(enemy.spawn_time - best.spawn_time) <= EPS and enemy.id < best.id:
+                    best = enemy
     return best
 
 
@@ -201,6 +204,8 @@ def simulate(
             "killed": 0,
             "leaked": 0,
             "alive_at_end": 0,
+            "unresolved": 0,
+            "timed_out": False,
             "duration": 0.0,
             "end_reason": "infeasible_path",
             "total_damage": 0.0,
@@ -326,6 +331,7 @@ def simulate(
     alive_at_end = sum(1 for e in enemies if e.alive)
     duration = now
     total_damage = sum(t.damage_done for t in towers)
+    unresolved = alive_at_end if end_reason == "timeout" else 0
     per_type = {
         k: {
             "spawned": spawned_by_type.get(k, 0),
@@ -348,6 +354,8 @@ def simulate(
         "killed": killed,
         "leaked": leaked,
         "alive_at_end": alive_at_end,
+        "unresolved": unresolved,
+        "timed_out": end_reason == "timeout",
         "duration": duration,
         "end_reason": end_reason,
         "total_damage": total_damage,

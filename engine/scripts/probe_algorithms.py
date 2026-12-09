@@ -26,11 +26,11 @@ def params(cfg):
         "ga_mutation_type": research["ga_mutation_type"],
         "ga_mutation_count": research["ga_mutation_count"],
         "archive_max_size": research["archive_max_size"],
-        "reference_point": [120.0, 5.0],
-        "weighted_sum_w1": 0.5,
-        "weighted_sum_w2": 0.5,
-        "weighted_sum_f1_scale": 80.0,
-        "weighted_sum_f2_scale": 30.0,
+        "reference_point": list(research["reference_point"]),
+        "weighted_sum_w1": research["weighted_sum_w1"],
+        "weighted_sum_w2": research["weighted_sum_w2"],
+        "weighted_sum_f1_scale": research["weighted_sum_f1_scale"],
+        "weighted_sum_f2_scale": research["weighted_sum_f2_scale"],
     }
 
 
@@ -43,7 +43,7 @@ def main():
         result, ev = run_algorithm(method, cfg, p, seed=0, budget=60)
         dt = time.perf_counter() - t0
         archive = result["archive"]
-        hv = hypervolume_2d(archive, (120.0, 5.0))
+        hv = hypervolume_2d(archive, tuple(p["reference_point"]))
         print(
             f"{method:10s} evals={result['evaluations']:3d} archive={len(archive):3d} "
             f"hv={hv:8.2f} feas={result['feasibility_rate']:.2f} gens={len(result['generations'])} "

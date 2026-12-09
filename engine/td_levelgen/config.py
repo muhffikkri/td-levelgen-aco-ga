@@ -146,16 +146,37 @@ def validate_config(config: dict[str, Any]) -> list[str]:
     k_max = int(path_cfg.get("k_max", 0))
     if k_min < 0 or k_max < k_min:
         errors.append(f"invalid waypoint bounds k_min={k_min} k_max={k_max}")
+    quota = int(path_cfg.get("coverage_min_cells_per_tower", 0))
+    if quota < 0:
+        errors.append("path.coverage_min_cells_per_tower must be non-negative")
 
     waves = config.get("waves", {})
     if int(waves.get("count", 0)) != 5:
         errors.append("waves.count must be 5 for the frozen design")
     if int(waves.get("batches_per_wave", 0)) != 3:
         errors.append("waves.batches_per_wave must be 3 for the frozen design")
-    if int(waves.get("max_count_per_batch", 0)) <= 0:
+    max_count = int(waves.get("max_count_per_batch", 0))
+    if max_count <= 0:
         errors.append("waves.max_count_per_batch must be positive")
-    if int(waves.get("max_total_enemies", 0)) <= 0:
-        errors.append("waves.max_total_enemies must be positive")
+    min_wave = int(waves.get("min_total_per_wave", -1))
+    max_wave = int(waves.get("max_total_per_wave", -1))
+    if min_wave < 0 or max_wave < min_wave:
+        errors.append(
+            f"invalid per-wave totals min={min_wave} max={max_wave}"
+        )
+    if max_wave > max_count * int(waves.get("batches_per_wave", 3)):
+        errors.append("waves.max_total_per_wave exceeds slot capacity")
+    min_total = int(waves.get("min_total_enemies", -1))
+    max_total = int(waves.get("max_total_enemies", -1))
+    if min_total < 0 or max_total < min_total or max_total <= 0:
+        errors.append(
+            f"invalid level totals min={min_total} max={max_total}"
+        )
+    if int(waves.get("count", 5)) * max_wave < max_total:
+        errors.append("waves.max_total_enemies exceeds wave capacity")
+    deltas = waves.get("count_deltas")
+    if deltas is not None and (not deltas or any(int(d) == 0 for d in deltas)):
+        errors.append("waves.count_deltas must be non-empty and non-zero")
 
     sim = config.get("simulation", {})
     if abs(float(sim.get("spawn_interval", 0)) - 1.0) > 1e-9:
@@ -169,8 +190,10 @@ def validate_config(config: dict[str, Any]) -> list[str]:
         errors.append("simulation.base_hp_target must be non-negative")
 
     obj = config.get("objectives", {})
-    if float(obj.get("exposure_sample_step", 0)) <= 0:
-        errors.append("objectives.exposure_sample_step must be positive")
+    if obj.get("directions", {}).get("f1") != "minimize":
+        errors.append("objectives.f1 must be minimized")
+    if obj.get("directions", {}).get("f2") != "minimize":
+        errors.append("objectives.f2 must be minimized")
 
     return errors
 

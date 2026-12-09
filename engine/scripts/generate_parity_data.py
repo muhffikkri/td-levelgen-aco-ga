@@ -88,6 +88,8 @@ def summary_from_result(case: dict) -> dict:
             "killed": sim["killed"],
             "leaked": sim["leaked"],
             "alive_at_end": sim["alive_at_end"],
+            "unresolved": sim.get("unresolved", 0),
+            "timed_out": sim.get("timed_out", False),
             "duration": sim["duration"],
             "end_reason": sim["end_reason"],
             "total_damage": sim["total_damage"],
@@ -139,8 +141,8 @@ def main() -> None:
                 [("B", 5), ("F", 4), ("T", 2)],
                 [("F", 6), ("B", 0), ("T", 3)],
                 [("T", 4), ("B", 0), ("B", 0)],
-                [("B", 8), ("F", 8), ("T", 4)],
-                [("F", 10), ("B", 10), ("T", 5)],
+                [("B", 8), ("F", 7), ("T", 4)],
+                [("F", 8), ("B", 8), ("T", 4)],
             ]
         ),
     )
@@ -160,27 +162,36 @@ def main() -> None:
         ),
     )
     no_towers = no_tower_config(config)
-    straight = [(0, 7), (14, 7)]
+    turn_path = [(0, 7), (0, 6), (14, 6), (14, 7)]
     add_case(
         "no_tower_batch_overlap",
         "Tank batch 1 and Fast batch 2: batch 2 spawns while Tank enemies are still alive.",
         no_towers,
-        straight,
+        turn_path,
         waves_from([[("T", 3), ("F", 3), ("B", 0)]]),
     )
     add_case(
         "no_tower_empty_level",
         "All batches empty: no spawns, Base stays at 100, f1=80.",
         no_towers,
-        straight,
+        turn_path,
         empty_waves(),
     )
     add_case(
         "frozen_splash_cluster",
-        "Ten Fast enemies per batch give the Splash tower multiple targets.",
+        "Fast enemies give the Splash towers multiple targets in a single burst.",
         copy.deepcopy(config),
         canonical,
-        waves_from([[("F", 10), ("F", 10), ("F", 10)]]),
+        waves_from([[("F", 8), ("F", 7), ("F", 5)]]),
+    )
+    timeout_cfg = copy.deepcopy(no_towers)
+    timeout_cfg["simulation"]["timeout"] = 2.0
+    add_case(
+        "timeout_unresolved",
+        "A two-second cap stops the run early; remaining enemies are reported unresolved.",
+        timeout_cfg,
+        turn_path,
+        waves_from([[("T", 3), ("T", 3), ("T", 3)]]),
     )
     invalid = [[0, 7], [10, 9], [14, 7]]
     add_case(

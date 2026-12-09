@@ -57,15 +57,24 @@ def initial_population(
     rng: random.Random,
     size: int,
     config: dict[str, Any],
+    path_sampler: Callable[[int], list[tuple[Cell, ...]]] | None = None,
 ) -> list[Individual]:
+    """Generation-0 population from one-to-one shuffled path/composition pairs."""
     size = min(size, evaluator.remaining())
-    paths = _initial_paths(space, rng, size)
+    if size <= 0:
+        return []
+    if path_sampler is None:
+        paths = _initial_paths(space, rng, size)
+    else:
+        paths = path_sampler(size)
+    compositions = [random_waves(rng, config) for _ in range(size)]
+    order = list(range(min(len(paths), len(compositions))))
+    rng.shuffle(order)
     pop: list[Individual] = []
-    for path in paths:
+    for index in order:
         if not evaluator.can_evaluate():
             break
-        waves = random_waves(rng, config)
-        pop.append(evaluator.evaluate(path, waves, generation=0))
+        pop.append(evaluator.evaluate(paths[index], compositions[index], generation=0))
     return pop
 
 
@@ -102,9 +111,6 @@ def _run_hybrid_like(
     rng_init = random.Random(seed * 1000 + 11)
     rng = random.Random(seed * 1000 + 23)
     mu = max(2, min(int(params["population_size"]), evaluator.budget))
-    pop = initial_population(evaluator, space, rng_init, mu, config)
-    archive = NondominatedArchive(int(params["archive_max_size"]))
-    archive.update(pop)
     aco = ACOPathBuilder(
         space,
         config,
@@ -114,9 +120,18 @@ def _run_hybrid_like(
         rho=float(params["aco_rho"]),
         q=float(params["aco_q"]),
     )
+    if use_aco:
+        pop = initial_population(
+            evaluator, space, rng_init, mu, config, path_sampler=aco.construct_many
+        )
+    else:
+        pop = initial_population(evaluator, space, rng_init, mu, config)
+    archive = NondominatedArchive(int(params["archive_max_size"]))
+    archive.update(pop)
     generations: list[dict[str, Any]] = []
     gen = 0
-    while evaluator.can_evaluate() and pop:
+    max_generations = int(params.get("max_generations", 50))
+    while evaluator.can_evaluate() and pop and gen < max_generations:
         gen += 1
         n = min(mu, evaluator.remaining())
         if n <= 0:
@@ -138,6 +153,7 @@ def _run_hybrid_like(
             paths = aco.construct_many(n)
         else:
             paths = [space.random_path(rng) for _ in range(n)]
+        rng.shuffle(paths)
         offspring: list[Individual] = []
         for i in range(n):
             if not evaluator.can_evaluate():
