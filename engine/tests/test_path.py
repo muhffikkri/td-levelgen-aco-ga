@@ -128,11 +128,19 @@ class TestPathGeometry(unittest.TestCase):
         cfg = config_without_towers(frozen_config())
         cfg["towers"]["layout"] = [{"id": "t1", "type": "basic", "cell": [1, 7]}]
         # Path cells after Spawn: (0,6),(1,6),(2,6),(3,6),(3,7). Unique = 5.
-        # Range 3 from (1,7) covers (0,6),(1,6),(2,6),(3,6) but not (3,7).
+        # Count how many lie within the configured basic range of (1,7).
         path = [(0, 7), (0, 6), (3, 6), (3, 7)]
+        cells_after_spawn = [(0, 6), (1, 6), (2, 6), (3, 6), (3, 7)]
+        tx, ty = 1, 7
+        rng = float(cfg["towers"]["types"]["basic"]["range"])
+        covered = sum(
+            1
+            for x, y in cells_after_spawn
+            if ((x - tx) ** 2 + (y - ty) ** 2) ** 0.5 <= rng + 1e-9
+        )
         dps = cfg["towers"]["types"]["basic"]["damage"] * cfg["towers"]["types"]["basic"]["fire_rate"]
         info = build_path_info(path)
-        expected = 5 * dps / info.total_length
+        expected = covered * dps / info.total_length
         self.assertAlmostEqual(exposure(path, cfg), expected)
 
     def test_exposure_invariant_to_enemy_spawn(self) -> None:

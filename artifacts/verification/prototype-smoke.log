@@ -2,15 +2,15 @@ $ node engine/scripts/prototype_smoke.mjs
 
 PASS config loaded
 PASS tower roster is 9
-PASS canonical path valid â€” 9 waypoints
+PASS canonical path valid â€” 5 waypoints
 PASS random paths valid â€” 30/30
-PASS exposure is finite positive â€” 51.5000
+PASS exposure is finite positive â€” 36.1000
 PASS simulation feasible
 PASS simulation spawned all enemies â€” spawned=61
 PASS base hp in range â€” hp=100
-PASS trace recorded â€” 1051 frames
+PASS trace recorded â€” 951 frames
 PASS f1 = |hp - 20| â€” f1=80
-PASS f2 = -exposure â€” f2=-51.5
+PASS f2 = -exposure â€” f2=-36.099999999999994
 PASS empty level keeps HP
 
 ALL PROTOTYPE SMOKE CHECKS PASSED

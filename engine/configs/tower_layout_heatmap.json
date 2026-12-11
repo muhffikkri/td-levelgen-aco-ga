@@ -19,82 +19,82 @@
       "slot": 0,
       "type": "sniper",
       "cell": [
-        8,
-        7
+        10,
+        4
       ],
-      "score": 118020.0
+      "score": 55650.0
     },
     {
       "slot": 1,
       "type": "splash",
       "cell": [
-        12,
+        13,
         7
       ],
-      "score": 30497.28
+      "score": 4294.400000000001
     },
     {
       "slot": 2,
       "type": "basic",
       "cell": [
-        11,
-        7
+        1,
+        6
       ],
-      "score": 39532.5
+      "score": 12000.0
     },
     {
       "slot": 3,
       "type": "sniper",
       "cell": [
-        9,
+        8,
         4
       ],
-      "score": 122562.0
+      "score": 54690.0
     },
     {
       "slot": 4,
       "type": "splash",
       "cell": [
-        13,
-        7
+        11,
+        6
       ],
-      "score": 23311.680000000004
+      "score": 2905.6000000000004
     },
     {
       "slot": 5,
       "type": "basic",
       "cell": [
-        12,
+        3,
         6
       ],
-      "score": 36099.0
+      "score": 12000.0
     },
     {
       "slot": 6,
       "type": "sniper",
       "cell": [
-        9,
-        10
+        8,
+        6
       ],
-      "score": 121536.0
+      "score": 54690.0
     },
     {
       "slot": 7,
       "type": "splash",
       "cell": [
-        12,
-        8
+        13,
+        6
       ],
-      "score": 22673.280000000002
+      "score": 1939.2
     },
     {
       "slot": 8,
       "type": "basic",
       "cell": [
-        3,
-        7
+        5,
+        6
       ],
-      "score": 35075.0
+      "score": 12000.0
     }
   ],
   "heatmap": [

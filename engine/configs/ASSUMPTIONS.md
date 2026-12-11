@@ -28,14 +28,14 @@ to revisit it before a formal study. The machine-readable copy lives in
 
 - 3×3 macro-regions of 5×5 cells.
 - Enemy types B (Basic), F (Fast), T (Tank); baseline HP/speed/base-damage
-  B = 100/1.0/1, F = 60/1.8/1, T = 350/0.6/3.
+  B = 100/1.0/1, F = 60/1.8/1, T = 200/0.6/3.
 
 ## Provisional pilot values (`pilot-v0.1`)
 
 | Area | Operational value | Rationale | Impact / revisit |
 | --- | --- | --- | --- |
-| Tower coordinates | Deterministic path-coverage heatmap (400 seeded feasible paths) then greedy DPS-weighted placement with a final quota-feasibility guard; frozen in `frozen_config.json` | Spec leaves placement TBD; must be constant across all runs for fair comparison | Re-derive if the final placement criterion changes. Coordinates are logged in `tower_layout_heatmap.json`. |
-| Tower combat stats | Basic dmg 10 / range 3.0 / rate 1.0; Sniper 30 / 7.0 / 0.5; Splash 8 / 3.0 / 0.8 / splash 1.0; hitscan | Concrete pilot numbers; ranges kept short enough that exposure still discriminates paths | Tune before formal study; stats directly affect both objectives. |
+| Tower coordinates | Deterministic path-coverage heatmap (400 seeded feasible paths) then path-aware placement off a fixed feasible path (3/3/3 roster) with a final quota-feasibility guard; frozen in `frozen_config.json` | Spec leaves placement TBD; must be constant across all runs for fair comparison. Splash range 1 forces placement at path corners to see two unique path cells | Re-derive if the final placement criterion changes. Coordinates are logged in `tower_layout_heatmap.json`. |
+| Tower combat stats | Basic dmg 10 / range 2.0 / rate 1.0; Sniper 30 / 5.0 / 0.5; Splash 8 / range 1.0 / rate 0.8 / splash 1.0; hitscan | Concrete pilot numbers; short ranges keep exposure discriminating and force path-aware tower placement | Tune before formal study; stats directly affect both objectives and layout feasibility. |
 | Waypoint bounds | `K_min = 1`, `K_max = 12` internal waypoints | Must bound the path genome; 12 allows rich detours without exploding the space | If near-saturation is observed, raise `K_max`. |
 | Path space | General orthogonal waypoint graph (no monotone-east rule), self-intersection and revisits rejected, towers block cells, Base terminal | Confirmed design allows any orthogonal route that satisfies the coverage quota | If the space is too large, add a routing restriction only as a documented revision. |
 | Coverage quota | At least 2 unique in-range cells per tower | Confirmed decision | Enforced in validation and path construction. |

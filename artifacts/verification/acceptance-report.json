@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-09T15:59:17.546606+00:00",
+  "generated_at_utc": "2026-12-11T08:33:29.075317+00:00",
   "all_gates_passed": true,
   "gates": [
     {
@@ -68,7 +68,7 @@
         "test_wave_gap_is_five_seconds_after_last_spawn (test_simulator.TestSpawnSchedule.test_wave_gap_is_five_seconds_after_last_spawn) ... ok",
         "",
         "----------------------------------------------------------------------",
-        "Ran 77 tests in 33.967s",
+        "Ran 77 tests in 17.377s",
         "",
         "OK"
       ]
@@ -91,9 +91,9 @@
       "returncode": 0,
       "log": "artifacts/verification/prototype-smoke.log",
       "tail": [
-        "PASS trace recorded \u00e2\u20ac\u201d 1051 frames",
+        "PASS trace recorded \u00e2\u20ac\u201d 951 frames",
         "PASS f1 = |hp - 20| \u00e2\u20ac\u201d f1=80",
-        "PASS f2 = -exposure \u00e2\u20ac\u201d f2=-51.5",
+        "PASS f2 = -exposure \u00e2\u20ac\u201d f2=-36.099999999999994",
         "PASS empty level keeps HP",
         "",
         "ALL PROTOTYPE SMOKE CHECKS PASSED"
@@ -107,7 +107,7 @@
         "PASS runToEnd returns result",
         "PASS sweep rows \u00e2\u20ac\u201d 2 rows",
         "PASS sweep summary \u00e2\u20ac\u201d 2 configs",
-        "PASS sweep reference front \u00e2\u20ac\u201d 3 points",
+        "PASS sweep reference front \u00e2\u20ac\u201d 5 points",
         "",
         "ALL EVOLUTION SMOKE CHECKS PASSED"
       ]

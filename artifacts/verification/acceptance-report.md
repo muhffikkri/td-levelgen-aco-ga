@@ -1,6 +1,6 @@
 # Acceptance gate evidence
 
-Generated: 2026-12-09T15:59:17.546606+00:00
+Generated: 2026-12-11T08:33:29.075317+00:00
 
 Overall: **PASS**
 

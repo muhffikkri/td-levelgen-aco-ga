@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 
 from td_levelgen.config import validate_config  # noqa: E402
 from td_levelgen.domain import TOWER_TYPES  # noqa: E402
-from td_levelgen.path import PathSpace, path_cells  # noqa: E402
+from td_levelgen.path import PathSpace, path_cells, validate_path  # noqa: E402
 
 CONFIG_PATH = ROOT / "engine" / "configs" / "frozen_config.json"
 HEATMAP_PATH = ROOT / "engine" / "configs" / "tower_layout_heatmap.json"
@@ -50,21 +50,21 @@ def base_config() -> dict:
             "types": {
                 "basic": {
                     "damage": 10,
-                    "range": 3.0,
+                    "range": 2.0,
                     "fire_rate": 1.0,
                     "kind": "single",
                     "projectile": "hitscan",
                 },
                 "sniper": {
                     "damage": 30,
-                    "range": 7.0,
+                    "range": 5.0,
                     "fire_rate": 0.5,
                     "kind": "single",
                     "projectile": "hitscan",
                 },
                 "splash": {
                     "damage": 8,
-                    "range": 3.0,
+                    "range": 1.0,
                     "fire_rate": 0.8,
                     "kind": "splash",
                     "splash_radius": 1.0,
@@ -81,7 +81,7 @@ def base_config() -> dict:
         "enemies": {
             "B": {"hp": 100, "speed": 1.0, "base_damage": 1},
             "F": {"hp": 60, "speed": 1.8, "base_damage": 1},
-            "T": {"hp": 350, "speed": 0.6, "base_damage": 3},
+            "T": {"hp": 200, "speed": 0.6, "base_damage": 3},
         },
         "path": {
             "k_min": 1,
@@ -164,7 +164,7 @@ def base_config() -> dict:
                 "3x3 macro-regions of 5x5 cells",
                 "Five waves with three batch slots each",
                 "Enemy types Basic, Fast, Tank",
-                "Enemy baseline attributes HP/speed/base-damage B=100/1.0/1, F=60/1.8/1, T=350/0.6/3",
+                "Enemy baseline attributes HP/speed/base-damage B=100/1.0/1, F=60/1.8/1, T=200/0.6/3",
                 "Two minimisation objectives: base HP deviation and negative tactical exposure",
             ],
             "temporary_assumptions": [
@@ -189,17 +189,113 @@ def base_config() -> dict:
     }
 
 
-def coverage_score(cell: tuple[int, int], tower_type: dict, heatmap: dict[tuple[int, int], float]) -> float:
-    rng = float(tower_type["range"])
-    dps = float(tower_type["damage"]) * float(tower_type["fire_rate"])
-    cx, cy = cell
-    score = 0.0
-    for (x, y), weight in heatmap.items():
-        dx = x - cx
-        dy = y - cy
-        if (dx * dx + dy * dy) ** 0.5 <= rng + 1e-9:
-            score += weight * dps
-    return score
+def _in_range(cell: tuple[int, int], tower_cell: tuple[int, int], rng: float) -> bool:
+    dx = cell[0] - tower_cell[0]
+    dy = cell[1] - tower_cell[1]
+    return (dx * dx + dy * dy) ** 0.5 <= rng + 1e-9
+
+
+def _coverage_on_path(
+    cell: tuple[int, int],
+    tower_name: str,
+    path_set: set[tuple[int, int]],
+    config: dict,
+    heatmap: dict[tuple[int, int], float],
+) -> tuple[int, float]:
+    stats = config["towers"]["types"][tower_name]
+    rng = float(stats["range"])
+    dps = float(stats["damage"]) * float(stats["fire_rate"])
+    count = 0
+    weighted = 0.0
+    for pcell in path_set:
+        if _in_range(pcell, cell, rng):
+            count += 1
+            weighted += heatmap.get(pcell, 0.0)
+    return count, weighted * dps
+
+
+def _place_on_path(
+    path: tuple[tuple[int, int], ...],
+    config: dict,
+    heatmap: dict[tuple[int, int], float],
+) -> tuple[list[dict], list[dict]] | None:
+    """Place the 3/3/3 roster off a fixed feasible path.
+
+    Splash (range 1) is the binding case: a tower must sit on a cell that is
+    *not* on the path yet has at least two orthogonal path neighbours, which
+    happens at path corners.  Placing towers off the path keeps the path valid
+    and satisfies the two-unique-cell quota by construction.
+    """
+    env = config["environment"]
+    width = int(env["grid"]["width"])
+    height = int(env["grid"]["height"])
+    spawn = tuple(env["spawn"])
+    base = tuple(env["base"])
+    path_set = set(path_cells(path))
+    occupied: set[tuple[int, int]] = set()
+    chosen: dict[str, list[tuple[int, int]]] = {"splash": [], "sniper": [], "basic": []}
+    scores: dict[tuple[int, int], float] = {}
+
+    def pick(tower_name: str, need_cov: int, spacing: int) -> tuple[int, int] | None:
+        best = None
+        best_key = None
+        for y in range(height):
+            for x in range(width):
+                cell = (x, y)
+                if cell in path_set or cell in occupied:
+                    continue
+                if cell in (spawn, base):
+                    continue
+                count, weighted = _coverage_on_path(cell, tower_name, path_set, config, heatmap)
+                if count < need_cov:
+                    continue
+                if occupied and spacing > 1:
+                    nearest = min(abs(x - ox) + abs(y - oy) for ox, oy in occupied)
+                    if nearest < spacing:
+                        continue
+                key = (-weighted, -count, y, x)
+                if best_key is None or key < best_key:
+                    best_key = key
+                    best = cell
+                    scores[cell] = weighted
+        return best
+
+    # Splash first (few eligible cells), then the wide-range types.
+    for _ in range(3):
+        cell = pick("splash", 2, 1)
+        if cell is None:
+            return None
+        chosen["splash"].append(cell)
+        occupied.add(cell)
+    for tower_name in ("sniper", "basic"):
+        for _ in range(3):
+            cell = pick(tower_name, 2, 2)
+            if cell is None:
+                return None
+            chosen[tower_name].append(cell)
+            occupied.add(cell)
+
+    layout: list[dict] = []
+    trace: list[dict] = []
+    sequence = ["sniper", "splash", "basic"]
+    for index in range(3):
+        for tower_name in sequence:
+            cell = chosen[tower_name][index]
+            layout.append(
+                {"id": f"t{len(layout)+1}", "type": tower_name, "cell": [cell[0], cell[1]]}
+            )
+            trace.append(
+                {
+                    "slot": len(trace),
+                    "type": tower_name,
+                    "cell": [cell[0], cell[1]],
+                    "score": scores.get(cell, 0.0),
+                }
+            )
+    counts = {t: sum(1 for item in layout if item["type"] == t) for t in TOWER_TYPES}
+    if counts != config["towers"]["roster"]:
+        return None
+    return layout, trace
 
 
 def _layout_payload(layout: list[dict]) -> list[dict]:
@@ -209,11 +305,11 @@ def _layout_payload(layout: list[dict]) -> list[dict]:
     ]
 
 
-def build_layout(config: dict, seed: int = 20261205) -> tuple[list[dict], dict]:
+def build_layout(
+    config: dict, seed: int = 20261205
+) -> tuple[list[dict], dict, tuple[tuple[int, int], ...]]:
     rng = random.Random(seed)
     env = config["environment"]
-    spawn = tuple(env["spawn"])
-    base = tuple(env["base"])
     width = int(env["grid"]["width"])
     height = int(env["grid"]["height"])
 
@@ -229,74 +325,48 @@ def build_layout(config: dict, seed: int = 20261205) -> tuple[list[dict], dict]:
         for cell in path_cells(path):
             heatmap[cell] = heatmap.get(cell, 0.0) + 1.0
 
-    order = ["sniper", "splash", "basic", "sniper", "splash", "basic", "sniper", "splash", "basic"]
-    layout: list[dict] = []
-    trace: list[dict] = []
-    occupied: set[tuple[int, int]] = set()
-    # A light spacing penalty keeps the nine towers from forming an impassable
-    # wall while still following the coverage heatmap.
-    for slot, tname in enumerate(order):
-        stats = config["towers"]["types"][tname]
-        best_cell = None
-        best_score = float("-inf")
-        for y in range(height):
-            for x in range(width):
-                cell = (x, y)
-                if cell in (spawn, base) or cell in occupied:
-                    continue
-                score = coverage_score(cell, stats, heatmap)
-                if score <= 0:
-                    continue
-                if occupied:
-                    nearest = min(abs(x - ox) + abs(y - oy) for ox, oy in occupied)
-                    score *= 1.0 + 0.05 * min(nearest, 6)
-                if score > best_score:
-                    best_score = score
-                    best_cell = cell
-        if best_cell is None:
-            raise RuntimeError(f"could not place tower slot {slot} ({tname})")
-        layout.append({"id": f"t{len(layout)+1}", "type": tname, "cell": [best_cell[0], best_cell[1]]})
-        occupied.add(best_cell)
-        trace.append(
-            {
-                "slot": slot,
-                "type": tname,
-                "cell": [best_cell[0], best_cell[1]],
-                "score": best_score,
-            }
-        )
-
-    counts = {t: sum(1 for item in layout if item["type"] == t) for t in TOWER_TYPES}
-    if counts != config["towers"]["roster"]:
-        raise RuntimeError(f"generated layout does not match roster: {counts}")
-
-    heatmap_payload = {
-        "preset_id": PRESET_ID,
-        "seed": seed,
-        "sampled_paths": len(sample_paths),
-        "unique_paths": len(set(sample_paths)),
-        "placement_order": order,
-        "placement_trace": trace,
-        "heatmap": [
-            {"cell": [x, y], "weight": heatmap.get((x, y), 0.0)}
-            for y in range(height)
-            for x in range(width)
-            if heatmap.get((x, y), 0.0) > 0
-        ],
-    }
-    return _layout_payload(layout), heatmap_payload
+    # 2) For each sampled path, place the roster off the path and keep the first
+    #    layout whose own path validates and whose canonical path also exists.
+    for path in sample_paths:
+        placed = _place_on_path(path, config, heatmap)
+        if placed is None:
+            continue
+        layout, trace = placed
+        trial = json.loads(json.dumps(config))
+        trial["towers"]["layout"] = _layout_payload(layout)
+        ok, _errors, _info = validate_path(path, trial)
+        if not ok:
+            continue
+        try:
+            canonical = PathSpace(trial).canonical_path()
+        except RuntimeError:
+            continue
+        heatmap_payload = {
+            "preset_id": PRESET_ID,
+            "seed": seed,
+            "sampled_paths": len(sample_paths),
+            "unique_paths": len(set(sample_paths)),
+            "placement_order": [item["type"] for item in trace],
+            "placement_trace": trace,
+            "heatmap": [
+                {"cell": [x, y], "weight": heatmap.get((x, y), 0.0)}
+                for y in range(height)
+                for x in range(width)
+                if heatmap.get((x, y), 0.0) > 0
+            ],
+        }
+        return _layout_payload(layout), heatmap_payload, canonical
+    raise RuntimeError("no sampled path admitted a quota-feasible layout")
 
 
-def build_with_feasible_layout(config: dict) -> tuple[list[dict], dict, tuple[tuple[int, int], ...]]:
-    """Try the heatmap procedure until the final layout admits a quota path."""
+def build_with_feasible_layout(
+    config: dict,
+) -> tuple[list[dict], dict, tuple[tuple[int, int], ...]]:
+    """Try heatmap seeds until one yields a quota-feasible layout and path."""
     last_error: Exception | None = None
     for seed in (20261205, 7, 11, 13, 17, 19, 23, 29):
         try:
-            layout, heatmap_payload = build_layout(config, seed=seed)
-            trial = json.loads(json.dumps(config))
-            trial["towers"]["layout"] = layout
-            path = PathSpace(trial).canonical_path()
-            return layout, heatmap_payload, path
+            return build_layout(config, seed=seed)
         except Exception as exc:  # noqa: BLE001 - retry alternative heatmap seeds
             last_error = exc
     raise RuntimeError(f"no heatmap seed produced a feasible layout: {last_error}")
@@ -307,9 +377,9 @@ def main() -> None:
     layout, heatmap_payload, path = build_with_feasible_layout(config)
     config["towers"]["layout"] = layout
     config["towers"]["layout_procedure"] = (
-        "400 seeded feasible-path samples -> path-coverage heatmap -> greedy DPS-weighted "
-        "coverage placement (3/3/3 roster) -> final feasibility check requiring one path "
-        "with at least two unique in-range cells per tower; frozen for all runs"
+        "400 seeded feasible-path samples -> path-coverage heatmap -> path-aware placement "
+        "(3/3/3 roster) off a fixed feasible path, requiring every tower to see at least two "
+        "unique path cells (splash range 1 sits at path corners); frozen for all runs"
     )
     config["towers"]["feasible_layout_path"] = [list(c) for c in path]
 

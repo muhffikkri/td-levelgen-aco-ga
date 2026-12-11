@@ -8,12 +8,12 @@ PASS run spends budget â€” 80 / 80 evals
 PASS events stream grows â€” 36 rows
 PASS archive populated
 PASS pipeline counts update â€” 10 evaluated
-PASS pipeline archive count â€” 2 points
+PASS pipeline archive count â€” 3 points
 PASS wave banner shown on deploy
-PASS playback advances â€” t 7.5 s
+PASS playback advances â€” t 7.3 s
 PASS wave banner markup present
 PASS base HP updates â€” 100
-PASS playback resolves combat â€” spawned 55, killed 24, leaked 31
+PASS playback resolves combat â€” spawned 45, killed 18, leaked 27
 PASS playback reports end reason â€” completed
 PASS sweep results table â€” 3 rows
 PASS sweep has hypervolume column

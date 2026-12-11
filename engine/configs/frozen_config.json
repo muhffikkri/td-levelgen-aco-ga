@@ -32,21 +32,21 @@
     "types": {
       "basic": {
         "damage": 10,
-        "range": 3.0,
+        "range": 2.0,
         "fire_rate": 1.0,
         "kind": "single",
         "projectile": "hitscan"
       },
       "sniper": {
         "damage": 30,
-        "range": 7.0,
+        "range": 5.0,
         "fire_rate": 0.5,
         "kind": "single",
         "projectile": "hitscan"
       },
       "splash": {
         "damage": 8,
-        "range": 3.0,
+        "range": 1.0,
         "fire_rate": 0.8,
         "kind": "splash",
         "splash_radius": 1.0,
@@ -58,36 +58,12 @@
         "id": "t1",
         "type": "sniper",
         "cell": [
-          8,
-          7
-        ]
-      },
-      {
-        "id": "t2",
-        "type": "splash",
-        "cell": [
-          12,
-          7
-        ]
-      },
-      {
-        "id": "t3",
-        "type": "basic",
-        "cell": [
-          11,
-          7
-        ]
-      },
-      {
-        "id": "t4",
-        "type": "sniper",
-        "cell": [
-          9,
+          10,
           4
         ]
       },
       {
-        "id": "t5",
+        "id": "t2",
         "type": "splash",
         "cell": [
           13,
@@ -95,10 +71,34 @@
         ]
       },
       {
+        "id": "t3",
+        "type": "basic",
+        "cell": [
+          1,
+          6
+        ]
+      },
+      {
+        "id": "t4",
+        "type": "sniper",
+        "cell": [
+          8,
+          4
+        ]
+      },
+      {
+        "id": "t5",
+        "type": "splash",
+        "cell": [
+          11,
+          6
+        ]
+      },
+      {
         "id": "t6",
         "type": "basic",
         "cell": [
-          12,
+          3,
           6
         ]
       },
@@ -106,24 +106,24 @@
         "id": "t7",
         "type": "sniper",
         "cell": [
-          9,
-          10
+          8,
+          6
         ]
       },
       {
         "id": "t8",
         "type": "splash",
         "cell": [
-          12,
-          8
+          13,
+          6
         ]
       },
       {
         "id": "t9",
         "type": "basic",
         "cell": [
-          3,
-          7
+          5,
+          6
         ]
       }
     ],
@@ -132,34 +132,18 @@
     "update_order": "layout_order",
     "overkill": "discarded",
     "splash_damage": "full_to_all_within_radius_including_primary",
-    "layout_procedure": "400 seeded feasible-path samples -> path-coverage heatmap -> greedy DPS-weighted coverage placement (3/3/3 roster) -> final feasibility check requiring one path with at least two unique in-range cells per tower; frozen for all runs",
+    "layout_procedure": "400 seeded feasible-path samples -> path-coverage heatmap -> path-aware placement (3/3/3 roster) off a fixed feasible path, requiring every tower to see at least two unique path cells (splash range 1 sits at path corners); frozen for all runs",
     "feasible_layout_path": [
       [
         0,
         7
       ],
       [
-        2,
+        12,
         7
       ],
       [
-        2,
-        4
-      ],
-      [
-        8,
-        4
-      ],
-      [
-        8,
-        6
-      ],
-      [
-        11,
-        6
-      ],
-      [
-        11,
+        12,
         5
       ],
       [
@@ -184,7 +168,7 @@
       "base_damage": 1
     },
     "T": {
-      "hp": 350,
+      "hp": 200,
       "speed": 0.6,
       "base_damage": 3
     }
@@ -287,7 +271,7 @@
       "3x3 macro-regions of 5x5 cells",
       "Five waves with three batch slots each",
       "Enemy types Basic, Fast, Tank",
-      "Enemy baseline attributes HP/speed/base-damage B=100/1.0/1, F=60/1.8/1, T=350/0.6/3",
+      "Enemy baseline attributes HP/speed/base-damage B=100/1.0/1, F=60/1.8/1, T=200/0.6/3",
       "Two minimisation objectives: base HP deviation and negative tactical exposure"
     ],
     "temporary_assumptions": [
