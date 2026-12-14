@@ -1,0 +1,1595 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101b2b" />
+    <title>Optimasi Multiobjektif Level Tower Defense</title>
+    <style>
+      :root {
+        --ink: #132238;
+        --muted: #586b80;
+        --paper: #f5f7fa;
+        --white: #fff;
+        --navy: #101b2b;
+        --navy2: #17283d;
+        --cyan: #16b8c5;
+        --cyan2: #b8edf0;
+        --orange: #ef9c45;
+        --orange2: #ffebd2;
+        --lime: #b8d96b;
+        --line: #dce3ea;
+        --red: #d56c58;
+        --shadow: 0 24px 70px #08132125;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #0a1421;
+        color: var(--ink);
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      button {
+        font: inherit;
+      }
+      .deck {
+        height: 100%;
+        display: grid;
+        place-items: center;
+        padding: 26px;
+      }
+      .slide {
+        position: relative;
+        display: none;
+        width: min(96vw, calc(94vh * 16 / 9));
+        aspect-ratio: 16/9;
+        overflow: hidden;
+        background: var(--paper);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 5.2% 6%;
+      }
+      .slide.active {
+        display: flex;
+        flex-direction: column;
+      }
+      .slide.dark {
+        background: var(--navy);
+        color: #f3f7fb;
+      }
+      .slide.vidslide {
+        padding-bottom: 10%;
+      }
+      .slide.slide-5 {
+        padding-bottom: 9%;
+      }
+      .video-grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3.5%;
+        align-items: start;
+      }
+      .vid-frame {
+        border: 1px solid #2a4057;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #0d1826;
+        box-shadow: 0 8px 24px #00000055;
+      }
+      .vid-frame video {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .slide::after {
+        content: "";
+        position: absolute;
+        right: -11%;
+        top: -38%;
+        width: 40%;
+        height: 70%;
+        border: 1px solid #16b8c51d;
+        border-radius: 50%;
+        pointer-events: none;
+      }
+      .eyebrow {
+        font-size: clamp(10px, 0.85vw, 14px);
+        font-weight: 800;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #088d9b;
+        margin: 0 0 12px;
+      }
+      .dark .eyebrow {
+        color: var(--cyan);
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+      h1 {
+        font-size: clamp(32px, 4.7vw, 72px);
+        line-height: 1.04;
+        letter-spacing: -0.045em;
+        margin-bottom: 20px;
+        max-width: 940px;
+      }
+      h2 {
+        font-size: clamp(27px, 3.2vw, 48px);
+        line-height: 1.06;
+        letter-spacing: -0.035em;
+        margin-bottom: 10px;
+        max-width: 1000px;
+      }
+      h3 {
+        font-size: clamp(16px, 1.55vw, 23px);
+        line-height: 1.17;
+        margin: 0 0 10px;
+      }
+      .lede {
+        font-size: clamp(15px, 1.45vw, 22px);
+        line-height: 1.52;
+        color: var(--muted);
+        max-width: 900px;
+      }
+      .dark .lede {
+        color: #b9c7d4;
+      }
+      .slide-content {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .footer {
+        position: absolute;
+        bottom: 2.7%;
+        left: 6%;
+        right: 6%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #77889a;
+        font-size: clamp(9px, 0.75vw, 12px);
+        letter-spacing: 0.04em;
+      }
+      .dark .footer {
+        color: #8295a9;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3.5%;
+        align-items: center;
+      }
+      .grid3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        padding: clamp(14px, 1.65vw, 25px);
+        box-shadow: 0 8px 24px #182c4210;
+      }
+      .dark .card {
+        background: #17283d;
+        border-color: #2a4057;
+        color: #f3f7fb;
+      }
+      .card p {
+        color: var(--muted);
+        font-size: clamp(12px, 1.08vw, 16px);
+        line-height: 1.45;
+        margin-bottom: 0;
+      }
+      .dark .card p {
+        color: #c5d1db;
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 10px;
+        border-radius: 99px;
+        background: #e5f7f8;
+        color: #087e89;
+        font-size: clamp(10px, 0.85vw, 13px);
+        font-weight: 750;
+      }
+      .tag.orange {
+        background: var(--orange2);
+        color: #9a5b18;
+      }
+      .tag.darktag {
+        background: #243a50;
+        color: #c9e6ee;
+      }
+      .dark .tag {
+        background: #183c46;
+        color: #78e0e2;
+      }
+      .dark .tag.orange {
+        background: #3a2a18;
+        color: #f0b070;
+      }
+      .big-number {
+        font-size: clamp(29px, 4vw, 56px);
+        font-weight: 850;
+        letter-spacing: -0.05em;
+        line-height: 1;
+      }
+      .metric-label {
+        font-size: clamp(11px, 0.9vw, 14px);
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      .dark .metric-label {
+        color: #a9bac9;
+      }
+      .rule {
+        height: 1px;
+        background: var(--line);
+        margin: 16px 0;
+      }
+      .dark .rule {
+        background: #314356;
+      }
+      .pillrow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .accent {
+        color: #079aa7;
+      }
+      .orange-text {
+        color: #c77a25;
+      }
+      .dark .accent {
+        color: #78e0e2;
+      }
+      .dark .orange-text {
+        color: #f0b070;
+      }
+      .dark .muted {
+        color: #9eafbd;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .small {
+        font-size: clamp(10px, 0.86vw, 13px);
+        line-height: 1.45;
+      }
+      .dark .small {
+        color: #b9c7d4;
+      }
+      .tiny {
+        font-size: clamp(9px, 0.7vw, 11px);
+        line-height: 1.35;
+        color: var(--muted);
+      }
+      .dark .tiny {
+        color: #b9c7d4;
+      }
+      .statement {
+        font-size: clamp(19px, 2.05vw, 30px);
+        line-height: 1.35;
+        letter-spacing: -0.025em;
+        font-weight: 650;
+        max-width: 900px;
+      }
+      .quote-mark {
+        font-size: 68px;
+        line-height: 0.7;
+        color: var(--cyan);
+      }
+      .cover {
+        background: radial-gradient(ellipse at 82% 18%, #1a5260 0, transparent 34%), linear-gradient(120deg, #101b2b, #142c41 68%, #102532);
+        color: white;
+      }
+      .cover::before {
+        content: "";
+        position: absolute;
+        width: 37vw;
+        height: 37vw;
+        border: 1px solid #4ad2d454;
+        border-radius: 50%;
+        right: -8vw;
+        bottom: -17vw;
+        box-shadow:
+          0 0 0 35px #36b5c115,
+          0 0 0 72px #36b5c10e;
+      }
+      .cover .eyebrow {
+        color: #74e0e5;
+      }
+      .cover h1 {
+        max-width: 850px;
+      }
+      .cover .lede {
+        color: #bfd0db;
+        max-width: 720px;
+      }
+      .cover-mark {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 26px;
+      }
+      .cover-mark i {
+        display: block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--cyan);
+      }
+      .cover-mark i:nth-child(2) {
+        background: var(--orange);
+      }
+      .cover-mark i:nth-child(3) {
+        background: var(--lime);
+      }
+      .cover-meta {
+        margin-top: 36px;
+        color: #91a6b7;
+        font-size: clamp(11px, 0.9vw, 14px);
+        display: flex;
+        gap: 18px;
+        align-items: center;
+      }
+      .cover-meta span + span::before {
+        content: "•";
+        color: var(--cyan);
+        margin-right: 18px;
+      }
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        align-items: stretch;
+        gap: 9px;
+        margin: 18px 0;
+      }
+      .flow .step {
+        position: relative;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px 12px;
+        min-height: 104px;
+      }
+      .flow .step:not(:last-child)::after {
+        content: "›";
+        position: absolute;
+        right: -11px;
+        top: 34%;
+        font-size: 26px;
+        z-index: 1;
+        color: #0d9ba6;
+        font-weight: 800;
+      }
+      .step b {
+        display: block;
+        color: #0a929f;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        margin-bottom: 9px;
+      }
+      .step span {
+        display: block;
+        font-size: clamp(11px, 1vw, 15px);
+        font-weight: 700;
+        line-height: 1.25;
+      }
+      .dark .flow .step {
+        background: #17283d;
+        border-color: #2a4057;
+      }
+      .dark .flow .step b {
+        color: #78e0e2;
+      }
+      .dark .flow .step span {
+        color: #f3f7fb;
+      }
+      .dark .flow .step:not(:last-child)::after {
+        color: #78e0e2;
+      }
+      .lane {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 12px;
+      }
+      .lane-item {
+        padding: 15px 16px;
+        border-radius: 13px;
+        border-top: 3px solid var(--cyan);
+        background: #e8f7f8;
+      }
+      .lane-item:nth-child(2) {
+        border-color: var(--orange);
+        background: #fff4e7;
+      }
+      .lane-item:nth-child(3) {
+        border-color: #91b44d;
+        background: #f0f5e4;
+      }
+      .lane-item p {
+        font-size: clamp(11px, 0.96vw, 14px);
+        line-height: 1.4;
+        margin: 0;
+        color: #45586c;
+      }
+      .lane-item strong {
+        display: block;
+        margin-bottom: 5px;
+        font-size: clamp(13px, 1.1vw, 16px);
+      }
+      .dark .lane-item {
+        background: #1a2d42;
+      }
+      .dark .lane-item:nth-child(1) {
+        border-color: var(--cyan);
+        background: #183c46;
+      }
+      .dark .lane-item:nth-child(2) {
+        border-color: var(--orange);
+        background: #3a2a18;
+      }
+      .dark .lane-item:nth-child(3) {
+        border-color: #91b44d;
+        background: #2a3a1a;
+      }
+      .dark .lane-item p {
+        color: #b9c7d4;
+      }
+      .dark .lane-item strong {
+        color: #f3f7fb;
+      }
+      .map-wrap {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 4%;
+        align-items: center;
+      }
+      .map-svg {
+        width: 100%;
+        max-height: 400px;
+        filter: drop-shadow(0 10px 18px #18304715);
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 10px;
+      }
+      .legend span {
+        font-size: clamp(10px, 0.83vw, 12px);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--muted);
+      }
+      .dark .legend span {
+        color: #9eafbd;
+      }
+      .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .spec-list {
+        display: grid;
+        gap: 10px;
+      }
+      .spec {
+        display: grid;
+        grid-template-columns: 100px 1fr;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+        align-items: baseline;
+      }
+      .spec b {
+        font-size: clamp(12px, 1vw, 15px);
+      }
+      .spec span {
+        font-size: clamp(12px, 1vw, 15px);
+        color: var(--muted);
+      }
+      .dark .spec b {
+        color: #f3f7fb;
+      }
+      .dark .spec span {
+        color: #9eafbd;
+      }
+      .dark .spec {
+        border-bottom-color: #2a4057;
+      }
+      .chromosome {
+        display: grid;
+        grid-template-columns: 1fr 50px 1fr;
+        gap: 12px;
+        align-items: center;
+      }
+      .gene-strip {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        margin: 10px 0;
+      }
+      .gene {
+        padding: 8px 9px;
+        border-radius: 7px;
+        background: #dff5f5;
+        color: #096f7a;
+        font-size: clamp(10px, 0.82vw, 12px);
+        font-weight: 750;
+      }
+      .gene.orangegene {
+        background: #ffecd6;
+        color: #935916;
+      }
+      .dark .gene {
+        background: #183c46;
+        color: #78e0e2;
+      }
+      .dark .gene.orangegene {
+        background: #3a2a18;
+        color: #f0b070;
+      }
+      .arrow-big {
+        font-size: 30px;
+        text-align: center;
+        color: #08a0aa;
+      }
+      .constraint {
+        border: 1px dashed #9bb0c3;
+        border-radius: 12px;
+        padding: 12px 14px;
+        color: #52667a;
+        font-size: clamp(11px, 0.9vw, 13px);
+        line-height: 1.45;
+      }
+      .dark .constraint {
+        border-color: #3a4f63;
+        color: #b9c7d4;
+      }
+      .callout {
+        padding: 13px 15px;
+        border-left: 3px solid var(--cyan);
+        background: #eaf8f8;
+        border-radius: 0 10px 10px 0;
+        font-size: clamp(12px, 1vw, 15px);
+        line-height: 1.45;
+      }
+      .dark .callout {
+        background: #183c46;
+        border-color: var(--cyan);
+        color: #f3f7fb;
+      }
+      .formula {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(20px, 2.1vw, 32px);
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+      }
+      .formula-card {
+        padding: 20px 23px;
+        border-radius: 15px;
+        background: #fff;
+        border: 1px solid var(--line);
+      }
+      .objective-row {
+        display: grid;
+        grid-template-columns: 85px 1fr;
+        align-items: center;
+        gap: 15px;
+        margin: 13px 0;
+      }
+      .objective-key {
+        font-weight: 850;
+        font-size: 22px;
+        color: #078c99;
+      }
+      .objective-desc {
+        font-size: clamp(13px, 1.08vw, 16px);
+        line-height: 1.4;
+      }
+      .dark .formula-card {
+        background: #17283d;
+        border-color: #2a4057;
+      }
+      .dark .objective-key {
+        color: #78e0e2;
+      }
+      .dark .objective-desc {
+        color: #b9c7d4;
+      }
+      .timebar {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 12px;
+      }
+      .timebar .batch {
+        height: 24px;
+        background: #dff5f5;
+        border: 1px solid #a8dfe3;
+        border-radius: 5px;
+        flex: 1;
+      }
+      .timebar .gap {
+        font-size: 11px;
+        color: #bf782b;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+      .bars {
+        display: grid;
+        gap: 13px;
+      }
+      .barrow {
+        display: grid;
+        grid-template-columns: 140px 1fr 65px;
+        gap: 12px;
+        align-items: center;
+      }
+      .barlabel {
+        font-size: clamp(11px, 0.92vw, 14px);
+        font-weight: 700;
+      }
+      .bartrack {
+        height: 13px;
+        border-radius: 20px;
+        background: #e0e7ed;
+        overflow: hidden;
+      }
+      .barfill {
+        height: 100%;
+        border-radius: 20px;
+        background: var(--cyan);
+      }
+      .barfill.orangefill {
+        background: var(--orange);
+      }
+      .barfill.grayfill {
+        background: #91a2b2;
+      }
+      .barvalue {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(11px, 0.92vw, 14px);
+        font-weight: 750;
+      }
+      .axis {
+        margin-left: 152px;
+        display: flex;
+        justify-content: space-between;
+        color: #8191a0;
+        font-size: 10px;
+      }
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: clamp(10px, 0.88vw, 13px);
+      }
+      .table th {
+        text-align: left;
+        color: #6c7d8e;
+        font-weight: 700;
+        padding: 9px 8px;
+        border-bottom: 1px solid var(--line);
+      }
+      .table td {
+        padding: 10px 8px;
+        border-bottom: 1px solid #e9edf1;
+      }
+      .table td:last-child,
+      .table th:last-child {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .table .highlight td {
+        font-weight: 800;
+        background: #e8f7f8;
+        color: #087d87;
+      }
+      .table .warning td {
+        background: #fff3e4;
+      }
+      .dark .table .warning td {
+        background: #3a2a18;
+        color: #f0b070;
+      }
+      .dark .table .highlight td {
+        background: #183c46;
+        color: #78e0e2;
+      }
+      .dark .table th {
+        color: #aab9c7;
+        border-color: #314356;
+      }
+      .dark .table td {
+        border-color: #314356;
+      }
+      .pareto-chart {
+        width: 100%;
+        height: auto;
+        max-height: 360px;
+      }
+      .source-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px 24px;
+      }
+      .source {
+        font-size: clamp(10px, 0.86vw, 13px);
+        line-height: 1.35;
+        color: #c5d1db;
+      }
+      .source b {
+        color: #fff;
+      }
+      .source span {
+        color: #8fa4b5;
+      }
+      .fig {
+        margin: 0;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        padding: 8px;
+      }
+      .fig img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 4px;
+      }
+      .figcap {
+        margin-top: 8px;
+        font-size: 12px;
+        line-height: 1.45;
+        color: #5d7083;
+      }
+      .dark .fig {
+        background: #17283d;
+        border-color: #2a4057;
+        padding: 8px;
+      }
+      .dark .figcap {
+        color: #9eafbd;
+      }
+      .dark .img-note {
+        color: #b9c7d4;
+      }
+      .figgrid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        align-items: start;
+      }
+      .figgrid3 {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr 0.85fr;
+        gap: 14px;
+        align-items: start;
+      }
+      .img-note {
+        font-size: 12px;
+        color: #687a8b;
+        margin-top: 8px;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, "Consolas", monospace;
+        font-size: 0.9em;
+        background: #e9eff4;
+        color: #1f3449;
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+      .dark code {
+        background: #2a4057;
+        color: #e8f4fa;
+      }
+      .shot img {
+        width: auto;
+        max-width: 100%;
+        max-height: 50vh;
+        margin: 0 auto;
+      }
+      .controls {
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 11px;
+        background: #101b2be8;
+        border: 1px solid #ffffff1c;
+        border-radius: 999px;
+        color: #d6e0e8;
+        z-index: 50;
+        backdrop-filter: blur(12px);
+      }
+      .controls button {
+        width: 32px;
+        height: 32px;
+        border: 0;
+        border-radius: 50%;
+        background: #26384b;
+        color: white;
+        cursor: pointer;
+        font-size: 17px;
+      }
+      .controls button:hover {
+        background: #078b97;
+      }
+      .controls button:focus-visible {
+        outline: 2px solid var(--cyan);
+      }
+      .counter {
+        min-width: 54px;
+        text-align: center;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      .progress {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        background: #27384a;
+        z-index: 51;
+      }
+      .progress i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, var(--cyan), var(--orange));
+        transition: width 0.25s;
+      }
+      .help {
+        position: fixed;
+        right: 16px;
+        bottom: 21px;
+        color: #91a3b3;
+        font-size: 11px;
+        z-index: 10;
+      }
+      .notes {
+        display: none;
+      }
+      @media (max-width: 760px) {
+        .deck {
+          padding: 8px;
+        }
+        .slide {
+          width: 100%;
+          height: 100%;
+          aspect-ratio: auto;
+          border-radius: 10px;
+          padding: 7% 7% 13%;
+        }
+        .grid2,
+        .map-wrap {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+        .grid3 {
+          grid-template-columns: 1fr 1fr;
+        }
+        .flow {
+          grid-template-columns: 1fr 1fr;
+        }
+        .flow .step:not(:last-child)::after {
+          display: none;
+        }
+        .lane {
+          grid-template-columns: 1fr;
+        }
+        .chromosome {
+          grid-template-columns: 1fr;
+        }
+        .arrow-big {
+          transform: rotate(90deg);
+        }
+        .barrow {
+          grid-template-columns: 96px 1fr 52px;
+          gap: 7px;
+        }
+        .axis {
+          margin-left: 103px;
+        }
+        .source-list {
+          grid-template-columns: 1fr;
+        }
+        .figgrid2 {
+          grid-template-columns: 1fr;
+        }
+        .figcap {
+          font-size: 11px;
+        }
+        .footer {
+          bottom: 5%;
+        }
+        .help {
+          display: none;
+        }
+        .map-svg {
+          max-height: 290px;
+        }
+        .cover h1 {
+          font-size: clamp(34px, 12vw, 60px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          scroll-behavior: auto !important;
+          transition: none !important;
+        }
+      }
+      @media print {
+        html,
+        body {
+          height: auto;
+          overflow: visible;
+          background: white;
+        }
+        .deck {
+          display: block;
+          padding: 0;
+        }
+        .slide,
+        .slide.active {
+          display: flex !important;
+          width: 13.333in;
+          height: 7.5in;
+          aspect-ratio: 16/9;
+          border-radius: 0;
+          box-shadow: none;
+          page-break-after: always;
+          break-after: page;
+        }
+        .shot img {
+          max-height: 4.9in;
+        }
+        .controls,
+        .progress,
+        .help {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="deck" aria-live="polite">
+      <section class="slide cover active" aria-label="Slide 1: Judul">
+        <div class="slide-content">
+          <div class="cover-mark"><i></i><i></i><i></i></div>
+          <p class="eyebrow">Algoritma Evolusioner</p>
+          <h1>Optimasi Multiobjektif Lintasan dan Komposisi Wave pada Tower Defense</h1>
+          <p class="lede">Hybrid ACO–GA–NSGA-II untuk membangun lintasan dan komposisi musuh dengan dua sasaran yang saling berhubungan.</p>
+          <div class="cover-meta"><span>Muhammad Fikri</span><span>24060124130069</span><span>2026</span></div>
+        </div>
+        <div class="footer"><span>Optimasi level Tower Defense</span><span>01 / 16</span></div>
+      </section>
+
+      <section class="slide dark" aria-label="Slide 2: Motivasi">
+        <div class="slide-content">
+          <p class="eyebrow">01 · Latar belakang</p>
+          <h2>Lintasan dan wave membentuk satu tantangan pertahanan</h2>
+          <p class="lede">Pada Tower Defense, kualitas level ditentukan oleh hubungan antara jalur musuh, jangkauan tower, serta jumlah dan tipe musuh yang datang.</p>
+          <div class="grid3" style="margin-top: 18px">
+            <div class="card">
+              <span class="tag">KONTEKS</span>
+              <h3 style="margin-top: 14px">Konten makin beragam</h3>
+              <p>Pembuatan level manual bertambah berat saat variasi lintasan dan gelombang musuh meningkat.</p>
+            </div>
+            <div class="card">
+              <span class="tag orange">TANTANGAN</span>
+              <h3 style="margin-top: 14px">Keputusan saling terkait</h3>
+              <p>Lintasan mengubah paparan terhadap tower; komposisi musuh mengubah tekanan pada base.</p>
+            </div>
+            <div class="card">
+              <span class="tag darktag">CELAH</span>
+              <h3 style="margin-top: 14px">Evaluasi beragam</h3>
+              <p>Studi terdahulu memakai representasi, sasaran, dan metode evaluasi yang berbeda.</p>
+            </div>
+          </div>
+          <div class="callout" style="margin-top: 16px"><b>Arah penelitian:</b> optimasi lintasan dan komposisi wave sebagai satu konfigurasi level, lalu evaluasi masing-masing komponen dan kombinasinya.</div>
+        </div>
+        <div class="footer"><span>Motivasi penelitian</span><span>02 / 18</span></div>
+      </section>
+
+      <section class="slide dark" aria-label="Slide 3: Pertanyaan penelitian">
+        <div class="slide-content">
+          <p class="eyebrow">02 · Fokus penelitian</p>
+          <h2>Empat pertanyaan, satu pipeline evaluasi</h2>
+          <div class="grid2" style="margin-top: 20px; align-items: start">
+            <div class="card">
+              <span class="big-number accent">01</span>
+              <h3 style="margin-top: 12px">Peran tiap komponen</h3>
+              <p>Bagaimana kinerja ACO, GA, dan NSGA-II sesuai perannya, baik secara individual maupun sebagai hybrid?</p>
+            </div>
+            <div class="card">
+              <span class="big-number" style="color: var(--orange)">02</span>
+              <h3 style="margin-top: 12px">Perbandingan metode</h3>
+              <p>Bagaimana kinerja hybrid dibandingkan dengan algoritma lain yang sesuai?</p>
+            </div>
+            <div class="card">
+              <span class="big-number" style="color: var(--lime)">03</span>
+              <h3 style="margin-top: 12px">Kontribusi komponen</h3>
+              <p>Bagaimana kontribusi ACO, GA, dan NSGA-II berdasarkan ablation study?</p>
+            </div>
+            <div class="card">
+              <span class="big-number" style="color: #a8bde4">04</span>
+              <h3 style="margin-top: 12px">Parameter dan trade-off</h3>
+              <p>Bagaimana perubahan parameter memengaruhi performa dan karakteristik Pareto?</p>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><span>Rumusan masalah → tujuan penelitian</span><span>03 / 18</span></div>
+      </section>
+
+      <section class="slide dark" aria-label="Slide 4: Pendekatan">
+        <div class="slide-content">
+          <p class="eyebrow">03 · Metode yang diusulkan</p>
+          <h2>Hybridisasi longgar membagi pekerjaan menurut struktur solusi</h2>
+          <p class="lede">
+            Setiap kandidat berisi path <b>P</b> dan kromosom wave <b>C<sub>W</sub></b
+            >. Tower ditentukan lebih dahulu dari heatmap dan dibekukan saat optimasi.
+          </p>
+          <div class="lane" style="margin-top: 22px">
+            <div class="lane-item">
+              <strong>ACO · konstruksi path</strong>
+              <p>Memilih waypoint grid melalui koneksi ortogonal valid; pheromone dipandu path nondominated.</p>
+            </div>
+            <div class="lane-item">
+              <strong>GA · komposisi musuh</strong>
+              <p>Memakai seleksi induk, crossover batch, serta mutasi tipe dan jumlah musuh.</p>
+            </div>
+            <div class="lane-item">
+              <strong>NSGA-II · seleksi multiobjektif</strong>
+              <p>Memeringkat solusi, menjaga keragaman, memilih survivor, dan memperbarui archive Pareto.</p>
+            </div>
+          </div>
+          <div class="flow" style="margin-top: 22px">
+            <div class="step"><b>01 · TETAPKAN</b><span>Map, tower, dan aturan simulasi</span></div>
+            <div class="step"><b>02 · BANGUN</b><span>Path + komposisi wave</span></div>
+            <div class="step"><b>03 · PERBAIKI</b><span>Constraint dan feasibility</span></div>
+            <div class="step"><b>04 · EVALUASI</b><span>Simulasi lalu hitung objective</span></div>
+            <div class="step"><b>05 · EVOLUSI</b><span>Survival, archive, pheromone</span></div>
+          </div>
+        </div>
+        <div class="footer"><span>Hybrid ACO–GA–NSGA-II</span><span>04 / 18</span></div>
+      </section>
+
+      <section class="slide dark slide-5" aria-label="Slide 5: Lingkungan permainan">
+        <div class="slide-content">
+          <p class="eyebrow">04 · Lingkungan dan constraint</p>
+          <h2>Map tetap; tower dipilih lewat heatmap sebelum pencarian</h2>
+          <div class="map-wrap" style="margin-top: 12px">
+            <div>
+              <figure class="fig" style="border: 0; background: transparent; padding: 0">
+                <img
+                  src="prototype.png"
+                  alt="Tangkapan layar lingkungan permainan tower defense: grid 15×15, lintasan, tower, dan HUD statistik"
+                  style="width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--line)"
+                />
+              </figure>
+            </div>
+            <div>
+              <div class="spec-list">
+                <div class="spec"><b>Grid</b><span>15 × 15 · Spawn (0,7) · Base (14,7)</span></div>
+                <div class="spec"><b>Path</b><span>1–12 waypoint internal; segmen ortogonal; sel tidak berulang; tidak melewati sel tower</span></div>
+                <div class="spec"><b>Coverage</b><span>Path melewati ≥2 sel unik dalam range setiap tower</span></div>
+                <div class="spec"><b>Range</b><span>Basic 2 · Sniper 5 · Splash 1</span></div>
+                <div class="spec"><b>Musuh</b><span>Basic 100 HP · Fast 60 HP · Tank 200 HP</span></div>
+              </div>
+              <p class="small muted" style="margin-top: 14px">Tidak ada waypoint per region. Heatmap mengukur coverage layout terhadap map, bukan coverage terhadap satu path yang berubah-ubah.</p>
+              <p class="small" style="margin-top: 6px; color: var(--cyan); font-weight: 600">Konfigurasi penelitian</p>
+              <div class="legend" style="margin-top: 8px; flex-wrap: nowrap; overflow: hidden">
+                <span><i class="dot" style="background: #087e89"></i>Basic ×3</span><span><i class="dot" style="background: #cf7a25"></i>Sniper ×3</span><span><i class="dot" style="background: #7d9f40"></i>Splash ×3</span
+                ><span><i class="dot" style="background: #16b8c5"></i>Path</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><span>Lingkungan permainan</span><span>05 / 18</span></div>
+      </section>
+
+      <section class="slide dark" aria-label="Slide 6: Kromosom">
+        <div class="slide-content">
+          <p class="eyebrow">05 · Representasi solusi</p>
+          <h2>Satu kromosom menggabungkan path dan 15 slot batch</h2>
+          <div class="chromosome" style="margin-top: 22px">
+            <div class="card">
+              <span class="tag">PATH · ACO</span>
+              <h3 style="margin-top: 13px">Waypoint berurutan</h3>
+              <div class="gene-strip">
+                <span class="gene">S</span><span class="gene">W₁</span><span class="gene">W₂</span><span class="gene">…</span><span class="gene">W<sub>K</sub></span
+                ><span class="gene">G</span>
+              </div>
+              <p><code>P = [S, W₁, …, W<sub>K</sub>, G]</code>, K = 1–12. Tiap segmen valid dan ortogonal; constraint coverage tower harus terpenuhi.</p>
+            </div>
+            <div class="arrow-big">+</div>
+            <div class="card">
+              <span class="tag orange">WAVE · GA</span>
+              <h3 style="margin-top: 13px">Lima wave × tiga slot</h3>
+              <div class="gene-strip"><span class="gene orangegene">(B, n)</span><span class="gene orangegene">(F, n)</span><span class="gene orangegene">(T, n)</span><span class="gene orangegene">… × 5</span></div>
+              <p>Setiap blok berpasangan <code>(tipe, jumlah)</code>. Jumlah nol berarti batch kosong; total 15 blok atau 30 nilai primitif.</p>
+            </div>
+          </div>
+          <div class="constraint" style="margin-top: 16px"><b>Batas jumlah:</b> 0–10 musuh per batch · 1–20 per wave · 25–100 per level. Batas diberlakukan serentak; repair memulihkan feasibility sebelum simulasi.</div>
+        </div>
+        <div class="footer"><span>Representasi gabungan X = (P, C<sub>W</sub>)</span><span>06 / 18</span></div>
+      </section>
+
+      <section class="slide dark" aria-label="Slide 7: Siklus algoritma">
+        <div class="slide-content">
+          <p class="eyebrow">06 · Siklus optimasi</p>
+          <h2>Iterasi terjadi pada offspring, survivor, archive, dan pheromone</h2>
+          <div class="flow" style="margin-top: 22px">
+            <div class="step"><b>POPULASI AWAL</b><span>30 path ACO + 30 komposisi feasible</span></div>
+            <div class="step"><b>REPRODUKSI</b><span>GA pilih induk, crossover, mutasi batch</span></div>
+            <div class="step"><b>KONSTRUKSI</b><span>ACO bangun path offspring dari pheromone</span></div>
+            <div class="step"><b>EVALUASI</b><span>Repair → simulasi → objective kandidat final</span></div>
+            <div class="step"><b>SELEKSI</b><span>NSGA-II survivor → archive → deposit</span></div>
+          </div>
+          <div class="grid2" style="margin-top: 18px">
+            <div class="card">
+              <h3>Siklus berhenti</h3>
+              <p>Budget 1.530 evaluasi atau 50 generasi. Konfigurasi acuan memakai populasi 30.</p>
+            </div>
+            <div class="card">
+              <h3>Peran repair</h3>
+              <p>Repair hanya memperbaiki constraint. Kandidat yang berubah disimulasikan ulang; repair tidak menjamin path menjadi lebih sulit.</p>
+            </div>
+          </div>
+          <p class="small" style="color: #abc0cf; margin-top: 14px">Pheromone menerima deposit dari path feasible nondominated dalam Pareto archive (maksimum 100 kandidat).</p>
+        </div>
+        <div class="footer"><span>ACO + GA + NSGA-II</span><span>07 / 18</span></div>
+      </section>
+
+      <section class="slide dark" aria-label="Slide 8: Objective dan simulasi">
+        <div class="slide-content">
+          <p class="eyebrow">07 · Fungsi objective</p>
+          <h2>Dua objective minimisasi membentuk trade-off yang bisa dibaca</h2>
+          <div class="grid2" style="margin-top: 20px; align-items: stretch">
+            <div class="formula-card">
+              <span class="tag">OBJECTIVE 1</span>
+              <div class="objective-row">
+                <span class="objective-key">f₁</span><span class="formula">|HP<sub>akhir</sub> − 20|</span>
+              </div>
+              <p class="small muted">Meminimalkan deviasi HP akhir base dari target 20.</p>
+            </div>
+            <div class="formula-card">
+              <span class="tag orange">OBJECTIVE 2</span>
+              <div class="objective-row"><span class="objective-key" style="color: #bf782b">f₂</span><span class="formula">−E(P)</span></div>
+              <p class="small muted">Meminimalkan negatif exposure; exposure lebih besar berarti cakupan geometris lebih tinggi. Pada slide hasil, E(P) ditampilkan positif, sedangkan objective tetap diminimalkan sebagai −E(P).</p>
+            </div>
+          </div>
+          <div class="grid2" style="margin-top: 16px; align-items: start">
+            <div class="card">
+              <h3>Exposure adalah proksi</h3>
+              <p>Menjumlahkan DPS nominal tower pada sel path unik dalam range, lalu menormalkan dengan panjang path. Ini bukan damage combat aktual; efek area Splash, multi-target, dan overlap tidak dimodelkan penuh.</p>
+            </div>
+            <div class="card">
+              <h3>Aturan spawn</h3>
+              <p>Jarak 1 detik antar-musuh. Batch berikutnya mulai 1 detik setelah musuh terakhir batch sebelumnya selesai di-spawn.</p>
+              <div class="timebar">
+                <div class="batch"></div>
+                <span class="gap">+1 dtk</span>
+                <div class="batch"></div>
+                <span class="gap">+1 dtk</span>
+                <div class="batch"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><span>Objective dihitung dari kandidat final yang sama</span><span>08 / 18</span></div>
+      </section>
+
+      <section class="slide dark" aria-label="Slide 9: Rancangan eksperimen">
+        <div class="slide-content">
+          <p class="eyebrow">08 · Rancangan eksperimen</p>
+          <h2>Empat eksperimen menguji kinerja, komponen, parameter, dan solusi</h2>
+          <div class="grid2" style="margin-top: 18px; align-items: start">
+            <div class="spec-list">
+              <div class="spec"><b>Perbandingan</b><span>Random Search · NSGA-II · SPEA2 · hybrid</span></div>
+              <div class="spec"><b>Ablation</b><span>Hybrid penuh · tanpa ACO · tanpa GA · tanpa NSGA-II</span></div>
+              <div class="spec"><b>Sensitivitas</b><span>OFAT: populasi, operator GA, parameter ACO</span></div>
+              <div class="spec"><b>Pareto</b><span>Front nondominated dan kandidat representatif</span></div>
+            </div>
+            <div class="card">
+              <span class="tag darktag">KONFIGURASI PILOT</span>
+              <div class="grid2" style="margin-top: 18px; gap: 18px">
+                <div>
+                  <div class="big-number">42</div>
+                  <div class="metric-label">seed</div>
+                </div>
+                <div>
+                  <div class="big-number">1.530</div>
+                  <div class="metric-label">budget evaluasi / run</div>
+                </div>
+                <div>
+                  <div class="big-number">30</div>
+                  <div class="metric-label">populasi acuan</div>
+                </div>
+                <div>
+                  <div class="big-number">(81, 1)</div>
+                  <div class="metric-label">reference point HV</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="tiny" style="margin-top: 15px">
+            Preset <b>pilot-v0.1</b> · fingerprint <code>25f48c19c11a236c</code>. Semua angka berasal dari <b>satu run per konfigurasi</b> (seed 42, budget 1.530 evaluasi). Simpangan baku antar-run tidak dapat diestimasi; perbedaan
+            dilaporkan secara deskriptif, bukan sebagai bukti signifikansi. Reference point (81, 1) dan skala f2 = 94,2 masih provisional (belum di-retune).
+          </p>
+        </div>
+        <div class="footer"><span>Seed 42 · budget 1.530 evaluasi</span><span>09 / 18</span></div>
+      </section>
+
+      <section class="slide dark" aria-label="Slide 10: Perbandingan algoritma">
+        <div class="slide-content">
+          <p class="eyebrow">09 · Hasil perbandingan</p>
+          <h2>Hybrid mencatat HV tertinggi pada run yang diamati</h2>
+          <div class="grid2" style="margin-top: 12px; align-items: start">
+            <figure class="fig">
+              <img src="../artifacts/figures/A_hypervolume.png" alt="Grafik hypervolume per metode pada Eksperimen A" />
+              <figcaption class="figcap">Gambar: hypervolume per metode (Eksperimen A, seed 42, budget 1.530). HV lebih tinggi = cakupan ruang objektif yang didominasi lebih besar terhadap titik referensi.</figcaption>
+            </figure>
+            <div>
+              <div class="grid3" style="grid-template-columns: 1fr 1fr; gap: 10px">
+                <div class="card">
+                  <div class="big-number accent">3365,06</div>
+                  <div class="metric-label">HV hybrid</div>
+                </div>
+                <div class="card">
+                  <div class="big-number">3112,60</div>
+                  <div class="metric-label">HV Random Search</div>
+                </div>
+                <div class="card">
+                  <div class="big-number accent">+191,28</div>
+                  <div class="metric-label">ΔHV vs SPEA2</div>
+                </div>
+                <div class="card">
+                  <div class="big-number accent">+223,77</div>
+                  <div class="metric-label">ΔHV vs NSGA-II</div>
+                </div>
+              </div>
+              <p class="tiny" style="margin-top: 12px">
+                Seluruh nilai adalah 1 run (seed 42). IGD/GD/spacing hybrid = 0 karena front referensi A dipool dari seluruh arsip perbandingan, termasuk arsip hybrid; ini bukan ukuran kualitas absolut independen.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><span>Perbandingan algoritma · seed 42</span><span>10 / 18</span></div>
+      </section>
+
+      <section class="slide dark" aria-label="Slide 11: Ablation">
+        <div class="slide-content">
+          <p class="eyebrow">10 · Ablation study</p>
+          <h2>Penghilangan ACO dan GA menurunkan HV pada run ini</h2>
+          <div class="grid2" style="margin-top: 12px; align-items: start">
+            <figure class="fig">
+              <img src="../artifacts/figures/B_hypervolume.png" alt="Grafik hypervolume ablation pada Eksperimen B" />
+              <figcaption class="figcap">Gambar: hypervolume ablation (Eksperimen B, seed 42, budget 1.530). Referensi front dipool dari arsip B.</figcaption>
+            </figure>
+            <div>
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Varian</th>
+                    <th>HV</th>
+                    <th>ΔHV vs hybrid</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="highlight">
+                    <td>Hybrid penuh</td>
+                    <td>3365,06</td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <td>Tanpa ACO</td>
+                    <td>3141,30</td>
+                    <td>−223,77</td>
+                  </tr>
+                  <tr>
+                    <td>Tanpa GA</td>
+                    <td>3297,16</td>
+                    <td>−67,91</td>
+                  </tr>
+                  <tr class="warning">
+                    <td>Tanpa NSGA-II</td>
+                    <td>3366,19</td>
+                    <td>+1,13</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="tiny" style="margin-top: 10px">
+                Tanpa ACO: IGD +3,869. Tanpa GA: IGD +3,755. Varian tanpa NSGA-II (weighted sum) sedikit lebih tinggi pada run ini, tetapi tidak membuktikan dominasi umum; skalarisasi sensitif pada bobot/skala.
+              </p>
+            </div>
+          </div>
+          <div class="callout" style="margin-top: 12px"><b>Interpretasi:</b> pola mendukung pemeriksaan lebih lanjut atas kontribusi ACO dan GA. Replikasi multi-seed diperlukan sebelum klaim umum.</div>
+        </div>
+        <div class="footer"><span>Ablation · seed 42 · 1.530 evaluasi</span><span>11 / 18</span></div>
+      </section>
+
+      <section class="slide dark" aria-label="Slide 12: Sensitivitas">
+        <div class="slide-content">
+          <p class="eyebrow">11 · Sensitivitas parameter</p>
+          <h2>α = 2,0 dan ρ = 0,4 menurunkan HV pada run ini</h2>
+          <div class="grid2" style="margin-top: 12px; align-items: start">
+            <figure class="fig">
+              <img src="../artifacts/figures/C_hypervolume.png" alt="Respons hypervolume terhadap parameter pada Eksperimen C" />
+              <figcaption class="figcap">Gambar: respons HV (Eksperimen C, OFAT, seed 42, budget 1.530). Semua konfigurasi feasible (1,000).</figcaption>
+            </figure>
+            <div class="spec-list">
+              <div class="card">
+                <h3>Respons ACO paling terlihat</h3>
+                <p>α = 2,0 → HV 3295,05 (turun terbesar). ρ = 0,4 → HV 3328,09. Default (α=1, β=2, ρ=0,2) dekat puncak, tetapi bukan nilai terbaik pada semua faktor.</p>
+              </div>
+              <div class="card">
+                <h3>Populasi = trade-off populasi–generasi</h3>
+                <p>Budget adalah batas atas. Populasi 20: <b>1.020</b> evaluasi / 50 generasi (510 sisa). Populasi 30: 1.530 / 50. Populasi 50: 1.530 / 30. Bukan efek populasi terisolasi.</p>
+              </div>
+              <div class="callout"><b>Batas interpretasi:</b> OFAT, satu run; tidak mengukur interaksi parameter atau variabilitas antar-run.</div>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><span>Sensitivitas · OFAT · seed 42</span><span>12 / 18</span></div>
+      </section>
+
+      <section class="slide dark" aria-label="Slide 13: Pareto">
+        <div class="slide-content">
+          <p class="eyebrow">12 · Karakteristik Pareto</p>
+          <h2>Dua solusi menunjukkan trade-off HP dan exposure</h2>
+          <div class="grid2" style="margin-top: 10px; align-items: start">
+            <figure class="fig">
+              <img src="../artifacts/figures/D_pareto_front.png" alt="Front Pareto hybrid gabungan pada Eksperimen D" />
+              <figcaption class="figcap">Gambar: front Pareto hybrid gabungan (D, seed 42). Dua titik nondominated; HV = 3365,06.</figcaption>
+            </figure>
+            <div>
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Solusi</th>
+                    <th>f1</th>
+                    <th>E(P)</th>
+                    <th>f2 = −E(P)</th>
+                    <th>HP</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>min_f1</td>
+                    <td>0,00</td>
+                    <td>39,995</td>
+                    <td>−39,995</td>
+                    <td>20</td>
+                  </tr>
+                  <tr>
+                    <td>min_f2 / knee</td>
+                    <td>2,00</td>
+                    <td>40,558</td>
+                    <td>−40,558</td>
+                    <td>18</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="small muted" style="margin-top: 10px">
+                Sumbu-y menampilkan E(P) positif; objective f2 = −E(P) diminimalkan. Trade-off kecil: E(P) naik +0,563, tetapi HP turun 2 poin dan leak naik (30 → 32). Exposure adalah proksi geometris (DPS nominal × cakupan sel path unik),
+                bukan damage aktual; efek area Splash tidak dimodelkan penuh.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><span>Front hybrid · seed 42</span><span>13 / 18</span></div>
+      </section>
+
+      <section class="slide dark" aria-label="Slide 14: Solusi representatif">
+        <div class="slide-content">
+          <p class="eyebrow">13 · Solusi representatif</p>
+          <h2>Dua kandidat mewakili ujung trade-off</h2>
+          <div class="figgrid2" style="margin-top: 14px; align-items: start">
+            <figure class="fig shot">
+              <img src="../artifacts/figures/D_min_f1.png" alt="Tangkapan layar prototipe untuk solusi min_f1" />
+              <figcaption class="figcap"><b>min_f1</b> — HP akhir 20; f1 = 0,00; E(P) = 39,995; leak 30; komposisi B/F/T 24/12/54.</figcaption>
+            </figure>
+            <figure class="fig shot">
+              <img src="../artifacts/figures/D_min_f2.png" alt="Tangkapan layar prototipe untuk solusi min_f2 atau knee" />
+              <figcaption class="figcap"><b>min_f2 / knee</b> — HP akhir 18; f1 = 2,00; E(P) = 40,558; leak 32; komposisi B/F/T 23/9/56.</figcaption>
+            </figure>
+          </div>
+          <p class="tiny" style="margin-top: 10px">
+            Tangkapan layar prototipe dari arsip hybrid (seed 42). Exposure ialah proksi geometris DPS nominal × cakupan sel path unik; efek area Splash, multi-target, dan overlap tidak dimodelkan penuh. Selisih kedua kandidat kecil dan
+            berasal dari satu run.
+          </p>
+        </div>
+        <div class="footer"><span>Solusi representatif · seed 42</span><span>14 / 18</span></div>
+      </section>
+
+      <section class="slide dark" aria-label="Slide 15: Kesimpulan">
+        <div class="slide-content">
+          <p class="eyebrow">14 · Kesimpulan</p>
+          <h2>Hybrid layak dievaluasi lebih lanjut; bukti saat ini masih deskriptif</h2>
+          <div class="grid3" style="margin-top: 20px; grid-template-columns: repeat(4, 1fr); gap: 12px">
+            <div class="card">
+              <span class="tag">TEMUAN 01</span>
+              <h3 style="margin-top: 14px">Kinerja gabungan</h3>
+              <p>Hybrid mencatat HV tertinggi pada perbandingan satu run (seed 42), dengan waktu jalan tertinggi.</p>
+            </div>
+            <div class="card">
+              <span class="tag orange">TEMUAN 02</span>
+              <h3 style="margin-top: 14px">Kontribusi komponen</h3>
+              <p>Penghilangan ACO (−223,77) dan GA (−67,91) menurunkan HV; stabilitas efek belum dapat disimpulkan.</p>
+            </div>
+            <div class="card">
+              <span class="tag darktag">TEMUAN 03</span>
+              <h3 style="margin-top: 14px">Sensitivitas</h3>
+              <p>α = 2,0 dan ρ = 0,4 menurunkan HV; efek ukuran populasi tercampur jumlah generasi dan utilisasi budget.</p>
+            </div>
+            <div class="card">
+              <span class="tag darktag">TEMUAN 04</span>
+              <h3 style="margin-top: 14px">Trade-off</h3>
+              <p>E(P) lebih tinggi (+0,563) pada solusi min_f2/knee beriringan dengan HP 2 poin di bawah target (18).</p>
+            </div>
+          </div>
+          <div class="rule" style="margin-top: 22px"></div>
+        </div>
+        <div class="footer"><span>Kesimpulan</span><span>15 / 18</span></div>
+      </section>
+
+      <section class="slide dark" aria-label="Slide 16: Saran">
+        <div class="slide-content">
+          <p class="eyebrow">15 · Saran</p>
+          <h2>Ruang Pengembangan Selanjutnya</h2>
+          <div class="grid2" style="margin-top: 20px; align-items: start">
+            <div class="card">
+              <span class="tag">VALIDASI</span>
+              <h3 style="margin-top: 14px">Replikasi multi-seed</h3>
+              <p>Ulangi seluruh konfigurasi dengan beberapa seed; estimasi simpangan baku antar-run sebelum klaim signifikansi.</p>
+            </div>
+            <div class="card">
+              <span class="tag orange">METODOLOGI</span>
+              <h3 style="margin-top: 14px">Samakan utilisasi budget</h3>
+              <p>Samakan jumlah generasi saat membandingkan ukuran populasi; pisahkan efek populasi dari efek jumlah evaluasi.</p>
+            </div>
+            <div class="card">
+              <span class="tag darktag" style="background: #243a50; color: #c9e6ee">UMUM</span>
+              <h3 style="margin-top: 14px">Perluas evaluasi</h3>
+              <p>Uji pada layout/peta berbeda, metrik kualitas tambahan, dan evaluasi gameplay manusia (human evaluation).</p>
+            </div>
+            <div class="card">
+              <span class="tag darktag" style="background: #243a50; color: #c9e6ee">PARAMETER</span>
+              <h3 style="margin-top: 14px">Retune reference point HV</h3>
+              <p>Reference point (81, 1) dan skala f₂ masih provisional; retune setelah replikasi multi-seed.</p>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><span>Saran · ruang pengembangan</span><span>16 / 18</span></div>
+      </section>
+
+      <section class="slide dark" aria-label="Slide 17: Video simulasi">
+        <div class="slide-content">
+          <p class="eyebrow">16 · Demonstrasi</p>
+          <h2>Simulasi proses generasi dan gameplay</h2>
+          <div class="video-grid2" style="margin-top: 14px">
+            <div>
+              <div class="vid-frame">
+                <video src="simulasi-generasi.mp4" controls preload="metadata" playsinline></video>
+              </div>
+              <p class="img-note">Simulasi proses generasi: prototipe interaktif ACO × GA × NSGA-II — parameter evolusi, pipeline generasi, dan pencarian lintasan wave.</p>
+            </div>
+            <div>
+              <div class="vid-frame">
+                <video src="simulasi-gameplay.mp4" controls preload="metadata" playsinline></video>
+              </div>
+              <p class="img-note">Simulasi gameplay: level hasil optimasi dijalankan di prototipe tower defense — lintasan, komposisi wave, dan statistik f₁/f₂.</p>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><span>Demonstrasi simulasi</span><span>17 / 18</span></div>
+      </section>
+
+      <section class="slide dark" aria-label="Slide 18: Referensi">
+        <div class="slide-content">
+          <p class="eyebrow">Referensi terpilih</p>
+          <h2>Landasan teori dan penelitian terkait</h2>
+          <div class="source-list" style="margin-top: 20px">
+            <div class="source"><b>Deb, K., Pratap, A., Agarwal, S., & Meyarivan, T. (2002).</b> A fast and elitist multiobjective genetic algorithm: NSGA-II. <span>IEEE Transactions on Evolutionary Computation, 6(2), 182–197.</span></div>
+            <div class="source"><b>Dorigo, M., Maniezzo, V., & Colorni, A. (1996).</b> Ant system: Optimization by a colony of cooperating agents. <span>IEEE Transactions on Systems, Man, and Cybernetics, 26(1), 29–41.</span></div>
+            <div class="source"><b>Du, Y. et al. (2019).</b> Automatic level generation for tower defense games. <span>ITNEC 2019, 670–676.</span></div>
+            <div class="source"><b>Hendrikx, M. et al. (2013).</b> Procedural content generation for games: A survey. <span>ACM TOMM, 9(1).</span></div>
+            <div class="source"><b>Holland, J. H. (1992).</b> Adaptation in natural and artificial systems (2nd ed.). <span>MIT Press.</span></div>
+            <div class="source"><b>Srinivas, N., & Deb, K. (1994).</b> Multiobjective optimization using nondominated sorting in genetic algorithms. <span>Evolutionary Computation, 2(3), 221–248.</span></div>
+            <div class="source"><b>Togelius, J. et al. (2011).</b> Search-based procedural content generation: A taxonomy and survey. <span>IEEE TCIAIG, 3(3), 172–186.</span></div>
+            <div class="source"><b>Wattanapornprom, W. et al. (2024).</b> Automating tower defense game level design with evolutionary algorithms. <span>ICSEC 2024, 283–288.</span></div>
+            <div class="source"><b>Withington, O., Cook, M., & Tokarchuk, L. (2024).</b> On the evaluation of procedural level generation systems. <span>FDG 2024.</span></div>
+            <div class="source"><b>Zitzler, E. et al. (2003).</b> Performance assessment of multiobjective optimizers: An analysis and review. <span>IEEE Transactions on Evolutionary Computation, 7(2), 117–132.</span></div>
+          </div>
+        </div>
+        <div class="footer"><span>Daftar pustaka lengkap tersedia di laporan penelitian</span><span>18 / 18</span></div>
+      </section>
+    </main>
+    <div class="controls" aria-label="Navigasi presentasi">
+      <button id="prev" aria-label="Slide sebelumnya" title="Sebelumnya (←)">‹</button><span class="counter" id="counter">01 / 16</span><button id="next" aria-label="Slide berikutnya" title="Berikutnya (→ atau spasi)">›</button
+      ><button id="fs" aria-label="Layar penuh" title="Layar penuh (F)">⛶</button>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+    <div class="help">← → navigasi · F layar penuh · Esc keluar</div>
+    <script>
+      (() => {
+        const slides = [...document.querySelectorAll(".slide")],
+          counter = document.getElementById("counter"),
+          bar = document.getElementById("progress");
+        let current = 0;
+        function show(n) {
+          current = (n + slides.length) % slides.length;
+          slides.forEach((s, i) => {
+            s.classList.toggle("active", i === current);
+            s.setAttribute("aria-hidden", i === current ? "false" : "true");
+          });
+          counter.textContent = String(current + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0");
+          bar.style.width = ((current + 1) / slides.length) * 100 + "%";
+          history.replaceState(null, "", "#slide-" + (current + 1));
+        }
+        document.getElementById("prev").addEventListener("click", () => show(current - 1));
+        document.getElementById("next").addEventListener("click", () => show(current + 1));
+        document.getElementById("fs").addEventListener("click", () => (document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.()));
+        document.addEventListener("keydown", (e) => {
+          if (["ArrowRight", "PageDown", " "].includes(e.key)) {
+            e.preventDefault();
+            show(current + 1);
+          } else if (["ArrowLeft", "PageUp"].includes(e.key)) {
+            e.preventDefault();
+            show(current - 1);
+          } else if (e.key === "Home") show(0);
+          else if (e.key === "End") show(slides.length - 1);
+          else if (e.key.toLowerCase() === "f") document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.();
+        });
+        let startX = 0;
+        document.addEventListener("touchstart", (e) => (startX = e.changedTouches[0].screenX), { passive: true });
+        document.addEventListener(
+          "touchend",
+          (e) => {
+            const d = e.changedTouches[0].screenX - startX;
+            if (Math.abs(d) > 65) show(current + (d < 0 ? 1 : -1));
+          },
+          { passive: true },
+        );
+        const hash = location.hash.match(/slide-(\d+)/);
+        show(hash ? Math.max(0, Math.min(slides.length - 1, +hash[1] - 1)) : 0);
+      })();
+    </script>
+  </body>
+</html>
