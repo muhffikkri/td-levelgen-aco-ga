@@ -97,6 +97,7 @@ Producer: `engine/scripts/run_experiment_d.py` (reuses A raw archives).
 | --- | --- | --- |
 | `experiments/D_pareto_characteristics/pareto_solutions.csv` | 810 B |  |
 | `experiments/D_pareto_characteristics/pareto_summary.json` | 4.2 KB |  |
+| `experiments/D_pareto_characteristics/representatives.json` | 2.6 KB |  |
 
 ## `artifacts/figures`
 
@@ -112,6 +113,8 @@ Producer: `engine/scripts/run_experiment_*.py` via `plot_utils.py`.
 | `figures/B_igd.png` | 20.5 KB |  |
 | `figures/C_hypervolume.png` | 44.4 KB |  |
 | `figures/C_igd.png` | 46.0 KB |  |
+| `figures/D_min_f1.png` | 312.8 KB |  |
+| `figures/D_min_f2.png` | 311.1 KB |  |
 | `figures/D_pareto_front.png` | 46.4 KB |  |
 
 ## `artifacts/verification`

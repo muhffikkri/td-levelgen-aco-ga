@@ -395,7 +395,7 @@ Seluruh parameter dan seed dibaca dari `engine/configs/frozen_config.json` (`exp
 
 # BAB 4 HASIL DAN PEMBAHASAN
 
-> **Catatan:** hasil di bawah adalah hasil pilot deskriptif (seed 42, budget 1530 evaluasi/run, preset `pilot-v0.1`, config fingerprint `25f48c19c11a236c`, 2026-12-14). Tidak ada klaim signifikansi statistik karena protokol inferensial (jumlah seed konfirmatori, uji, effect size, koreksi multiple comparison) masih TBD.
+> **Catatan:** seluruh angka di bab ini berasal dari **satu run per konfigurasi** (seed 42, budget 1530 evaluasi/run, preset `pilot-v0.1`, config fingerprint `25f48c19c11a236c`, 2026-12-14). Dengan satu run, variabilitas antar-run tidak dapat diestimasi; nilai yang dilaporkan adalah hasil run tersebut, bukan rata-rata populasi dengan simpangan baku. Tidak ada klaim signifikansi statistik karena protokol inferensial (jumlah seed konfirmatori, uji, effect size, koreksi multiple comparison) masih TBD.
 
 ## 4.1 Hasil Verifikasi Simulator
 
@@ -405,7 +405,7 @@ Acceptance gate implementasi dijalankan ulang setelah perubahan preset (range Ba
 
 | Gate | Cek | Hasil |
 | --- | --- | --- |
-| 1 | Path tersambung S->G, ortogonal, feasible, dalam batas waypoint | PASS |
+| 1 | Path tersambung S→G, ortogonal, feasible, dalam batas waypoint | PASS |
 | 2 | Batch kosong dilewati; batch aktif interval 1 detik antar-musuh | PASS |
 | 3 | Batch berikutnya mulai setelah batch sebelumnya selesai di-spawn (meski musuh masih hidup) | PASS |
 | 4 | Targeting, damage, splash, leak, HP Base konsisten | PASS |
@@ -425,103 +425,121 @@ Acceptance gate implementasi dijalankan ulang setelah perubahan preset (range Ba
 | `node engine/scripts/browser_e2e.mjs` | PASS (headless Chromium) | `artifacts/verification/browser-e2e.log` |
 | `python engine/scripts/run_acceptance.py` | Overall PASS (8/8 gate) | `artifacts/verification/acceptance-report.md` |
 
-Tidak ada kegagalan yang tersisa pada gate pilot ini. Catatan: penurunan range Splash ke 1 sempat membuat layout heatmap lama infeasible (kuota 2 sel per tower tidak terpenuhi); builder diperbaiki menjadi penempatan path-aware (tower ditempatkan di sel non-path yang melihat >=2 sel path unik, Splash pada sudut path). Layout/path baru lolos verifikasi.
+Tidak ada kegagalan yang tersisa pada gate pilot ini. Catatan: penurunan range Splash ke 1 sempat membuat layout heatmap lama infeasible (kuota 2 sel per tower tidak terpenuhi); builder diperbaiki menjadi penempatan path-aware (tower ditempatkan di sel non-path yang melihat ≥2 sel path unik, Splash pada sudut path). Layout/path baru lolos verifikasi.
 
-## 4.2 Hasil Eksperimen A - Perbandingan algoritma
+## 4.2 Hasil Eksperimen A — Perbandingan algoritma
 
-**Protokol.** 4 metode (Random Search + Pareto filtering, NSGA-II, SPEA2, hybrid ACO-GA-NSGA-II) ? 1 seed (42) ? 1530 evaluasi/run. Referensi front dipool dari seluruh arsip A (proxy pilot; front 2 titik). Metrik: HV/IGD/GD/spacing (reference point `(81,1)`), feasibility, runtime. Semua run feasibility 1.000.
+**Protokol.** 4 metode (Random Search + Pareto filtering, NSGA-II, SPEA2, hybrid ACO–GA–NSGA-II) × 1 run (seed 42) × 1530 evaluasi/run. Referensi front dipool dari seluruh arsip A (proxy pilot; front 2 titik). Metrik: HV/IGD/GD/spacing (reference point `(81, 1)`), feasibility, runtime. Semua run feasibility 1.000.
 
-**Tabel 4.3. Ringkasan metrik Eksperimen A (mean ? sd, n=1)**
+**Tabel 4.3. Hasil Eksperimen A (satu run, seed=42, budget 1530)**
 
-| Metode | HV ? | IGD ? | GD ? | Spacing ? | Feasibility | Runtime (s) |
+| Metode | HV ↑ | IGD ↓ | GD ↓ | Spacing ↓ | Feasibility | Runtime (s) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Random Search + Pareto | 3112.60 ? 0.00 | 4.327 ? 0.000 | 20.241 ? 0.000 | 19.676 ? 0.000 | 1.000 | 63.80 |
-| NSGA-II | 3141.30 ? 0.00 | 4.159 ? 0.000 | 5.117 ? 0.000 | 4.614 ? 0.000 | 1.000 | 110.06 |
-| SPEA2 | 3173.78 ? 0.00 | 4.257 ? 0.000 | 9.107 ? 0.000 | 4.381 ? 0.000 | 1.000 | 104.73 |
-| Hybrid ACO-GA-NSGA-II | 3365.06 ? 0.00 | 0.000 ? 0.000 | 0.000 ? 0.000 | 0.000 ? 0.000 | 1.000 | 173.82 |
+| Random Search + Pareto | 3112.60 | 4.327 | 20.241 | 19.676 | 1.000 | 63.80 |
+| NSGA-II | 3141.30 | 4.159 | 5.117 | 4.614 | 1.000 | 110.06 |
+| SPEA2 | 3173.78 | 4.257 | 9.107 | 4.381 | 1.000 | 104.73 |
+| Hybrid ACO–GA–NSGA-II | 3365.06 | 0.000 | 0.000 | 0.000 | 1.000 | 173.82 |
 
-**Tabel 4.4. Perbandingan HV per-seed vs hybrid (deskriptif)**
+*Catatan: satu run per metode; simpangan baku antar-run tidak dapat diestimasi dari data ini. Nilai 0.000 pada hybrid adalah IGD/GD/spacing terhadap front referensi yang dibentuk dari arsipnya sendiri, bukan bukti variasi nol.*
 
-| Baseline | Hybrid menang | Baseline menang | Seri | ?HV mean (hybrid?baseline) |
+**Tabel 4.4. Perbandingan HV vs hybrid (deskriptif, seed=42)**
+
+| Baseline | Hybrid menang | Baseline menang | Seri | ΔHV (hybrid−baseline) |
 | --- | ---: | ---: | ---: | ---: |
 | Random Search + Pareto | 1 | 0 | 0 | +252.47 |
 | NSGA-II | 1 | 0 | 0 | +223.77 |
 | SPEA2 | 1 | 0 | 0 | +191.28 |
 
-![Gambar 4.1. Front Pareto per metode (semua seed dipool) ? Eksperimen A](../artifacts/figures/A_fronts.png)
+*Catatan: kolom menang/seri hanya merangkum satu pasangan run pada seed 42, bukan hitungan uji berpasangan.*
 
-![Gambar 4.2. Mean hypervolume per metode ? Eksperimen A](../artifacts/figures/A_hypervolume.png)
+![Gambar 4.1. Front Pareto per metode (arsip dipool) — Eksperimen A](../artifacts/figures/A_fronts.png)
 
-![Gambar 4.3. Mean IGD per metode ? Eksperimen A](../artifacts/figures/A_igd.png)
+![Gambar 4.2. Mean hypervolume per metode — Eksperimen A](../artifacts/figures/A_hypervolume.png)
 
-![Gambar 4.4. Mean runtime per metode (budget sama) ? Eksperimen A](../artifacts/figures/A_runtime.png)
+![Gambar 4.3. Mean IGD per metode — Eksperimen A](../artifacts/figures/A_igd.png)
 
-**Pembahasan.** Pada run seed 42, hybrid memiliki HV tertinggi (3365.06) dan IGD/GD/spacing 0 terhadap reference front terpool (front hybrid menjadi reference). SPEA2 dan NSGA-II berada di atas Random Search pada HV, tetapi jaraknya ke front hybrid masih besar (?HV +191 sampai +252). Random Search tercepat (63.8 s) dan hybrid terlama (173.8 s) pada budget sama; selisih ini mencerminkan biaya konstruksi ACO + evaluasi path-wave, bukan perbedaan jumlah evaluasi. Karena hanya 1 seed, perbedaan ini adalah observasi pilot, bukan bukti signifikansi; uji berpasangan Cliff's delta/Holm sesuai protokol masih TBD.
+![Gambar 4.4. Mean runtime per metode (budget sama) — Eksperimen A](../artifacts/figures/A_runtime.png)
 
-## 4.3 Hasil Eksperimen B ? Ablation study
+**Pembahasan.** Pada run seed 42, hybrid memiliki HV tertinggi (3365.06); IGD/GD/spacing 0 karena front referensi A dibentuk dari arsip hybrid itu sendiri, sehingga angka 0 pada kolom tersebut tidak dapat dibaca sebagai kualitas absolut. SPEA2 dan NSGA-II berada di atas Random Search pada HV, tetapi jaraknya ke front hybrid masih besar (ΔHV +191 sampai +252). Random Search tercepat (63.8 s) dan hybrid terlama (173.8 s) pada budget sama; selisih ini mencerminkan biaya konstruksi ACO + evaluasi path/wave, bukan perbedaan jumlah evaluasi. Karena hanya satu run, perbedaan ini adalah observasi pilot; estimasi variabilitas dan uji berpasangan (Cliff's delta/Holm) sesuai protokol masih TBD.
 
-**Protokol.** 4 varian ? 1 seed (42) ? 1530 evaluasi. Pengganti: tanpa ACO = path feasible acak; tanpa GA = batch acak; tanpa NSGA-II = weighted sum (`0.5/0.5`, skala `f1/80`, `1+f2/94.2`). Reference front dipool dari arsip B.
+## 4.3 Hasil Eksperimen B — Ablation study
 
-**Tabel 4.5. Ringkasan metrik ablation (mean ? sd, n=1)**
+**Protokol.** 4 varian × 1 run (seed 42) × 1530 evaluasi. Pengganti: tanpa ACO = path feasible acak; tanpa GA = batch acak; tanpa NSGA-II = weighted sum (`0.5/0.5`, skala `f1/80`, `1+f2/94.2`). Referensi front dipool dari arsip B, sehingga nilai IGD hybrid berbeda dari Eksperimen A.
 
-| Varian | HV ? | IGD ? | GD ? | Spacing ? | Feasibility | Runtime (s) |
+**Tabel 4.5. Hasil ablation (satu run, seed=42, budget 1530)**
+
+| Varian | HV ↑ | IGD ↓ | GD ↓ | Spacing ↓ | Feasibility | Runtime (s) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Hybrid (full) | 3365.06 ? 0.00 | 0.563 ? 0.000 | 1.521 ? 0.000 | 0.000 ? 0.000 | 1.000 | 162.29 |
-| No ACO (random path) | 3141.30 ? 0.00 | 4.432 ? 0.000 | 5.868 ? 0.000 | 4.614 ? 0.000 | 1.000 | 83.38 |
-| No GA (random batches) | 3297.16 ? 0.00 | 4.318 ? 0.000 | 17.008 ? 0.000 | 6.192 ? 0.000 | 1.000 | 93.14 |
-| No NSGA-II (weighted sum) | 3366.19 ? 0.00 | 0.000 ? 0.000 | 0.000 ? 0.000 | 0.000 ? 0.000 | 1.000 | 159.07 |
+| Hybrid (full) | 3365.06 | 0.563 | 1.521 | 0.000 | 1.000 | 162.29 |
+| No ACO (random path) | 3141.30 | 4.432 | 5.868 | 4.614 | 1.000 | 83.38 |
+| No GA (random batches) | 3297.16 | 4.318 | 17.008 | 6.192 | 1.000 | 93.14 |
+| No NSGA-II (weighted sum) | 3366.19 | 0.000 | 0.000 | 0.000 | 1.000 | 159.07 |
+
+*Catatan: satu run per varian; tidak ada estimasi simpangan baku antar-run.*
 
 **Tabel 4.6. Delta terhadap hybrid penuh (positif = ablation lebih baik)**
 
-| Varian | Pengganti | ?HV | ?IGD | ?runtime (s) |
+| Varian | Pengganti | ΔHV | ΔIGD | Δruntime (s) |
 | --- | --- | ---: | ---: | ---: |
-| No ACO (random path) | random feasible path + GA + NSGA-II | ?223.77 | +3.869 | ?78.91 |
-| No GA (random batches) | ACO + random batches + NSGA-II | ?67.91 | +3.755 | ?69.15 |
-| No NSGA-II (weighted sum) | ACO + GA + weighted-sum selection | +1.13 | ?0.563 | ?3.22 |
+| No ACO (random path) | random feasible path + GA + NSGA-II | −223.77 | +3.869 | −78.91 |
+| No GA (random batches) | ACO + random batches + NSGA-II | −67.91 | +3.755 | −69.15 |
+| No NSGA-II (weighted sum) | ACO + GA + weighted-sum selection | +1.13 | −0.563 | −3.22 |
 
-![Gambar 4.5. Hypervolume ablation ? Eksperimen B](../artifacts/figures/B_hypervolume.png)
+![Gambar 4.5. Hypervolume ablation — Eksperimen B](../artifacts/figures/B_hypervolume.png)
 
-![Gambar 4.6. IGD ablation ? Eksperimen B](../artifacts/figures/B_igd.png)
+![Gambar 4.6. IGD ablation — Eksperimen B](../artifacts/figures/B_igd.png)
 
-**Pembahasan.** Penghilangan ACO memberi penurunan HV terbesar (?223.77) dan kenaikan IGD (+3.869), mengindikasikan konstruksi path berbasis pheromone/heuristik penting untuk front pilot ini. Penghilangan GA juga menurunkan HV (?67.91) dan menaikkan IGD/GD, tetapi dampaknya lebih kecil daripada ACO. Varian tanpa NSGA-II (weighted sum) sedikit di atas hybrid penuh pada HV (+1.13) dengan IGD 0 pada reference B; ini menunjukkan scalarisasi berbobot dapat kompetitif pada seed/budget ini, tetapi tidak membuktikan dominasi umum karena weighted sum hanya mengoptimalkan satu preferensi skalar dan cakupan front-nya sensitif pada bobot/skala. Perlu replikasi multi-seed sebelum klaim kontribusi komponen.
+**Pembahasan.** Penghilangan ACO memberi penurunan HV terbesar (−223.77) dan kenaikan IGD (+3.869), mengindikasikan konstruksi path berbasis pheromone/heuristik berperan pada front pilot ini. Penghilangan GA juga menurunkan HV (−67.91) dan menaikkan IGD/GD, tetapi dampaknya lebih kecil daripada ACO. Varian tanpa NSGA-II (weighted sum) sedikit di atas hybrid penuh pada HV (+1.13) dengan IGD 0 pada reference B; ini menunjukkan skalarisasi berbobot dapat kompetitif pada run ini, tetapi tidak membuktikan dominasi umum karena weighted sum hanya mengoptimalkan satu preferensi skalar dan cakupan front-nya sensitif pada bobot/skala. Perlu replikasi multi-seed sebelum klaim kontribusi komponen.
 
-## 4.4 Hasil Eksperimen C ? Sensitivitas parameter
+## 4.4 Hasil Eksperimen C — Sensitivitas parameter
 
-**Protokol.** One-factor-at-a-time pada grid pilot, budget tetap 1530 evaluasi/run, seed 42. Faktor: population {20,30,50}, crossover {0.6,0.8,0.9}, mut_type {0.05,0.1,0.2}, mut_count {0.05,0.1,0.2}, ? {0.5,1.0,2.0}, ? {1.0,2.0,3.0}, ? {0.1,0.2,0.4}. Spawn interval 1 detik tidak divariasikan (aturan dikonfirmasi).
+**Protokol.** One-factor-at-a-time pada grid pilot, budget evaluasi dibatasi 1530 per run, seed 42. Faktor: population {20, 30, 50}, crossover {0.6, 0.8, 0.9}, mut_type {0.05, 0.1, 0.2}, mut_count {0.05, 0.1, 0.2}, α {0.5, 1.0, 2.0}, β {1.0, 2.0, 3.0}, ρ {0.1, 0.2, 0.4}. Spawn interval 1 detik tidak divariasikan (aturan dikonfirmasi).
 
-**Tabel 4.7. Ringkasan sensitivitas (mean ? sd, n=1)**
+**Tabel 4.7. Hasil sensitivitas (satu run per konfigurasi, seed=42)**
 
-| Faktor | Nilai | HV ? | IGD ? | Feasibility |
-| --- | ---: | ---: | ---: | ---: |
-| population | 20 | 3366.19 ? 0.00 | 0.000 ? 0.000 | 1.000 |
-| population | 30 | 3365.06 ? 0.00 | 0.563 ? 0.000 | 1.000 |
-| population | 50 | 3365.29 ? 0.00 | 0.903 ? 0.000 | 1.000 |
-| crossover | 0.6 | 3365.63 ? 0.00 | 0.563 ? 0.000 | 1.000 |
-| crossover | 0.8 | 3365.06 ? 0.00 | 0.563 ? 0.000 | 1.000 |
-| crossover | 0.9 | 3364.16 ? 0.00 | 1.000 ? 0.000 | 1.000 |
-| mut_type | 0.05 | 3365.66 ? 0.00 | 0.526 ? 0.000 | 1.000 |
-| mut_type | 0.1 | 3365.06 ? 0.00 | 0.563 ? 0.000 | 1.000 |
-| mut_type | 0.2 | 3361.73 ? 0.00 | 1.000 ? 0.000 | 1.000 |
-| mut_count | 0.05 | 3333.43 ? 0.00 | 0.789 ? 0.000 | 1.000 |
-| mut_count | 0.1 | 3365.06 ? 0.00 | 0.563 ? 0.000 | 1.000 |
-| mut_count | 0.2 | 3366.19 ? 0.00 | 0.000 ? 0.000 | 1.000 |
-| aco_alpha | 0.5 | 3364.78 ? 0.00 | 1.000 ? 0.000 | 1.000 |
-| aco_alpha | 1.0 | 3365.06 ? 0.00 | 0.563 ? 0.000 | 1.000 |
-| aco_alpha | 2.0 | 3295.05 ? 0.00 | 2.150 ? 0.000 | 1.000 |
-| aco_beta | 1.0 | 3362.13 ? 0.00 | 2.000 ? 0.000 | 1.000 |
-| aco_beta | 2.0 | 3365.06 ? 0.00 | 0.563 ? 0.000 | 1.000 |
-| aco_beta | 3.0 | 3330.71 ? 0.00 | 1.075 ? 0.000 | 1.000 |
-| aco_rho | 0.1 | 3366.19 ? 0.00 | 0.000 ? 0.000 | 1.000 |
-| aco_rho | 0.2 | 3365.06 ? 0.00 | 0.563 ? 0.000 | 1.000 |
-| aco_rho | 0.4 | 3328.09 ? 0.00 | 1.274 ? 0.000 | 1.000 |
+| Faktor | Nilai | HV ↑ | IGD ↓ | Evaluasi terpakai | Generasi | Feasibility |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| population† | 20 | 3366.19 | 0.000 | 1020 | 50 | 1.000 |
+| population† | 30 | 3365.06 | 0.563 | 1530 | 50 | 1.000 |
+| population† | 50 | 3365.29 | 0.903 | 1530 | 30 | 1.000 |
+| crossover | 0.6 | 3365.63 | 0.563 | 1530 | 50 | 1.000 |
+| crossover | 0.8 | 3365.06 | 0.563 | 1530 | 50 | 1.000 |
+| crossover | 0.9 | 3364.16 | 1.000 | 1530 | 50 | 1.000 |
+| mut_type | 0.05 | 3365.66 | 0.526 | 1530 | 50 | 1.000 |
+| mut_type | 0.1 | 3365.06 | 0.563 | 1530 | 50 | 1.000 |
+| mut_type | 0.2 | 3361.73 | 1.000 | 1530 | 50 | 1.000 |
+| mut_count | 0.05 | 3333.43 | 0.789 | 1530 | 50 | 1.000 |
+| mut_count | 0.1 | 3365.06 | 0.563 | 1530 | 50 | 1.000 |
+| mut_count | 0.2 | 3366.19 | 0.000 | 1530 | 50 | 1.000 |
+| aco_alpha | 0.5 | 3364.78 | 1.000 | 1530 | 50 | 1.000 |
+| aco_alpha | 1.0 | 3365.06 | 0.563 | 1530 | 50 | 1.000 |
+| aco_alpha | 2.0 | 3295.05 | 2.150 | 1530 | 50 | 1.000 |
+| aco_beta | 1.0 | 3362.13 | 2.000 | 1530 | 50 | 1.000 |
+| aco_beta | 2.0 | 3365.06 | 0.563 | 1530 | 50 | 1.000 |
+| aco_beta | 3.0 | 3330.71 | 1.075 | 1530 | 50 | 1.000 |
+| aco_rho | 0.1 | 3366.19 | 0.000 | 1530 | 50 | 1.000 |
+| aco_rho | 0.2 | 3365.06 | 0.563 | 1530 | 50 | 1.000 |
+| aco_rho | 0.4 | 3328.09 | 1.274 | 1530 | 50 | 1.000 |
 
-![Gambar 4.7. Respons hypervolume terhadap nilai faktor ? Eksperimen C](../artifacts/figures/C_hypervolume.png)
+*Catatan: satu run per konfigurasi; tidak ada estimasi simpangan baku antar-run.*
 
-![Gambar 4.8. Respons IGD terhadap nilai faktor ? Eksperimen C](../artifacts/figures/C_igd.png)
+† **Faktor population bukan efek populasi terisolasi.** Budget hanya menjadi batas atas, sedangkan jumlah offspring per generasi sama dengan ukuran populasi (`n = min(mu, sisa budget)`). Akibatnya ketiga baris mencampur ukuran populasi, jumlah generasi efektif, dan utilisasi budget:
 
-**Pembahasan.** Semua konfigurasi feasible (1.000). Respons paling terlihat ada pada parameter ACO: ?=2.0 menurunkan HV paling jauh (3295.05; IGD 2.150), dan ?=0.4 juga menurunkan HV (3328.09). Nilai default pilot (?=1, ?=2, ?=0.2) berada di dekat puncak tetapi bukan titik terbaik tunggal pada semua faktor (mis. ?=0.1 dan mut_count=0.2/population=20 sedikit lebih tinggi HV-nya pada seed ini). Mutasi tipe tinggi (0.2) menurunkan HV. Karena OFAT dan 1 seed, efek interaksi dan variabilitas antar-seed belum terukur; grid ini hanya panduan penalaan pilot.
+| Population | Evaluasi awal | Generasi | Evaluasi terpakai | Sisa budget |
+| ---: | ---: | ---: | ---: | ---: |
+| 20 | 20 | 50 (batas generasi) | 1020 | 510 tidak terpakai |
+| 30 | 30 | 50 | 1530 | 0 |
+| 50 | 50 | 30 (budget habis) | 1530 | 0 |
 
-## 4.5 Hasil Eksperimen D ? Karakteristik Pareto
+Baris population 20 mencapai HV 3366.19 dengan hanya 1020 evaluasi, sedangkan population 50 memakai 1530 evaluasi dalam 30 generasi; keduanya tidak sebanding secara budget. Karena itu baris population harus dibaca sebagai trade-off populasi–generasi–utilisasi budget, bukan sebagai bukti bahwa ukuran populasi tertentu lebih baik.
+
+![Gambar 4.7. Respons hypervolume terhadap nilai faktor — Eksperimen C](../artifacts/figures/C_hypervolume.png)
+
+![Gambar 4.8. Respons IGD terhadap nilai faktor — Eksperimen C](../artifacts/figures/C_igd.png)
+
+**Pembahasan.** Semua konfigurasi feasible (1.000). Respons paling terlihat ada pada parameter ACO: α=2.0 menurunkan HV paling jauh (3295.05; IGD 2.150), dan ρ=0.4 juga menurunkan HV (3328.09). Nilai default pilot (α=1, β=2, ρ=0.2) berada di dekat puncak tetapi bukan titik terbaik tunggal pada semua faktor (mis. ρ=0.1 dan mut_count=0.2 sedikit lebih tinggi HV-nya pada run ini). Mutasi tipe tinggi (0.2) menurunkan HV. Baris population tidak dapat ditafsirkan sebagai efek ukuran populasi: pada budget tetap, populasi 20 hanya memakai 1020 evaluasi (50 generasi), populasi 30 memakai 1530 evaluasi (50 generasi), dan populasi 50 memakai 1530 evaluasi (30 generasi). Karena OFAT dan satu run, efek interaksi dan variabilitas antar-run belum terukur; grid ini hanya panduan penalaan pilot.
+
+## 4.5 Hasil Eksperimen D — Karakteristik Pareto
 
 **Protokol.** Arsip hybrid Eksperimen A dipool (1 run, 3 solusi objektif berbeda, 2 titik nondominated). Tidak ada run simulator baru.
 
@@ -537,54 +555,66 @@ Tidak ada kegagalan yang tersisa pada gate pilot ini. Catatan: penurunan range S
 
 **Tabel 4.9. Solusi representatif (ekstrem/kompromi)**
 
-| Solusi | f1=|HP?20| ? | Exposure ? (=?f2) | HP akhir | Panjang path | Waypoint internal | B/F/T | Spawned | Killed | Leaked | Durasi (s) | End |
-| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | --- | --- |
-| min_f1 (HP terdekat target) | 0.00 | 39.995 | 20.0 | 38 | 9 | 24/12/54 | 90 | 60 | 30 | 158.4 | completed |
-| min_f2 / knee (exposure tertinggi) | 2.00 | 40.558 | 18.0 | 38 | 11 | 23/9/56 | 88 | 56 | 32 | 162.4 | completed |
+| Solusi | f1 = abs(HP−20) ↓ | E(P) ↑ | f2 = −E(P) ↓ | HP akhir | Panjang path | Waypoint internal | B/F/T | Spawned | Killed | Leaked | Durasi (s) | End |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | --- |
+| min_f1 (HP terdekat target) | 0.00 | 39.995 | −39.995 | 20.0 | 38 | 9 | 24/12/54 | 90 | 60 | 30 | 158.4 | completed |
+| min_f2 / knee (exposure tertinggi) | 2.00 | 40.558 | −40.558 | 18.0 | 38 | 11 | 23/9/56 | 88 | 56 | 32 | 162.4 | completed |
+
+*Catatan: objective yang dioptimasi adalah minimisasi `f1` dan `f2 = −E(P)`; keduanya lebih kecil lebih baik. Exposure `E(P)` dilaporkan positif untuk pembacaan intuitif dan nilainya sama dengan `−f2`.*
 
 Path (min_f1): `(0,7)-(12,7)-(12,4)-(11,4)-(11,5)-(7,5)-(7,6)-(6,6)-(6,3)-(14,3)-(14,7)`.
-Path (min_f2/knee): `(0,7)-(12,7)-(12,4)-(11,4)-(11,5)-(7,5)-(7,6)-(6,6)-(6,3)-(14,3)-(14,5)-(14,7)`.
+Path (min_f2/knee): `(0,7)-(12,7)-(12,4)-(11,4)-(11,5)-(7,5)-(7,6)-(6,6)-(6,3)-(13,3)-(13,5)-(14,5)-(14,7)`.
 
-![Gambar 4.9. Front Pareto hybrid terpool ? Eksperimen D](../artifacts/figures/D_pareto_front.png)
+![Gambar 4.9. Front Pareto hybrid terpool — Eksperimen D](../artifacts/figures/D_pareto_front.png)
 
-**Pembahasan.** Front pilot berisi 2 titik dengan trade-off kecil: solusi min_f1 tepat mencapai target HP (20) dengan exposure 39.995, sedangkan solusi min_f2/knee menambah exposure (+0.563) tetapi HP turun 2 poin (18) dan leak naik (32). Keduanya memakai path panjang 38 sel dan komposisi berat Tank (54?56 Tank dari 88?90 musuh), konsisten dengan tekanan damage-leak tinggi. Exposure adalah proksi geometris (DPS?cakupan sel path unik ternormalisasi), bukan damage aktual; karena itu interpretasi gameplay tetap memakai diagnostik simulator (spawned/killed/leaked/HP/durasi). Front kecil (2 titik, 1 seed) menunjukkan perluasan seed/budget sebelum klaim bentuk front.
+**Individu representatif (screenshot prototype, direkonstruksi dari arsip seed 42).**
+
+![Gambar 4.10. Individu min_f1 (HP tepat target; f1=0.00, E(P)=39.995, f2=−39.995)](../artifacts/figures/D_min_f1.png)
+
+![Gambar 4.11. Individu min_f2/knee (exposure tertinggi; f1=2.00, E(P)=40.558, f2=−40.558)](../artifacts/figures/D_min_f2.png)
+
+**Pembahasan.** Front pilot berisi 2 titik dengan trade-off kecil: solusi min_f1 tepat mencapai target HP (20) dengan E(P)=39.995 (f2=−39.995), sedangkan solusi min_f2/knee menaikkan E(P) sebesar 0.563 (f2 menjadi −40.558) tetapi HP turun 2 poin (18) dan leak naik (32). Keduanya memakai path panjang 38 sel dan komposisi berat Tank (54–56 Tank dari 88–90 musuh), konsisten dengan tekanan damage-leak tinggi. Exposure adalah proksi geometris (DPS nominal × cakupan sel path unik, dinormalisasi panjang path), bukan damage aktual; karena itu interpretasi gameplay tetap memakai diagnostik simulator (spawned/killed/leaked/HP/durasi). Front kecil (2 titik, satu run) menunjukkan perlunya perluasan seed/budget sebelum klaim bentuk front.
 
 ## 4.6 Keterbatasan dan validitas
 
-- **Seed/budget pilot.** Semua angka berasal dari 1 seed (42) dan budget 1530; sd = 0 secara mekanis. Tidak ada inferensi statistik.
+- **Seed/budget pilot.** Semua angka berasal dari satu run (seed 42) dengan budget hingga 1530 evaluasi; tidak ada replikasi antar-seed sehingga variabilitas dan simpangan baku tidak dapat diestimasi. Tidak ada inferensi statistik.
+- **Utilisasi budget pada faktor population.** Budget adalah batas atas, bukan jaminan jumlah evaluasi terpakai; population 20 hanya memakai 1020 evaluasi. Perbandingan antarnilai population karena itu bukan perbandingan budget setara.
 - **Parameter provisional.** Statistik tower/musuh, batas K/count, wave gap, dt, formula exposure, bobot/skala weighted sum, dan reference point adalah nilai pilot v0.1, bukan nilai tervalidasi.
-- **Representativitas objective.** `f1` hanya deviasi HP akhir; `f2` adalah exposure geometris (tanpa splash, tanpa dinamika damage nyata). Objective tidak mencakup fairness, durasi, atau pengalaman pemain.
+- **Representativitas objective.** `f1` hanya deviasi HP akhir; `f2 = −E(P)` adalah exposure geometris. `E(P)` menjumlahkan DPS nominal tower (`damage × fire_rate`) per sel path unik dalam range dan menormalisasinya dengan panjang path. Formula ini **tidak memodelkan efek area Splash secara penuh**: DPS dihitung nominal per tower, tanpa hit multi-target, tanpa tumpang-tindih radius splash pada cluster musuh, dan tanpa dinamika damage nyata (targeting, overkill, timing). Objective juga tidak mencakup fairness, durasi, atau pengalaman pemain.
 - **Metode pembanding.** NSGA-II/SPEA2 baseline memakai representasi/operator feasible yang sama dengan domain; perbandingan bukan terhadap implementasi eksternal yang sudah mapan.
-- **Sensitivitas OFAT.** Tidak menangkap interaksi parameter; hasil sensitif pada seed tunggal.
-- **Validitas eksternal.** Satu peta 15?15, satu layout tower beku, satu preset stat; belum ada uji pada konfigurasi lain atau validasi pemain/desainer.
+- **Sensitivitas OFAT.** Tidak menangkap interaksi parameter; hasil sensitif pada run tunggal. Faktor population tercampur dengan jumlah generasi efektif dan utilisasi budget (lihat 4.4).
+- **Validitas eksternal.** Satu peta 15×15, satu layout tower beku, satu preset stat; belum ada uji pada konfigurasi lain atau validasi pemain/desainer.
 - **Lingkungan.** Simulator diskret deterministik (Python stdlib), bukan engine game nyata; hasil gameplay perlu dikonfirmasi di lingkungan target.
 
 ---
+
 # BAB 5 KESIMPULAN DAN SARAN
 
-> **Catatan:** kesimpulan berikut menjawab rumusan masalah berdasarkan hasil pilot Bab 4 (seed 42, budget 1530, preset `pilot-v0.1`). Klaim bersifat deskriptif dan terbatas pada konfigurasi pilot; konfirmasi memerlukan replikasi multi-seed dan protokol statistik yang masih TBD.
+> **Catatan:** kesimpulan berikut menjawab rumusan masalah berdasarkan hasil pilot Bab 4 (satu run per konfigurasi, seed 42, budget hingga 1530 evaluasi, preset `pilot-v0.1`). Klaim bersifat deskriptif dan terbatas pada konfigurasi pilot; konfirmasi memerlukan replikasi multi-seed dan protokol statistik yang masih TBD.
 
 ## 5.1 Kesimpulan
 
-1. **Representasi dan implementasi.** Representasi gabungan path (waypoint ortogonal, batas K=1..12, kuota >=2 sel unik dalam range per tower) dan komposisi wave (5 wave x 3 slot, batas count/wave/total) dapat diimplementasikan dan dievaluasi secara deterministik. Simulator lolos acceptance gate (8/8) dan paritas HTML-Python (9/9, atol 1e-6); constraint feasibility terjaga (feasibility 1.000 pada seluruh run A-C).
+1. **Representasi dan implementasi.** Representasi gabungan path (waypoint ortogonal, batas K=1..12, kuota ≥2 sel unik dalam range per tower) dan komposisi wave (5 wave × 3 slot, batas count/wave/total) dapat diimplementasikan dan dievaluasi secara deterministik. Simulator lolos acceptance gate (8/8) dan paritas HTML–Python (9/9, atol 1e-6); constraint feasibility terjaga (feasibility 1.000 pada seluruh run A–C).
 
-2. **Perbandingan metode utama (A).** Pada seed 42, hybrid ACO-GA-NSGA-II mencapai HV tertinggi (3365.06) dan IGD/GD/spacing 0 terhadap reference front terpool, di atas SPEA2 (HV 3173.78, delta HV +191.28), NSGA-II (3141.30, +223.77), dan Random Search (3112.60, +252.47), dengan runtime terbesar (173.82 s) pada budget sama. Hasil ini mendukung kelayakan hybrid pada pilot, tetapi belum merupakan bukti keunggulan signifikan.
+2. **Perbandingan metode utama (A).** Pada satu run seed 42, hybrid ACO–GA–NSGA-II mencapai HV tertinggi (3365.06) di atas SPEA2 (3173.78; ΔHV +191.28), NSGA-II (3141.30; +223.77), dan Random Search (3112.60; +252.47), dengan runtime terbesar (173.82 s) pada budget sama. IGD/GD/spacing hybrid bernilai 0 karena front referensi dibentuk dari arsipnya sendiri, sehingga bukan ukuran kualitas absolut. Hasil ini mendukung kelayakan hybrid pada pilot, tetapi belum merupakan bukti keunggulan signifikan.
 
-3. **Kontribusi komponen (B).** Penghilangan ACO menurunkan HV paling besar (-223.77; IGD +3.869), diikuti penghilangan GA (-67.91; IGD +3.755). Varian tanpa NSGA-II (weighted sum) sedikit lebih tinggi HV-nya (+1.13) pada seed ini, sehingga kontribusi seleksi NSGA-II terhadap cakupan front belum dapat disimpulkan positif dari satu run; perlu multi-seed dan analisis distribusi front.
+3. **Kontribusi komponen (B).** Penghilangan ACO menurunkan HV paling besar (−223.77; IGD +3.869), diikuti penghilangan GA (−67.91; IGD +3.755). Varian tanpa NSGA-II (weighted sum) sedikit lebih tinggi HV-nya (+1.13) pada run ini, sehingga kontribusi seleksi NSGA-II terhadap cakupan front belum dapat disimpulkan positif; perlu multi-seed dan analisis distribusi front.
 
-4. **Sensitivitas parameter (C).** Semua konfigurasi OFAT feasible. Parameter ACO paling sensitif: alpha=2.0 (HV 3295.05) dan rho=0.4 (HV 3328.09) menurunkan HV terbesar relatif ke default (alpha=1, beta=2, rho=0.2, HV 3365.06). Perubahan GA/populasi memberi variasi kecil pada seed ini; hasil belum menangkap interaksi parameter.
+4. **Sensitivitas parameter (C).** Semua konfigurasi OFAT feasible. Parameter ACO paling sensitif: α=2.0 (HV 3295.05) dan ρ=0.4 (HV 3328.09) menurunkan HV terbesar relatif ke default (α=1, β=2, ρ=0.2, HV 3365.06). Faktor population tidak dapat ditafsirkan sebagai efek populasi terisolasi: pada budget tetap, population 20 memakai 1020 evaluasi (50 generasi), population 30 memakai 1530 evaluasi (50 generasi), dan population 50 memakai 1530 evaluasi (30 generasi). Baris population karena itu merupakan trade-off populasi–generasi–utilisasi budget.
 
-5. **Karakteristik Pareto (D).** Front hybrid pilot berisi 2 titik nondominated (HV 3365.06): solusi min_f1 mencapai HP tepat target 20 (exposure 39.995, leak 30) dan solusi min_f2/knee memberi exposure lebih tinggi (40.558) dengan HP 18/leak 32. Trade-off f1-f2 kecil tetapi eksplisit; exposure adalah proksi geometris sehingga interpretasi harus dibaca bersama diagnostik combat.
+5. **Karakteristik Pareto (D).** Front hybrid pilot berisi 2 titik nondominated (HV 3365.06): solusi min_f1 mencapai HP tepat target 20 dengan E(P)=39.995 (f2=−39.995) dan leak 30, sedangkan solusi min_f2/knee memberi E(P) lebih tinggi 40.558 (f2=−40.558) dengan HP 18 dan leak 32. Trade-off f1–f2 kecil tetapi eksplisit; exposure adalah proksi geometris sehingga interpretasi harus dibaca bersama diagnostik combat.
 
 ## 5.2 Saran
 
-1. Jalankan replikasi multi-seed (>=10 seed berpasangan) dengan protokol statistik yang telah dikunci (uji, effect size, alpha, koreksi) sebelum klaim perbandingan.
+1. Jalankan replikasi multi-seed (≥10 seed berpasangan) dengan protokol statistik yang telah dikunci (uji, effect size, α, koreksi) sebelum klaim perbandingan.
 2. Bekukan parameter final (stat tower/musuh, batas K/count, reference point/front, bobot/skala) lewat pilot terpisah; laporkan versi config per campaign.
-3. Perluas analisis front: sebaran solusi, indikator spread/spacing pada front non-degenerate, dan visualisasi path/wave per titik representatif.
-4. Evaluasi pada beberapa layout tower/peta dan variasi budget untuk menguji validitas eksternal.
-5. Tambah objective/diagnostik gameplay (durasi, fairness, variansi damage) dan validasi dengan playtest/desainer bila domain diperluas ke engine game nyata.
+3. Samakan utilisasi budget saat menguji ukuran populasi (mis. sesuaikan jumlah generasi atau laporkan evaluasi terpakai), agar efek populasi tidak tercampur dengan jumlah generasi.
+4. Perluas analisis front: sebaran solusi, indikator spread/spacing pada front non-degenerate, dan visualisasi path/wave per titik representatif.
+5. Evaluasi pada beberapa layout tower/peta dan variasi budget untuk menguji validitas eksternal.
+6. Tambah objective/diagnostik gameplay (durasi, fairness, variansi damage, efek area Splash) dan validasi dengan playtest/desainer bila domain diperluas ke engine game nyata.
 
 ---
+
 # DAFTAR PUSTAKA
 
 Deb, K., Pratap, A., Agarwal, S., & Meyarivan, T. (2002). A fast and elitist multiobjective genetic algorithm: NSGA-II. _IEEE Transactions on Evolutionary Computation, 6_(2), 182–197. https://doi.org/10.1109/4235.996017
