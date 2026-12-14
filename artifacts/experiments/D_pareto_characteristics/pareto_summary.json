@@ -1,90 +1,98 @@
 {
   "suite": "D_pareto_characteristics",
   "environment": {
-    "generated_at_utc": "2026-12-05T17:27:27.907433+00:00",
+    "generated_at_utc": "2026-12-14T08:24:43.598690+00:00",
     "python_version": "3.14.6",
     "platform": "Windows-11-10.0.26300-SP0",
-    "config_fingerprint": "e9bd3d3a26994508",
-    "prototype_version": "0.1.0",
-    "config_status": "pilot-temporary-assumptions"
+    "config_fingerprint": "25f48c19c11a236c",
+    "prototype_version": "0.2.0",
+    "config_status": "pilot-provisional"
   },
   "source": "D:\\Project\\td-levelgen-aco-ga\\artifacts\\experiments\\A_algorithm_comparison\\raw",
-  "hybrid_runs": 5,
-  "pooled_solutions": 16,
+  "hybrid_runs": 1,
+  "pooled_solutions": 3,
   "front_size": 2,
-  "hypervolume": 4244.8103632534,
+  "hypervolume": 3365.0631578914,
   "reference_point": [
-    120.0,
-    5.0
+    81.0,
+    1.0
   ],
   "spacing": 0.0,
   "f1_stats": {
-    "mean": 5.375,
-    "std": 10.379517088959389,
+    "mean": 1.3333333333333333,
+    "std": 0.9428090415820634,
     "min": 0.0,
-    "max": 41.0,
-    "n": 16
+    "max": 2.0,
+    "n": 3
   },
   "front": [
     [
       0.0,
-      -26.1805555556
+      -39.9947368421
     ],
     [
-      1.0,
-      -30.4086538462
+      2.0,
+      -40.5578947368
     ]
   ],
   "representative": [
     {
       "kind": "min_f1",
       "f1": 0.0,
-      "f2": -26.180555555555557,
-      "exposure": 26.180555555555557,
+      "f2": -39.99473684210527,
+      "exposure": 39.99473684210527,
       "base_hp_final": 20.0,
-      "path_length": 18.0,
-      "internal_waypoints": 7,
-      "spawned": 73,
-      "killed": 35,
-      "leaked": 38,
-      "duration": 110.00000000000102,
+      "path_length": 38.0,
+      "internal_waypoints": 9,
+      "spawned": 90,
+      "killed": 60,
+      "leaked": 30,
+      "duration": 158.3999999999953,
       "end_reason": "completed",
-      "waves_total": 73,
-      "count_B": 22,
-      "count_F": 26,
-      "count_T": 25,
+      "waves_total": 90,
+      "count_B": 24,
+      "count_F": 12,
+      "count_T": 54,
       "path": [
         [
           0,
           7
         ],
         [
-          4,
+          12,
           7
         ],
         [
-          4,
-          8
-        ],
-        [
           12,
-          8
+          4
         ],
         [
-          12,
-          9
+          11,
+          4
         ],
         [
-          13,
-          9
+          11,
+          5
         ],
         [
-          13,
-          8
+          7,
+          5
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          6,
+          3
         ],
         [
           14,
-          8
+          3
         ],
         [
           14,
@@ -94,65 +102,69 @@
     },
     {
       "kind": "min_f2",
-      "f1": 1.0,
-      "f2": -30.408653846153847,
-      "exposure": 30.408653846153847,
-      "base_hp_final": 21.0,
-      "path_length": 26.0,
-      "internal_waypoints": 10,
-      "spawned": 76,
-      "killed": 43,
-      "leaked": 33,
-      "duration": 126.40000000000126,
+      "f1": 2.0,
+      "f2": -40.557894736842115,
+      "exposure": 40.557894736842115,
+      "base_hp_final": 18.0,
+      "path_length": 38.0,
+      "internal_waypoints": 11,
+      "spawned": 88,
+      "killed": 56,
+      "leaked": 32,
+      "duration": 162.39999999999506,
       "end_reason": "completed",
-      "waves_total": 76,
-      "count_B": 26,
-      "count_F": 20,
-      "count_T": 30,
+      "waves_total": 88,
+      "count_B": 23,
+      "count_F": 9,
+      "count_T": 56,
       "path": [
         [
           0,
           7
         ],
         [
-          4,
+          12,
           7
-        ],
-        [
-          4,
-          8
-        ],
-        [
-          8,
-          8
-        ],
-        [
-          8,
-          7
-        ],
-        [
-          10,
-          7
-        ],
-        [
-          10,
-          12
-        ],
-        [
-          11,
-          12
-        ],
-        [
-          11,
-          10
         ],
         [
           12,
-          10
+          4
         ],
         [
-          12,
-          7
+          11,
+          4
+        ],
+        [
+          11,
+          5
+        ],
+        [
+          7,
+          5
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          13,
+          3
+        ],
+        [
+          13,
+          5
+        ],
+        [
+          14,
+          5
         ],
         [
           14,
@@ -162,65 +174,69 @@
     },
     {
       "kind": "knee",
-      "f1": 1.0,
-      "f2": -30.408653846153847,
-      "exposure": 30.408653846153847,
-      "base_hp_final": 21.0,
-      "path_length": 26.0,
-      "internal_waypoints": 10,
-      "spawned": 76,
-      "killed": 43,
-      "leaked": 33,
-      "duration": 126.40000000000126,
+      "f1": 2.0,
+      "f2": -40.557894736842115,
+      "exposure": 40.557894736842115,
+      "base_hp_final": 18.0,
+      "path_length": 38.0,
+      "internal_waypoints": 11,
+      "spawned": 88,
+      "killed": 56,
+      "leaked": 32,
+      "duration": 162.39999999999506,
       "end_reason": "completed",
-      "waves_total": 76,
-      "count_B": 26,
-      "count_F": 20,
-      "count_T": 30,
+      "waves_total": 88,
+      "count_B": 23,
+      "count_F": 9,
+      "count_T": 56,
       "path": [
         [
           0,
           7
         ],
         [
-          4,
+          12,
           7
-        ],
-        [
-          4,
-          8
-        ],
-        [
-          8,
-          8
-        ],
-        [
-          8,
-          7
-        ],
-        [
-          10,
-          7
-        ],
-        [
-          10,
-          12
-        ],
-        [
-          11,
-          12
-        ],
-        [
-          11,
-          10
         ],
         [
           12,
-          10
+          4
         ],
         [
-          12,
-          7
+          11,
+          4
+        ],
+        [
+          11,
+          5
+        ],
+        [
+          7,
+          5
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          13,
+          3
+        ],
+        [
+          13,
+          5
+        ],
+        [
+          14,
+          5
         ],
         [
           14,

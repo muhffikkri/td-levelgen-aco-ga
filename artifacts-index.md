@@ -8,7 +8,7 @@ to the repository root. See `results-report.md` for interpretation and
 
 | File | Size | Note |
 | --- | --- | --- |
-| `experiments/analysis.md` | 4.6 KB |  |
+| `experiments/analysis.md` | 4.5 KB |  |
 
 ## `artifacts/experiments/A_algorithm_comparison`
 
@@ -17,34 +17,18 @@ Producer: `engine/scripts/run_experiment_a.py`.
 | File | Size | Note |
 | --- | --- | --- |
 | `experiments/A_algorithm_comparison/config.json` | 1.1 KB |  |
-| `experiments/A_algorithm_comparison/meta.json` | 536 B |  |
-| `experiments/A_algorithm_comparison/runs.csv` | 4.2 KB |  |
-| `experiments/A_algorithm_comparison/summary.csv` | 2.9 KB |  |
+| `experiments/A_algorithm_comparison/meta.json` | 495 B |  |
+| `experiments/A_algorithm_comparison/runs.csv` | 992 B |  |
+| `experiments/A_algorithm_comparison/summary.csv` | 2.5 KB |  |
 
 ## `artifacts/experiments/A_algorithm_comparison/raw`
 
 | File | Size | Note |
 | --- | --- | --- |
-| `experiments/A_algorithm_comparison/raw/hybrid_seed0.json` | 748.6 KB |  |
-| `experiments/A_algorithm_comparison/raw/hybrid_seed1.json` | 756.2 KB |  |
-| `experiments/A_algorithm_comparison/raw/hybrid_seed2.json` | 745.5 KB |  |
-| `experiments/A_algorithm_comparison/raw/hybrid_seed3.json` | 750.2 KB |  |
-| `experiments/A_algorithm_comparison/raw/hybrid_seed4.json` | 744.8 KB |  |
-| `experiments/A_algorithm_comparison/raw/nsga2_seed0.json` | 782.9 KB |  |
-| `experiments/A_algorithm_comparison/raw/nsga2_seed1.json` | 780.9 KB |  |
-| `experiments/A_algorithm_comparison/raw/nsga2_seed2.json` | 783.7 KB |  |
-| `experiments/A_algorithm_comparison/raw/nsga2_seed3.json` | 782.4 KB |  |
-| `experiments/A_algorithm_comparison/raw/nsga2_seed4.json` | 791.5 KB |  |
-| `experiments/A_algorithm_comparison/raw/random_seed0.json` | 794.0 KB |  |
-| `experiments/A_algorithm_comparison/raw/random_seed1.json` | 786.4 KB |  |
-| `experiments/A_algorithm_comparison/raw/random_seed2.json` | 782.9 KB |  |
-| `experiments/A_algorithm_comparison/raw/random_seed3.json` | 787.9 KB |  |
-| `experiments/A_algorithm_comparison/raw/random_seed4.json` | 778.2 KB |  |
-| `experiments/A_algorithm_comparison/raw/spea2_seed0.json` | 790.7 KB |  |
-| `experiments/A_algorithm_comparison/raw/spea2_seed1.json` | 770.8 KB |  |
-| `experiments/A_algorithm_comparison/raw/spea2_seed2.json` | 774.2 KB |  |
-| `experiments/A_algorithm_comparison/raw/spea2_seed3.json` | 777.6 KB |  |
-| `experiments/A_algorithm_comparison/raw/spea2_seed4.json` | 788.9 KB |  |
+| `experiments/A_algorithm_comparison/raw/hybrid_seed42.json` | 3.6 MB |  |
+| `experiments/A_algorithm_comparison/raw/nsga2_seed42.json` | 3.6 MB |  |
+| `experiments/A_algorithm_comparison/raw/random_seed42.json` | 3.5 MB |  |
+| `experiments/A_algorithm_comparison/raw/spea2_seed42.json` | 3.5 MB |  |
 
 ## `artifacts/experiments/B_ablation`
 
@@ -52,36 +36,20 @@ Producer: `engine/scripts/run_experiment_b.py`.
 
 | File | Size | Note |
 | --- | --- | --- |
-| `experiments/B_ablation/ablation_deltas.json` | 757 B |  |
+| `experiments/B_ablation/ablation_deltas.json` | 753 B |  |
 | `experiments/B_ablation/config.json` | 1.1 KB |  |
-| `experiments/B_ablation/meta.json` | 748 B |  |
-| `experiments/B_ablation/runs.csv` | 3.9 KB |  |
-| `experiments/B_ablation/summary.csv` | 2.9 KB |  |
+| `experiments/B_ablation/meta.json` | 707 B |  |
+| `experiments/B_ablation/runs.csv` | 931 B |  |
+| `experiments/B_ablation/summary.csv` | 2.5 KB |  |
 
 ## `artifacts/experiments/B_ablation/raw`
 
 | File | Size | Note |
 | --- | --- | --- |
-| `experiments/B_ablation/raw/hybrid_full_seed0.json` | 748.6 KB |  |
-| `experiments/B_ablation/raw/hybrid_full_seed1.json` | 756.2 KB |  |
-| `experiments/B_ablation/raw/hybrid_full_seed2.json` | 745.5 KB |  |
-| `experiments/B_ablation/raw/hybrid_full_seed3.json` | 750.2 KB |  |
-| `experiments/B_ablation/raw/hybrid_full_seed4.json` | 744.8 KB |  |
-| `experiments/B_ablation/raw/no_aco_seed0.json` | 783.2 KB |  |
-| `experiments/B_ablation/raw/no_aco_seed1.json` | 781.2 KB |  |
-| `experiments/B_ablation/raw/no_aco_seed2.json` | 784.0 KB |  |
-| `experiments/B_ablation/raw/no_aco_seed3.json` | 782.7 KB |  |
-| `experiments/B_ablation/raw/no_aco_seed4.json` | 791.8 KB |  |
-| `experiments/B_ablation/raw/no_ga_seed0.json` | 758.8 KB |  |
-| `experiments/B_ablation/raw/no_ga_seed1.json` | 756.7 KB |  |
-| `experiments/B_ablation/raw/no_ga_seed2.json` | 757.4 KB |  |
-| `experiments/B_ablation/raw/no_ga_seed3.json` | 761.7 KB |  |
-| `experiments/B_ablation/raw/no_ga_seed4.json` | 786.8 KB |  |
-| `experiments/B_ablation/raw/no_nsga2_seed0.json` | 741.4 KB |  |
-| `experiments/B_ablation/raw/no_nsga2_seed1.json` | 755.5 KB |  |
-| `experiments/B_ablation/raw/no_nsga2_seed2.json` | 751.3 KB |  |
-| `experiments/B_ablation/raw/no_nsga2_seed3.json` | 753.5 KB |  |
-| `experiments/B_ablation/raw/no_nsga2_seed4.json` | 758.5 KB |  |
+| `experiments/B_ablation/raw/hybrid_full_seed42.json` | 3.6 MB |  |
+| `experiments/B_ablation/raw/no_aco_seed42.json` | 3.6 MB |  |
+| `experiments/B_ablation/raw/no_ga_seed42.json` | 3.6 MB |  |
+| `experiments/B_ablation/raw/no_nsga2_seed42.json` | 3.6 MB |  |
 
 ## `artifacts/experiments/C_sensitivity`
 
@@ -90,57 +58,36 @@ Producer: `engine/scripts/run_experiment_c.py`.
 | File | Size | Note |
 | --- | --- | --- |
 | `experiments/C_sensitivity/config.json` | 3.5 KB |  |
-| `experiments/C_sensitivity/factor_summary.json` | 7.0 KB |  |
+| `experiments/C_sensitivity/factor_summary.json` | 6.4 KB |  |
 | `experiments/C_sensitivity/meta.json` | 1.5 KB |  |
-| `experiments/C_sensitivity/runs.csv` | 8.4 KB |  |
-| `experiments/C_sensitivity/summary.csv` | 12.9 KB |  |
+| `experiments/C_sensitivity/runs.csv` | 4.1 KB |  |
+| `experiments/C_sensitivity/summary.csv` | 10.1 KB |  |
 
 ## `artifacts/experiments/C_sensitivity/raw`
 
 | File | Size | Note |
 | --- | --- | --- |
-| `experiments/C_sensitivity/raw/aco_alpha=0.5_seed0.json` | 627.6 KB |  |
-| `experiments/C_sensitivity/raw/aco_alpha=0.5_seed1.json` | 624.7 KB |  |
-| `experiments/C_sensitivity/raw/aco_alpha=1_seed0.json` | 601.2 KB |  |
-| `experiments/C_sensitivity/raw/aco_alpha=1_seed1.json` | 607.2 KB |  |
-| `experiments/C_sensitivity/raw/aco_alpha=2_seed0.json` | 614.4 KB |  |
-| `experiments/C_sensitivity/raw/aco_alpha=2_seed1.json` | 608.4 KB |  |
-| `experiments/C_sensitivity/raw/aco_beta=1_seed0.json` | 612.4 KB |  |
-| `experiments/C_sensitivity/raw/aco_beta=1_seed1.json` | 608.0 KB |  |
-| `experiments/C_sensitivity/raw/aco_beta=2_seed0.json` | 601.2 KB |  |
-| `experiments/C_sensitivity/raw/aco_beta=2_seed1.json` | 607.2 KB |  |
-| `experiments/C_sensitivity/raw/aco_beta=3_seed0.json` | 620.1 KB |  |
-| `experiments/C_sensitivity/raw/aco_beta=3_seed1.json` | 626.2 KB |  |
-| `experiments/C_sensitivity/raw/aco_rho=0.1_seed0.json` | 605.2 KB |  |
-| `experiments/C_sensitivity/raw/aco_rho=0.1_seed1.json` | 615.8 KB |  |
-| `experiments/C_sensitivity/raw/aco_rho=0.2_seed0.json` | 601.2 KB |  |
-| `experiments/C_sensitivity/raw/aco_rho=0.2_seed1.json` | 607.2 KB |  |
-| `experiments/C_sensitivity/raw/aco_rho=0.4_seed0.json` | 614.3 KB |  |
-| `experiments/C_sensitivity/raw/aco_rho=0.4_seed1.json` | 626.3 KB |  |
-| `experiments/C_sensitivity/raw/crossover=0.6_seed0.json` | 596.4 KB |  |
-| `experiments/C_sensitivity/raw/crossover=0.6_seed1.json` | 612.3 KB |  |
-| `experiments/C_sensitivity/raw/crossover=0.8_seed0.json` | 601.2 KB |  |
-| `experiments/C_sensitivity/raw/crossover=0.8_seed1.json` | 607.2 KB |  |
-| `experiments/C_sensitivity/raw/crossover=0.9_seed0.json` | 607.7 KB |  |
-| `experiments/C_sensitivity/raw/crossover=0.9_seed1.json` | 600.1 KB |  |
-| `experiments/C_sensitivity/raw/mut_count=0.05_seed0.json` | 618.8 KB |  |
-| `experiments/C_sensitivity/raw/mut_count=0.05_seed1.json` | 605.1 KB |  |
-| `experiments/C_sensitivity/raw/mut_count=0.1_seed0.json` | 601.2 KB |  |
-| `experiments/C_sensitivity/raw/mut_count=0.1_seed1.json` | 607.2 KB |  |
-| `experiments/C_sensitivity/raw/mut_count=0.2_seed0.json` | 605.3 KB |  |
-| `experiments/C_sensitivity/raw/mut_count=0.2_seed1.json` | 609.6 KB |  |
-| `experiments/C_sensitivity/raw/mut_type=0.05_seed0.json` | 601.2 KB |  |
-| `experiments/C_sensitivity/raw/mut_type=0.05_seed1.json` | 607.2 KB |  |
-| `experiments/C_sensitivity/raw/mut_type=0.1_seed0.json` | 610.0 KB |  |
-| `experiments/C_sensitivity/raw/mut_type=0.1_seed1.json` | 595.0 KB |  |
-| `experiments/C_sensitivity/raw/mut_type=0.2_seed0.json` | 618.7 KB |  |
-| `experiments/C_sensitivity/raw/mut_type=0.2_seed1.json` | 603.7 KB |  |
-| `experiments/C_sensitivity/raw/population=100_seed0.json` | 615.3 KB |  |
-| `experiments/C_sensitivity/raw/population=100_seed1.json` | 615.2 KB |  |
-| `experiments/C_sensitivity/raw/population=30_seed0.json` | 612.1 KB |  |
-| `experiments/C_sensitivity/raw/population=30_seed1.json` | 623.1 KB |  |
-| `experiments/C_sensitivity/raw/population=50_seed0.json` | 612.8 KB |  |
-| `experiments/C_sensitivity/raw/population=50_seed1.json` | 618.8 KB |  |
+| `experiments/C_sensitivity/raw/aco_alpha=0.5_seed42.json` | 3.7 MB |  |
+| `experiments/C_sensitivity/raw/aco_alpha=1_seed42.json` | 3.6 MB |  |
+| `experiments/C_sensitivity/raw/aco_alpha=2_seed42.json` | 3.6 MB |  |
+| `experiments/C_sensitivity/raw/aco_beta=1_seed42.json` | 3.6 MB |  |
+| `experiments/C_sensitivity/raw/aco_beta=2_seed42.json` | 3.6 MB |  |
+| `experiments/C_sensitivity/raw/aco_beta=3_seed42.json` | 3.6 MB |  |
+| `experiments/C_sensitivity/raw/aco_rho=0.1_seed42.json` | 3.7 MB |  |
+| `experiments/C_sensitivity/raw/aco_rho=0.2_seed42.json` | 3.6 MB |  |
+| `experiments/C_sensitivity/raw/aco_rho=0.4_seed42.json` | 3.6 MB |  |
+| `experiments/C_sensitivity/raw/crossover=0.6_seed42.json` | 3.7 MB |  |
+| `experiments/C_sensitivity/raw/crossover=0.8_seed42.json` | 3.6 MB |  |
+| `experiments/C_sensitivity/raw/crossover=0.9_seed42.json` | 3.7 MB |  |
+| `experiments/C_sensitivity/raw/mut_count=0.05_seed42.json` | 3.6 MB |  |
+| `experiments/C_sensitivity/raw/mut_count=0.1_seed42.json` | 3.6 MB |  |
+| `experiments/C_sensitivity/raw/mut_count=0.2_seed42.json` | 3.6 MB |  |
+| `experiments/C_sensitivity/raw/mut_type=0.05_seed42.json` | 3.7 MB |  |
+| `experiments/C_sensitivity/raw/mut_type=0.1_seed42.json` | 3.6 MB |  |
+| `experiments/C_sensitivity/raw/mut_type=0.2_seed42.json` | 3.6 MB |  |
+| `experiments/C_sensitivity/raw/population=20_seed42.json` | 2.4 MB |  |
+| `experiments/C_sensitivity/raw/population=30_seed42.json` | 3.6 MB |  |
+| `experiments/C_sensitivity/raw/population=50_seed42.json` | 3.7 MB |  |
 
 ## `artifacts/experiments/D_pareto_characteristics`
 
@@ -148,23 +95,8 @@ Producer: `engine/scripts/run_experiment_d.py` (reuses A raw archives).
 
 | File | Size | Note |
 | --- | --- | --- |
-| `experiments/D_pareto_characteristics/pareto_solutions.csv` | 789 B |  |
-| `experiments/D_pareto_characteristics/pareto_summary.json` | 4.0 KB |  |
-
-## `artifacts/experiments/_smoke`
-
-| File | Size | Note |
-| --- | --- | --- |
-| `experiments/_smoke/config.json` | 1.1 KB |  |
-| `experiments/_smoke/runs.csv` | 549 B |  |
-| `experiments/_smoke/summary.csv` | 1.6 KB |  |
-
-## `artifacts/experiments/_smoke/raw`
-
-| File | Size | Note |
-| --- | --- | --- |
-| `experiments/_smoke/raw/hybrid_seed0.json` | 121.9 KB |  |
-| `experiments/_smoke/raw/random_seed0.json` | 123.0 KB |  |
+| `experiments/D_pareto_characteristics/pareto_solutions.csv` | 810 B |  |
+| `experiments/D_pareto_characteristics/pareto_summary.json` | 4.2 KB |  |
 
 ## `artifacts/figures`
 
@@ -172,15 +104,15 @@ Producer: `engine/scripts/run_experiment_*.py` via `plot_utils.py`.
 
 | File | Size | Note |
 | --- | --- | --- |
-| `figures/A_fronts.png` | 57.0 KB |  |
-| `figures/A_hypervolume.png` | 30.3 KB |  |
-| `figures/A_igd.png` | 22.1 KB |  |
-| `figures/A_runtime.png` | 26.8 KB |  |
-| `figures/B_hypervolume.png` | 26.1 KB |  |
-| `figures/B_igd.png` | 21.8 KB |  |
-| `figures/C_hypervolume.png` | 49.5 KB |  |
-| `figures/C_igd.png` | 44.0 KB |  |
-| `figures/D_pareto_front.png` | 43.4 KB |  |
+| `figures/A_fronts.png` | 41.6 KB |  |
+| `figures/A_hypervolume.png` | 29.1 KB |  |
+| `figures/A_igd.png` | 20.7 KB |  |
+| `figures/A_runtime.png` | 27.4 KB |  |
+| `figures/B_hypervolume.png` | 25.1 KB |  |
+| `figures/B_igd.png` | 20.5 KB |  |
+| `figures/C_hypervolume.png` | 44.4 KB |  |
+| `figures/C_igd.png` | 46.0 KB |  |
+| `figures/D_pareto_front.png` | 46.4 KB |  |
 
 ## `artifacts/verification`
 
@@ -188,16 +120,16 @@ Producer: `engine/scripts/run_acceptance.py` (plus `generate_parity_data.py` / `
 
 | File | Size | Note |
 | --- | --- | --- |
-| `verification/acceptance-report.json` | 5.5 KB | Machine-readable acceptance gate results |
+| `verification/acceptance-report.json` | 5.6 KB | Machine-readable acceptance gate results |
 | `verification/acceptance-report.md` | 1.6 KB | Human-readable acceptance gate results |
-| `verification/browser-e2e.log` | 780 B | Real headless-Chromium UI end-to-end test output |
+| `verification/browser-e2e.log` | 774 B | Real headless-Chromium UI end-to-end test output |
 | `verification/code-version.json` | 769 B | Git commit, config fingerprint and tool versions |
 | `verification/evolution-smoke.log` | 727 B | Headless browser-evolution engine smoke test output |
-| `verification/parity-report.json` | 831 B | HTML/JS vs Python parity cases and tolerances |
-| `verification/parity.log` | 308 B | Node parity runner output |
+| `verification/parity-report.json` | 914 B | HTML/JS vs Python parity cases and tolerances |
+| `verification/parity.log` | 333 B | Node parity runner output |
 | `verification/prototype-lab.png` | 373.9 KB | Screenshot of the prototype lab at boot |
-| `verification/prototype-smoke.log` | 545 B | Headless prototype smoke test output |
-| `verification/unittest.log` | 7.3 KB | Full Python unittest output |
+| `verification/prototype-smoke.log` | 544 B | Headless prototype smoke test output |
+| `verification/unittest.log` | 8.5 KB | Full Python unittest output |
 
 ## Regeneration
 

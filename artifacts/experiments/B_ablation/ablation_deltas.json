@@ -3,23 +3,23 @@
   "deltas": [
     {
       "variant": "no_aco",
-      "delta_hypervolume": -356.33557571772053,
-      "delta_igd": 3.053683468667638,
-      "delta_runtime": 3.599158019945026,
+      "delta_hypervolume": -223.7664912242003,
+      "delta_igd": 3.8690215870145988,
+      "delta_runtime": -78.90917470000568,
       "description": "random feasible path + GA + NSGA-II"
     },
     {
       "variant": "no_ga",
-      "delta_hypervolume": -48.509608186120204,
-      "delta_igd": 0.7739771985327715,
-      "delta_runtime": -2.2352609400637444,
+      "delta_hypervolume": -67.90567251230004,
+      "delta_igd": 3.754736842105274,
+      "delta_runtime": -69.15090050001163,
       "description": "ACO + random batches + NSGA-II"
     },
     {
       "variant": "no_nsga2",
-      "delta_hypervolume": -73.5136235273012,
-      "delta_igd": -0.10505969319174602,
-      "delta_runtime": -1.9034846600610749,
+      "delta_hypervolume": 1.1263157894004507,
+      "delta_igd": -0.563157894652619,
+      "delta_runtime": -3.220903100038413,
       "description": "ACO + GA + weighted-sum selection"
     }
   ]
