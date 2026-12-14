@@ -124,8 +124,8 @@ def base_config() -> dict:
             "exposure_formula": "mean over unique post-spawn path-cell centres of sum of tower DPS with Euclidean range inclusive",
         },
         "research": {
-            "default_seed": 0,
-            "seeds": [0, 1, 2],
+            "default_seed": 42,
+            "seeds": [42],
             "population_size": 30,
             "offspring_per_generation": 30,
             "max_generations": 50,

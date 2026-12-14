@@ -10,7 +10,7 @@ PASS archive populated
 PASS pipeline counts update â€” 10 evaluated
 PASS pipeline archive count â€” 3 points
 PASS wave banner shown on deploy
-PASS playback advances â€” t 7.3 s
+PASS playback advances â€” t 7.2 s
 PASS wave banner markup present
 PASS base HP updates â€” 100
 PASS playback resolves combat â€” spawned 45, killed 18, leaked 27
