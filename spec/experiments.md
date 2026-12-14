@@ -8,6 +8,44 @@ Empat kelompok eksperimen A–D dipertahankan sesuai keputusan pengguna. Semua m
 
 Bekukan koordinat dan statistik tower, atribut musuh, aturan combat/spawn/wave, batas path dan batch, objective, konfigurasi algoritma, seed, serta anggaran. Tetapkan reference point/front dan normalisasi metrik Pareto sebelum melihat hasil. Catat versi kode dan konfigurasi tiap run.
 
+## Preset awal untuk pilot
+
+Tabel berikut menetapkan satu konfigurasi kerja yang konsisten untuk debugging dan pilot awal. Nilai yang belum dikonfirmasi adalah **rekomendasi provisional**, bukan hasil tuning atau keputusan final. Keputusan yang sudah dikonfirmasi mencakup interval spawn 1 detik, jeda antarbatches 1 detik, jumlah tower 3 per tipe, range Basic 2/Sniper 5/Splash 1, HP Tank 200, dan kuota minimal 2 sel path dalam range setiap tower. Simpan preset dengan ID versi, misalnya `pilot-v0.1`, agar setiap run dapat direproduksi.
+
+| Kelompok               | Nilai awal yang disarankan                                                                                                                                                                                                                                                          | Status/catatan                                                                                                                                                                      |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---------------------------------------------------------- |
+| Arena                  | Grid 15×15; Spawn (0,7); Base (14,7); region 3×3 opsional                                                                                                                                                                                                                           | Baseline yang telah tercatat                                                                                                                                                        |
+| Tower                  | Basic ×3, Sniper ×3, Splash ×3; layout dipilih/diubah pada halaman Tower, kemudian dibekukan untuk satu campaign                                                                                                                                                                    | Jumlah dikonfirmasi; koordinat ditentukan pengguna dari heatmap/saran layout                                                                                                        |
+| Statistik Basic        | Range 2 sel; damage 10 per tembakan; 1 tembakan/detik                                                                                                                                                                                                                               | Range dikonfirmasi; atribut serangan lain provisional; proyektil instan                                                                                                             |
+| Statistik Sniper       | Range 5 sel; damage 30 per tembakan; 0,5 tembakan/detik                                                                                                                                                                                                                             | Range dikonfirmasi; atribut serangan lain provisional; proyektil instan                                                                                                             |
+| Statistik Splash       | Range 1 sel; damage 8 per target; 0,8 tembakan/detik; radius Splash 1 sel                                                                                                                                                                                                           | Range dikonfirmasi; atribut serangan lain provisional; damage penuh pada tiap musuh dalam radius                                                                                    |
+| Jarak serang           | Euclidean antara pusat sel; batas range inklusif                                                                                                                                                                                                                                    | Provisional; sama untuk targeting dan heatmap                                                                                                                                       |
+| Targeting              | First Enemy on Path; tie-break menurut waktu spawn lebih awal, lalu ID musuh                                                                                                                                                                                                        | First Enemy on Path dikonfirmasi sebagai baseline; tie-break provisional                                                                                                            |
+| Path                   | 1–12 waypoint internal; tidak mengunjungi sel path yang sama dua kali; segmen ortogonal; tidak melewati sel tower; path buntu ditolak dan dikonstruksi ulang; sekurangnya 2 sel path dalam range setiap tower                                                                       | Constraint minimal 2 sel per tower dikonfirmasi; K dan aturan pengulangan tetap provisional                                                                                         |
+| Komposisi batch        | 5 wave × 3 slot; count 0–10 per slot; jumlah per wave 1–20; total level 25–100                                                                                                                                                                                                      | Batch kosong dikonfirmasi; batas jumlah provisional; constraint harus dipenuhi serentak                                                                                             |
+| Enemy                  | Basic HP 100/speed 1,0/damage base 1; Fast HP 60/speed 1,8/damage 1; Tank HP 200/speed 0,6/damage 3                                                                                                                                                                                 | HP Tank 200 dikonfirmasi; atribut lain provisional                                                                                                                                  |
+| Spawn batch            | Musuh pertama pada waktu mulai batch; berikutnya setiap 1 detik; batch berikut mulai 1 detik setelah musuh terakhir batch terdahulu di-spawn                                                                                                                                        | Interval 1 detik dan jeda antarbatches 1 detik dikonfirmasi                                                                                                                         |
+| Spawn wave             | Wave berikut mulai 5 detik setelah semua musuh wave sebelumnya selesai di-spawn, tanpa menunggu wave dibersihkan                                                                                                                                                                    | Provisional; bedakan transisi wave dari transisi batch                                                                                                                              |
+| Simulasi               | Fixed timestep 0,1 detik; posisi musuh kontinu; event per tick: spawn → targeting/serangan → resolusi damage → gerak → resolusi leak; HP Base minimum 0                                                                                                                             | Provisional; cap simulasi 600 detik, simpan status timeout jika tercapai                                                                                                            |
+| Akhir simulasi         | Berhenti ketika semua wave selesai di-spawn dan semua musuh mati/bocor, HP Base mencapai 0, atau cap 600 detik tercapai                                                                                                                                                             | Provisional; pada timeout, musuh tersisa dicatat sebagai unresolved, bukan diam-diam dianggap mati/bocor                                                                            |
+| Objective              | `f1=abs(HP akhir−20)` dan `f2=−E(P)`; keduanya minimisasi                                                                                                                                                                                                                           | Target HP 20 sudah tercatat sebagai baseline; evaluasi final perlu membekukan target                                                                                                |
+| Exposure               | `E(P)=(1/L) Σ_s Σ_q I[d_Euclidean(s,T_q)≤R_q] DPS_q`; `s` adalah pusat setiap sel path unik setelah Spawn; `L` adalah panjang Manhattan dalam sel (sama dengan jumlah sel setelah Spawn pada path tanpa pengulangan); `DPS_q=damage×fire_rate`                                      | Provisional; lintasan yang tumpang tindih tidak menggandakan sel path; coverage tower yang bertumpuk tetap menjumlahkan DPS; Splash memakai DPS dasar, tanpa perkiraan jumlah musuh |
+| Inisialisasi           | Populasi 30; 30 path awal dari ACO dengan `τ0=1`; 30 komposisi feasible dibuat acak dengan seed; pairing satu-ke-satu setelah shuffle seeded                                                                                                                                        | Provisional; populasi awal harus dievaluasi dan menjadi populasi generasi 0                                                                                                         |
+| Siklus hybrid          | 30 offspring/generasi; 1 path baru per semut; 1 komposisi offspring per slot; NSGA-II parent+offspring survival                                                                                                                                                                     | Provisional; ACO membangun ulang path setiap generasi; pairing path–komposisi shuffle seeded                                                                                        |
+| ACO                    | `α=1`, `β=2`, `ρ=0,2`, `Q=1`; `η(i,j)=1/(1+d_M(j,G))`; pheromone awal 1; maksimal 100 langkah konstruksi sebelum dead-end ditolak; archive maksimum 100 kandidat                                                                                                                    | Rekomendasi pilot; evaporasi lalu deposit dari seluruh path feasible nondominated archive; tiap path memberi `Q/                                                                    | A   | `pada edge yang dipakainya; pheromone dibatasi`[10^-6,10]` |
+| GA                     | Uniform crossover blok batch `p_c=0,8`; mutasi tipe `p_t=0,1`; mutasi count `p_n=0,1`; perubahan count memilih delta integer dari `{-3,-2,-1,+1,+2,+3}` lalu constraint dipulihkan secara deterministik                                                                             | Provisional; probabilitas mutasi per blok batch; setelah repair gagal, buat ulang offspring                                                                                         |
+| Repair kromosom        | Clamp count per slot ke 0–10; jika wave <1, set slot pertama ke 1; jika wave >20, kurangi slot 3→1 sampai total wave 20; jika total <25, tambah round-robin urutan wave/slot pada slot di bawah batas; jika total >100, kurangi reverse urutan wave/slot pada wave yang totalnya >1 | Deterministik; setelah repair validasi ulang semua batas; repair mengubah gen sehingga objective dihitung setelah simulasi kandidat hasil repair                                    |
+| NSGA-II                | Binary tournament (rank, lalu crowding distance); elitist survival dari gabungan parent dan offspring; duplikat kandidat boleh dihapus sebelum survival                                                                                                                             | Algoritma terpilih; kapasitas archive 100 provisional                                                                                                                               |
+| Henti run              | 50 generasi setelah populasi awal; anggaran maksimum 1.530 evaluasi per run (`30 + 50×30`)                                                                                                                                                                                          | Provisional; stop lebih awal hanya jika budget habis atau tidak ada kandidat feasible setelah 100 upaya konstruksi                                                                  |
+| Replikasi pilot        | Seed 0, 1, 2; semua varian memakai seed dan budget evaluasi yang sama                                                                                                                                                                                                               | Tiga seed hanya untuk pilot/debug, belum cukup untuk klaim inferensial                                                                                                              |
+| Metrik                 | HV reference point `(81,1)`; IGD/GD terhadap pooled nondominated set yang sama per perbandingan; feasibility rate, evaluasi, runtime, dan diagnostik combat                                                                                                                         | Provisional; `f1≤80` dari HP Base 0–100 dan target 20; `f2≤0`, sehingga `(81,1)` lebih buruk daripada batas objective pilot                                                         |
+| Statistik konfirmatori | 10 seed berpasangan; uji Wilcoxon signed-rank, Cliff’s delta, Holm correction, `α=0,05`                                                                                                                                                                                             | Rekomendasi awal; konfirmasi asumsi dan protokol sebelum melihat hasil konfirmatori                                                                                                 |
+| Sensitivitas           | Ubah satu faktor pada satu waktu; `N∈{20,30,50}` dengan budget tetap; `p_c∈{0,6;0,8;0,9}`; `p_t,p_n∈{0,05;0,1;0,2}`; `α∈{0,5;1;2}`; `β∈{1;2;3}`; `ρ∈{0,1;0,2;0,4}`                                                                                                                  | Grid kandidat provisional; budget tetap 1.530 evaluasi agar perbandingan adil                                                                                                       |
+
+### Batas parameter yang tetap terbuka
+
+Koordinat layout tower final tidak dapat ditetapkan sebelum pengguna membuat/mengedit layout melalui heatmap. Setiap layout wajib lolos pemeriksaan bahwa terdapat setidaknya satu path feasible yang melewati sekurangnya dua sel dalam range masing-masing tower. Constraint ini berlaku pada semua run dan semua metode; sel path dihitung unik, namun dapat berkontribusi ke kuota beberapa tower sekaligus. Nilai statistik tower, batas path/count, tick combat, transisi wave, formula exposure, dan parameter algoritma tetap preset pilot yang dapat direvisi. Setelah pilot, bekukan versi konfigurasi baru sebelum studi konfirmatori; jangan mengubah parameter di tengah campaign.
+
 ## Eksperimen A — Perbandingan algoritma utama
 
 **Tujuan:** menilai hybrid ACO–GA–NSGA-II terhadap metode pembanding.
@@ -19,36 +57,35 @@ Bekukan koordinat dan statistik tower, atribut musuh, aturan combat/spawn/wave, 
 | SPEA2                         | Representasi/operator feasible | GA              | SPEA2            |
 | Hybrid utama                  | ACO                            | GA              | NSGA-II          |
 
-Daftar ini rekomendasi pembanding; konfirmasi metode final sebelum protokol. Samakan jumlah evaluasi simulator (serta seed dan domain feasible); dokumentasikan operator yang diperlukan baseline.
+Untuk pilot v0.1 gunakan keempat metode pada tabel. Samakan jumlah evaluasi simulator (serta seed dan domain feasible); dokumentasikan operator yang diperlukan baseline. Keputusan ini provisional hingga pilot menunjukkan seluruh baseline berjalan layak.
 
-Laporkan HV, IGD, GD, spread/spacing, feasibility rate, jumlah evaluasi, runtime, dan variasi antar-run. Jenis uji statistik, effect size, alpha, dan koreksi multiple comparisons TBD dan harus dipilih sebelum hasil final.
+Laporkan HV, IGD, GD, spread/spacing, feasibility rate, jumlah evaluasi, runtime, dan variasi antar-run. Untuk pilot gunakan Wilcoxon signed-rank berpasangan per seed, Cliff’s delta, Holm correction, dan `α=0,05`. Rekomendasi konfirmatori dicatat pada preset dan ditinjau sebelum run konfirmatori.
 
 ## Eksperimen B — Ablation study
 
-| Varian        | Komponen dihilangkan | Pengganti operasional (rekomendasi, perlu dikunci) |
-| ------------- | -------------------- | -------------------------------------------------- |
-| Hybrid penuh  | —                    | ACO + GA + NSGA-II                                 |
-| Tanpa ACO     | ACO                  | Waypoint GA atau random feasible                   |
-| Tanpa GA      | GA                   | Mutasi/pencarian batch alternatif                  |
-| Tanpa NSGA-II | NSGA-II              | Weighted-sum/scalarized selection                  |
+| Varian        | Komponen dihilangkan | Pengganti operasional (preset pilot provisional)                         |
+| ------------- | -------------------- | ------------------------------------------------------------------------ |
+| Hybrid penuh  | —                    | ACO + GA + NSGA-II                                                       |
+| Tanpa ACO     | ACO                  | Random feasible path sampler; constraint dan budget sama                 |
+| Tanpa GA      | GA                   | Random feasible composition sampler; constraint dan budget sama          |
+| Tanpa NSGA-II | NSGA-II              | Weighted sum berbobot 0,5/0,5 dengan skala tetap `f1/80` dan `1+f2/94,2` |
 
-Tetapkan satu pengganti per varian, seed, dan budget yang sama. Untuk scalarisasi, bobot harus ditetapkan sebelumnya. Laporkan metrik A, perubahan terhadap hybrid, feasibility, dan contoh solusi.
+Pengganti, skala, dan bobot di atas menjadi spesifikasi ablation pilot. Gunakan seed dan budget evaluasi yang sama. Laporkan metrik A, perubahan terhadap hybrid, feasibility, dan contoh solusi.
 
 ## Eksperimen C — Sensitivitas parameter
 
-Grid berikut pernah diajukan dan hanya rekomendasi pilot:
+Grid berikut adalah rekomendasi pilot yang dipakai di preset di atas:
 
-| Parameter                             | Kandidat pilot    | Status                                                               |
-| ------------------------------------- | ----------------- | -------------------------------------------------------------------- |
-| Ukuran populasi                       | 30, 50, 100       | 30 pernah dicatat sebagai populasi awal; seluruh rentang provisional |
-| Generasi                              | 50, 100, 150, 200 | Provisional                                                          |
-| Crossover batch                       | 0,6; 0,8; 0,9     | Provisional                                                          |
-| Mutasi tipe                           | 0,05; 0,1; 0,2    | Provisional                                                          |
-| Mutasi jumlah                         | 0,05; 0,1; 0,2    | Provisional                                                          |
-| ACO α                                 | 0,5; 1,0; 2,0     | Provisional                                                          |
-| ACO β                                 | 1,0; 2,0; 3,0     | Provisional                                                          |
-| Evaporasi ρ                           | 0,1; 0,2; 0,4     | Provisional                                                          |
-| Batas waypoint/count dan batch kosong | TBD               | Belum ada grid disahkan                                              |
+| Parameter            | Kandidat pilot                                                                                | Status                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Ukuran populasi      | 20, 30, 50 dengan budget tetap 1.530 evaluasi                                                 | Provisional; jumlah generasi efektif menyesuaikan N                                       |
+| Crossover batch      | 0,6; 0,8; 0,9                                                                                 | Provisional                                                                               |
+| Mutasi tipe          | 0,05; 0,1; 0,2                                                                                | Provisional                                                                               |
+| Mutasi jumlah        | 0,05; 0,1; 0,2                                                                                | Provisional                                                                               |
+| ACO α                | 0,5; 1,0; 2,0                                                                                 | Provisional                                                                               |
+| ACO β                | 1,0; 2,0; 3,0                                                                                 | Provisional                                                                               |
+| Evaporasi ρ          | 0,1; 0,2; 0,4                                                                                 | Provisional                                                                               |
+| Batas waypoint/count | Waypoint 1–12; batch 0–10, wave 1–20, total 25–100; minimal 2 sel path dalam range tiap tower | Batas numeric provisional; kuota 2 sel per tower dikonfirmasi dan berlaku di semua metode |
 
 Gunakan pilot untuk mengurangi biaya desain besar; ubah satu faktor atau gunakan desain terencana yang menyatakan interaksi. Spawn interval 1 detik adalah aturan yang disetujui, bukan faktor sensitivitas kecuali keputusan itu dibuka kembali. Laporkan kualitas, feasibility, runtime/evaluasi, dan variasi antar-seed.
 
@@ -61,16 +98,20 @@ Interpretasi solusi: plot f1–f2; tunjukkan ekstrem dan kompromi; ringkas cover
 ## Acceptance gate implementasi
 
 1. Path tersambung S→G, ortogonal, feasible, dan berada pada batas waypoint.
-2. Batch kosong dilewati; batch aktif memakai interval 1 detik antar-musuh.
-3. Batch berikutnya mulai setelah batch terdahulu selesai di-spawn, meski musuh sebelumnya masih hidup.
-4. Tower menargetkan sesuai aturan; damage, Splash, bocor, dan HP konsisten.
-5. Evaluator menghitung dua objective dengan arah yang benar.
-6. NSGA-II dominance/crowding dan archive nondominated benar; pheromone menerima path archive nondominated.
-7. Seed+konfigurasi sama deterministik dalam mode penelitian.
-8. Kasus acuan HTML dan Python selaras.
+2. Path melewati sedikitnya dua sel unik dalam range setiap tower; satu sel dapat memenuhi kuota beberapa tower sekaligus.
+3. Batch kosong dilewati; batch aktif memakai interval 1 detik antar-musuh.
+4. Batch berikutnya mulai 1 detik setelah batch terdahulu selesai di-spawn, meski musuh sebelumnya masih hidup.
+5. Tower menargetkan sesuai aturan; damage, Splash, bocor, dan HP konsisten.
+6. Evaluator menghitung dua objective dengan arah yang benar.
+7. NSGA-II dominance/crowding dan archive nondominated benar; pheromone menerima path archive nondominated.
+8. Seed+konfigurasi sama deterministik dalam mode penelitian.
+9. Kasus acuan HTML dan Python selaras.
+10. Tower layout dapat disarankan, diedit, divisualisasikan sebagai heatmap, dibekukan hanya jika path memenuhi seluruh kuota, disimpan, dan dimuat ulang.
+11. Konfigurasi run menjadi snapshot berversi; hasil run dapat disimpan/dimuat kembali tanpa kehilangan seed, parameter, log, archive, dan metrik.
+12. Ekspor proyek menghasilkan konfigurasi dan artefak eksperimen yang dapat diimpor ulang, termasuk laporan Markdown.
 
 Ini gate verifikasi implementasi, bukan hasil eksperimen.
 
-## Artefak per run dan TBD
+## Artefak per run dan item pascapilot
 
-Simpan eksperimen/varian, config, seed, versi kode, budget, runtime, log evaluasi/generasi, repair/feasibility, objectives, diagnostic, archive, dan metrik. TBD: jumlah seed, budget, batas runtime, uji/effect size, reference front/point, metode pembanding final, pengganti ablation, grid sensitivitas final, kriteria pemilihan tower, dan kriteria hasil memadai. Simpan juga figure dan grafik yang digunakan pada setiap eksperimen
+Simpan eksperimen/varian, config snapshot/version, seed, versi kode, budget, runtime, log evaluasi/generasi, repair/feasibility, objectives, diagnostic, archive, dan metrik. Item yang masih perlu diselesaikan setelah pilot ialah koordinat tower final per campaign, evaluasi kewajaran statistik tower/musuh, kecukupan budget dan seed, hasil reference set/normalisasi final, dan kelayakan implementasi seluruh pembanding. Rekomendasi pilot di atas tidak boleh diperlakukan sebagai nilai optimal.
