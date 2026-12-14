@@ -47,25 +47,38 @@ def f(value: str | None, digits: int = 2) -> str:
 
 
 def summary_table(rows: list[dict[str, str]]) -> list[str]:
-    out = [
-        "| Method | Runs | HV mean ± sd | IGD mean ± sd | GD mean ± sd | Spacing mean ± sd | Feasibility | Runtime (s) |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
-    ]
+    """Metric table. With one seed per cell there is no between-run SD to report."""
+    single_run = bool(rows) and all(row.get("runs") == "1" for row in rows)
+    if single_run:
+        head = (
+            "| Method | Runs | HV (single run) | IGD (single run) | GD (single run) | "
+            "Spacing (single run) | Feasibility | Runtime (s) |"
+        )
+    else:
+        head = (
+            "| Method | Runs | HV mean ± sd | IGD mean ± sd | GD mean ± sd | "
+            "Spacing mean ± sd | Feasibility | Runtime (s) |"
+        )
+    out = [head, "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for row in rows:
         label = METHOD_LABELS.get(row["label"], row["label"])
+        hv = f(row.get("hypervolume_mean"))
+        igd = f(row.get("igd_mean"), 3)
+        gd = f(row.get("gd_mean"), 3)
+        sp = f(row.get("spacing_mean"), 3)
+        if not single_run:
+            hv = f"{hv} ± {f(row.get('hypervolume_std'))}"
+            igd = f"{igd} ± {f(row.get('igd_std'), 3)}"
+            gd = f"{gd} ± {f(row.get('gd_std'), 3)}"
+            sp = f"{sp} ± {f(row.get('spacing_std'), 3)}"
         out.append(
-            "| {label} | {runs} | {hv} ± {hvs} | {igd} ± {igds} | {gd} ± {gds} | "
-            "{sp} ± {sps} | {feas} | {rt} |".format(
+            "| {label} | {runs} | {hv} | {igd} | {gd} | {sp} | {feas} | {rt} |".format(
                 label=label,
                 runs=row.get("runs", "—"),
-                hv=f(row.get("hypervolume_mean")),
-                hvs=f(row.get("hypervolume_std")),
-                igd=f(row.get("igd_mean"), 3),
-                igds=f(row.get("igd_std"), 3),
-                gd=f(row.get("gd_mean"), 3),
-                gds=f(row.get("gd_std"), 3),
-                sp=f(row.get("spacing_mean"), 3),
-                sps=f(row.get("spacing_std"), 3),
+                hv=hv,
+                igd=igd,
+                gd=gd,
+                sp=sp,
                 feas=f(row.get("feasibility_rate_mean"), 3),
                 rt=f(row.get("runtime_mean"), 2),
             )
@@ -149,15 +162,26 @@ def main() -> None:
     c_factors = read_json(EXP / "C_sensitivity" / "factor_summary.json").get("factors", [])
     lines += ["## C — sensitivity (one factor at a time)", ""]
     if c_factors:
-        lines += [
-            "| Factor | Value | HV mean ± sd | IGD mean ± sd | Feasibility |",
-            "| --- | ---: | ---: | ---: | ---: |",
-        ]
+        c_single = all(int(row.get("runs", 1)) == 1 for row in c_factors)
+        if c_single:
+            lines += [
+                "| Factor | Value | HV (single run) | IGD (single run) | Feasibility |",
+                "| --- | ---: | ---: | ---: | ---: |",
+            ]
+        else:
+            lines += [
+                "| Factor | Value | HV mean ± sd | IGD mean ± sd | Feasibility |",
+                "| --- | ---: | ---: | ---: | ---: |",
+            ]
         for row in c_factors:
+            if c_single:
+                hv = f"{row['hypervolume_mean']:.2f}"
+                igd = f"{row['igd_mean']:.3f}"
+            else:
+                hv = f"{row['hypervolume_mean']:.2f} ± {row['hypervolume_std']:.2f}"
+                igd = f"{row['igd_mean']:.3f} ± {row['igd_std']:.3f}"
             lines.append(
-                f"| {row['factor']} | {row['value']:g} | "
-                f"{row['hypervolume_mean']:.2f} ± {row['hypervolume_std']:.2f} | "
-                f"{row['igd_mean']:.3f} ± {row['igd_std']:.3f} | "
+                f"| {row['factor']} | {row['value']:g} | {hv} | {igd} | "
                 f"{row['feasibility_rate_mean']:.3f} |"
             )
         lines.append("")

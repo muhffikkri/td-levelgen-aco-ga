@@ -8,7 +8,7 @@ to the repository root. See `results-report.md` for interpretation and
 
 | File | Size | Note |
 | --- | --- | --- |
-| `experiments/analysis.md` | 4.5 KB |  |
+| `experiments/analysis.md` | 3.9 KB |  |
 
 ## `artifacts/experiments/A_algorithm_comparison`
 

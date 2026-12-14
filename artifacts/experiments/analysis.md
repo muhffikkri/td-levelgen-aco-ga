@@ -9,12 +9,12 @@ significance claims are made here.
 
 Budget: 1530 evaluations per run; seeds [42]; reference point [81.0, 1.0]; pooled reference front size 2.
 
-| Method | Runs | HV mean ± sd | IGD mean ± sd | GD mean ± sd | Spacing mean ± sd | Feasibility | Runtime (s) |
+| Method | Runs | HV (single run) | IGD (single run) | GD (single run) | Spacing (single run) | Feasibility | Runtime (s) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Random Search + Pareto | 1 | 3112.60 ± 0.00 | 4.327 ± 0.000 | 20.241 ± 0.000 | 19.676 ± 0.000 | 1.000 | 63.80 |
-| NSGA-II | 1 | 3141.30 ± 0.00 | 4.159 ± 0.000 | 5.117 ± 0.000 | 4.614 ± 0.000 | 1.000 | 110.06 |
-| SPEA2 | 1 | 3173.78 ± 0.00 | 4.257 ± 0.000 | 9.107 ± 0.000 | 4.381 ± 0.000 | 1.000 | 104.73 |
-| Hybrid ACO-GA-NSGA-II | 1 | 3365.06 ± 0.00 | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.000 ± 0.000 | 1.000 | 173.82 |
+| Random Search + Pareto | 1 | 3112.60 | 4.327 | 20.241 | 19.676 | 1.000 | 63.80 |
+| NSGA-II | 1 | 3141.30 | 4.159 | 5.117 | 4.614 | 1.000 | 110.06 |
+| SPEA2 | 1 | 3173.78 | 4.257 | 9.107 | 4.381 | 1.000 | 104.73 |
+| Hybrid ACO-GA-NSGA-II | 1 | 3365.06 | 0.000 | 0.000 | 0.000 | 1.000 | 173.82 |
 
 ### Per-seed hypervolume comparison vs hybrid
 
@@ -26,12 +26,12 @@ Budget: 1530 evaluations per run; seeds [42]; reference point [81.0, 1.0]; poole
 
 ## B — ablation
 
-| Method | Runs | HV mean ± sd | IGD mean ± sd | GD mean ± sd | Spacing mean ± sd | Feasibility | Runtime (s) |
+| Method | Runs | HV (single run) | IGD (single run) | GD (single run) | Spacing (single run) | Feasibility | Runtime (s) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Hybrid (full) | 1 | 3365.06 ± 0.00 | 0.563 ± 0.000 | 1.521 ± 0.000 | 0.000 ± 0.000 | 1.000 | 162.29 |
-| No ACO (random path) | 1 | 3141.30 ± 0.00 | 4.432 ± 0.000 | 5.868 ± 0.000 | 4.614 ± 0.000 | 1.000 | 83.38 |
-| No GA (random batches) | 1 | 3297.16 ± 0.00 | 4.318 ± 0.000 | 17.008 ± 0.000 | 6.192 ± 0.000 | 1.000 | 93.14 |
-| No NSGA-II (weighted sum) | 1 | 3366.19 ± 0.00 | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.000 ± 0.000 | 1.000 | 159.07 |
+| Hybrid (full) | 1 | 3365.06 | 0.563 | 1.521 | 0.000 | 1.000 | 162.29 |
+| No ACO (random path) | 1 | 3141.30 | 4.432 | 5.868 | 4.614 | 1.000 | 83.38 |
+| No GA (random batches) | 1 | 3297.16 | 4.318 | 17.008 | 6.192 | 1.000 | 93.14 |
+| No NSGA-II (weighted sum) | 1 | 3366.19 | 0.000 | 0.000 | 0.000 | 1.000 | 159.07 |
 
 Change relative to the full hybrid (positive HV delta = ablation better):
 
@@ -43,29 +43,29 @@ Change relative to the full hybrid (positive HV delta = ablation better):
 
 ## C — sensitivity (one factor at a time)
 
-| Factor | Value | HV mean ± sd | IGD mean ± sd | Feasibility |
+| Factor | Value | HV (single run) | IGD (single run) | Feasibility |
 | --- | ---: | ---: | ---: | ---: |
-| population | 20 | 3366.19 ± 0.00 | 0.000 ± 0.000 | 1.000 |
-| population | 30 | 3365.06 ± 0.00 | 0.563 ± 0.000 | 1.000 |
-| population | 50 | 3365.29 ± 0.00 | 0.903 ± 0.000 | 1.000 |
-| crossover | 0.6 | 3365.63 ± 0.00 | 0.563 ± 0.000 | 1.000 |
-| crossover | 0.8 | 3365.06 ± 0.00 | 0.563 ± 0.000 | 1.000 |
-| crossover | 0.9 | 3364.16 ± 0.00 | 1.000 ± 0.000 | 1.000 |
-| mut_type | 0.05 | 3365.66 ± 0.00 | 0.526 ± 0.000 | 1.000 |
-| mut_type | 0.1 | 3365.06 ± 0.00 | 0.563 ± 0.000 | 1.000 |
-| mut_type | 0.2 | 3361.73 ± 0.00 | 1.000 ± 0.000 | 1.000 |
-| mut_count | 0.05 | 3333.43 ± 0.00 | 0.789 ± 0.000 | 1.000 |
-| mut_count | 0.1 | 3365.06 ± 0.00 | 0.563 ± 0.000 | 1.000 |
-| mut_count | 0.2 | 3366.19 ± 0.00 | 0.000 ± 0.000 | 1.000 |
-| aco_alpha | 0.5 | 3364.78 ± 0.00 | 1.000 ± 0.000 | 1.000 |
-| aco_alpha | 1 | 3365.06 ± 0.00 | 0.563 ± 0.000 | 1.000 |
-| aco_alpha | 2 | 3295.05 ± 0.00 | 2.150 ± 0.000 | 1.000 |
-| aco_beta | 1 | 3362.13 ± 0.00 | 2.000 ± 0.000 | 1.000 |
-| aco_beta | 2 | 3365.06 ± 0.00 | 0.563 ± 0.000 | 1.000 |
-| aco_beta | 3 | 3330.71 ± 0.00 | 1.075 ± 0.000 | 1.000 |
-| aco_rho | 0.1 | 3366.19 ± 0.00 | 0.000 ± 0.000 | 1.000 |
-| aco_rho | 0.2 | 3365.06 ± 0.00 | 0.563 ± 0.000 | 1.000 |
-| aco_rho | 0.4 | 3328.09 ± 0.00 | 1.274 ± 0.000 | 1.000 |
+| population | 20 | 3366.19 | 0.000 | 1.000 |
+| population | 30 | 3365.06 | 0.563 | 1.000 |
+| population | 50 | 3365.29 | 0.903 | 1.000 |
+| crossover | 0.6 | 3365.63 | 0.563 | 1.000 |
+| crossover | 0.8 | 3365.06 | 0.563 | 1.000 |
+| crossover | 0.9 | 3364.16 | 1.000 | 1.000 |
+| mut_type | 0.05 | 3365.66 | 0.526 | 1.000 |
+| mut_type | 0.1 | 3365.06 | 0.563 | 1.000 |
+| mut_type | 0.2 | 3361.73 | 1.000 | 1.000 |
+| mut_count | 0.05 | 3333.43 | 0.789 | 1.000 |
+| mut_count | 0.1 | 3365.06 | 0.563 | 1.000 |
+| mut_count | 0.2 | 3366.19 | 0.000 | 1.000 |
+| aco_alpha | 0.5 | 3364.78 | 1.000 | 1.000 |
+| aco_alpha | 1 | 3365.06 | 0.563 | 1.000 |
+| aco_alpha | 2 | 3295.05 | 2.150 | 1.000 |
+| aco_beta | 1 | 3362.13 | 2.000 | 1.000 |
+| aco_beta | 2 | 3365.06 | 0.563 | 1.000 |
+| aco_beta | 3 | 3330.71 | 1.075 | 1.000 |
+| aco_rho | 0.1 | 3366.19 | 0.000 | 1.000 |
+| aco_rho | 0.2 | 3365.06 | 0.563 | 1.000 |
+| aco_rho | 0.4 | 3328.09 | 1.274 | 1.000 |
 
 ## D — Pareto characteristics
 
