@@ -108,7 +108,7 @@
               <option value="random">Random search + Pareto</option>
             </select>
           </label>
-          <label>Seed <input id="p-seed" type="number" value="0" min="0" step="1" /></label>
+          <label>Seed <input id="p-seed" type="number" value="42" min="0" step="1" /></label>
           <label>Population <input id="p-population" type="number" value="30" min="2" max="200" step="1" /></label>
           <label>Evaluations <input id="p-evaluations" type="number" value="1530" min="20" max="20000" step="10" /></label>
           <label>Archive max <input id="p-archive" type="number" value="100" min="4" max="2000" step="1" /></label>
@@ -180,13 +180,13 @@
               <option value="mutation">Mutation pressure</option>
             </select>
           </label>
-          <label>Seeds <input id="sweep-seeds" value="0,1,2" /></label>
-          <label>Budget <input id="sweep-budget" type="number" value="120" min="40" max="1200" step="10" /></label>
+          <label>Seeds <input id="sweep-seeds" value="42" /></label>
+          <label>Budget <input id="sweep-budget" type="number" value="1530" min="40" max="5000" step="10" /></label>
           <button id="btn-sweep" class="btn">Run sweep</button>
         </div>
         <div id="sweep-progress" class="progress-label"></div>
         <div id="sweep-results" class="sweep-results"></div>
-        <p class="note">Exploratory browser pilot only — 2 seeds, small budget. Do not cite as a formal result.</p>
+        <p class="note">Exploratory browser pilot only — defaults match the pilot experiment (seed 42, budget 1530). Do not cite as a formal result.</p>
       </section>
 
       <section class="panel">

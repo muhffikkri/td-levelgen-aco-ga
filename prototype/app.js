@@ -179,7 +179,7 @@
   function readParams() {
     return {
       method: $("p-method").value,
-      seed: Math.floor(readNumber("p-seed", 0, 0, 1e9)),
+      seed: Math.floor(readNumber("p-seed", 42, 0, 1e9)),
       population: Math.floor(readNumber("p-population", 30, 2, 200)),
       evaluations: Math.floor(readNumber("p-evaluations", 1530, 20, 20000)),
       archiveMax: Math.floor(readNumber("p-archive", 100, 4, 2000)),
@@ -1659,6 +1659,7 @@
   };
 
   function parseSeeds(text) {
+    if (!String(text || "").trim()) return [42];
     const out = [];
     text.split(/[,;\s]+/).forEach(function (part) {
       const v = parseInt(part, 10);
@@ -1676,7 +1677,7 @@
     }
     const axis = $("sweep-axis").value;
     const seeds = parseSeeds($("sweep-seeds").value);
-    const budget = Math.floor(clamp(parseFloat($("sweep-budget").value) || 120, 40, 1200));
+    const budget = Math.floor(clamp(parseFloat($("sweep-budget").value) || 1530, 40, 5000));
     const specs = SWEEP_AXES[axis]();
     const base = readParams();
     base.evaluations = budget;

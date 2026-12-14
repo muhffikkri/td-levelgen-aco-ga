@@ -713,7 +713,7 @@
   function defaultParams(seed) {
     return {
       method: "hybrid",
-      seed: seed == null ? 0 : seed,
+      seed: seed == null ? 42 : seed,
       population: 30,
       evaluations: 1530,
       maxGenerations: 50,
