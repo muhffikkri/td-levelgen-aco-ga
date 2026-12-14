@@ -1,13 +1,13 @@
 # Optimasi Multiobjektif Lintasan dan Komposisi Wave pada Tower Defense dengan Hybrid ACO–GA–NSGA-II
 
-> **Status dokumen:** draf kerangka laporan. Bab 1–3 berisi rancangan penelitian berdasarkan keputusan yang tersedia. Bab 4–5 belum diisi dengan hasil atau kesimpulan karena eksperimen belum selesai. Lengkapi bagian bertanda **[TBD]** setelah parameter dan protokol dikunci.
+> **Status dokumen:** draf laporan dengan hasil pilot. Bab 1–3 memuat rancangan penelitian. Bab 4–5 memuat hasil eksperimen pilot pada preset `pilot-v0.1` (seed 42, budget 1530 evaluasi/run, config fingerprint `25f48c19c11a236c`). Hasil ini bersifat deskriptif; protokol inferensial (jumlah seed konfirmatori, uji statistik, effect size, koreksi multiple comparison) masih **[TBD]**.
 
 ## Catatan status informasi
 
 1. **Dikonfirmasi**: disetujui dalam perancangan, termasuk grid/endpoints, spawn interval, batch kosong, pemilihan kandidat waypoint ACO, dan deposit pheromone dari lintasan nondominated.
 2. **Baseline rancangan**: tercatat dalam percakapan, tetapi perlu dikunci untuk studi utama.
 3. **Rekomendasi pilot**: calon nilai untuk diuji, bukan keputusan optimal.
-4. **TBD**: belum diputuskan dan tidak boleh ditulis sebagai fakta final.
+4. **TBD**: belum diputuskan dan tidak boleh ditulis sebagai fakta final (termasuk protokol inferensial/konfirmatori).
 
 ---
 
@@ -378,68 +378,213 @@ Setiap run menyimpan konfigurasi/version, metode/varian, seed, budget evaluasi, 
 
 ## 3.9 Perangkat dan Reproduksibilitas
 
-Sistem operasi, perangkat keras, runtime, dependensi, konfigurasi final, seed, serta lokasi kode dan data dicatat setelah implementasi. Informasi tersebut saat ini TBD.
+| Aspek | Nilai yang dipakai (pilot) |
+| --- | --- |
+| Sistem operasi | Windows 11 (10.0.26300, `Windows-11-10.0.26300-SP0`) |
+| Runtime | Python 3.14.6 (engine/eksperimen), Node 24.17.0 (paritas/prototype smoke/E2E) |
+| Dependensi eksternal engine | Tidak ada (stdlib Python); matplotlib opsional untuk plot |
+| Preset | `pilot-v0.1`, `prototype_version` 0.2.0, config fingerprint `25f48c19c11a236c` |
+| Seed | `[42]` (default 42) |
+| Budget evaluasi | 1530 per run (30 populasi awal + 50 generasi × 30 offspring) |
+| Parameter kunci | populasi 30, arsip 100, ACO α=1.0 β=2.0 ρ=0.2 Q=1 τ0=1, GA pc=0.8 pt=0.1 pn=0.1, referensi HV/IGD/GD `(81.0, 1.0)` |
+| Lokasi kode/data | kode `engine/`, `prototype/`; hasil `artifacts/experiments/` (A–D + `analysis.md`); figure `artifacts/figures/`; verifikasi `artifacts/verification/` |
+
+Seluruh parameter dan seed dibaca dari `engine/configs/frozen_config.json` (`exp_common.py`); `analysis.md` dihasilkan dari CSV/JSON hasil run.
 
 ---
 
 # BAB 4 HASIL DAN PEMBAHASAN
 
-> **Menunggu hasil eksperimen.** Jangan mengisi angka, grafik, peringkat algoritma, signifikansi statistik, atau klaim peningkatan sebelum data tervalidasi tersedia.
+> **Catatan:** hasil di bawah adalah hasil pilot deskriptif (seed 42, budget 1530 evaluasi/run, preset `pilot-v0.1`, config fingerprint `25f48c19c11a236c`, 2026-12-14). Tidak ada klaim signifikansi statistik karena protokol inferensial (jumlah seed konfirmatori, uji, effect size, koreksi multiple comparison) masih TBD.
 
 ## 4.1 Hasil Verifikasi Simulator
 
-Status acceptance gate, kasus acuan, kegagalan yang ditemukan, dan perbaikannya: **[TBD]**.
+Acceptance gate implementasi dijalankan ulang setelah perubahan preset (range Basic 2 / Sniper 5 / Splash 1, Tank HP 200) dan regenerasi config/parity. Semua gate lulus.
 
-## 4.2 Hasil Eksperimen A — Perbandingan algoritma
+**Tabel 4.1. Hasil acceptance gate implementasi**
 
-Tabel hasil HV, IGD, GD, spread/spacing, feasibility, evaluasi, dan runtime per metode: **[TBD]**.
+| Gate | Cek | Hasil |
+| --- | --- | --- |
+| 1 | Path tersambung S->G, ortogonal, feasible, dalam batas waypoint | PASS |
+| 2 | Batch kosong dilewati; batch aktif interval 1 detik antar-musuh | PASS |
+| 3 | Batch berikutnya mulai setelah batch sebelumnya selesai di-spawn (meski musuh masih hidup) | PASS |
+| 4 | Targeting, damage, splash, leak, HP Base konsisten | PASS |
+| 5 | Dua objective dihitung dengan arah minimisasi benar | PASS |
+| 6 | Dominance/crowding/archive NSGA-II nondominated; pheromone dari archive | PASS |
+| 7 | Seed+konfigurasi sama deterministik (mode penelitian) | PASS |
+| 8 | Kasus acuan HTML dan Python selaras | PASS (9/9, atol 1e-6) |
 
-Pembahasan hasil dan analisis statistik: **[TBD]**.
+**Tabel 4.2. Bukti verifikasi otomatis**
 
-## 4.3 Hasil Eksperimen B — Ablation study
+| Perintah | Hasil | Bukti |
+| --- | --- | --- |
+| `python -m unittest discover -s engine/tests` | return code 0 (77 test, OK) | `artifacts/verification/unittest.log` |
+| `node engine/scripts/parity_check.mjs` | 9/9 PASS (atol 0.000001) | `artifacts/verification/parity.log` |
+| `node engine/scripts/prototype_smoke.mjs` | PASS | `artifacts/verification/prototype-smoke.log` |
+| `node engine/scripts/evolution_smoke.mjs` | PASS | `artifacts/verification/evolution-smoke.log` |
+| `node engine/scripts/browser_e2e.mjs` | PASS (headless Chromium) | `artifacts/verification/browser-e2e.log` |
+| `python engine/scripts/run_acceptance.py` | Overall PASS (8/8 gate) | `artifacts/verification/acceptance-report.md` |
 
-Tabel varian, komponen yang dihilangkan, metrik, dan perubahan terhadap hybrid: **[TBD]**.
+Tidak ada kegagalan yang tersisa pada gate pilot ini. Catatan: penurunan range Splash ke 1 sempat membuat layout heatmap lama infeasible (kuota 2 sel per tower tidak terpenuhi); builder diperbaiki menjadi penempatan path-aware (tower ditempatkan di sel non-path yang melihat >=2 sel path unik, Splash pada sudut path). Layout/path baru lolos verifikasi.
 
-Pembahasan kontribusi komponen: **[TBD]**.
+## 4.2 Hasil Eksperimen A - Perbandingan algoritma
 
-## 4.4 Hasil Eksperimen C — Sensitivitas parameter
+**Protokol.** 4 metode (Random Search + Pareto filtering, NSGA-II, SPEA2, hybrid ACO-GA-NSGA-II) ? 1 seed (42) ? 1530 evaluasi/run. Referensi front dipool dari seluruh arsip A (proxy pilot; front 2 titik). Metrik: HV/IGD/GD/spacing (reference point `(81,1)`), feasibility, runtime. Semua run feasibility 1.000.
 
-Konfigurasi yang diuji, respons metrik, dan interaksi yang diamati: **[TBD]**.
+**Tabel 4.3. Ringkasan metrik Eksperimen A (mean ? sd, n=1)**
 
-Pembahasan: **[TBD]**.
+| Metode | HV ? | IGD ? | GD ? | Spacing ? | Feasibility | Runtime (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Random Search + Pareto | 3112.60 ? 0.00 | 4.327 ? 0.000 | 20.241 ? 0.000 | 19.676 ? 0.000 | 1.000 | 63.80 |
+| NSGA-II | 3141.30 ? 0.00 | 4.159 ? 0.000 | 5.117 ? 0.000 | 4.614 ? 0.000 | 1.000 | 110.06 |
+| SPEA2 | 3173.78 ? 0.00 | 4.257 ? 0.000 | 9.107 ? 0.000 | 4.381 ? 0.000 | 1.000 | 104.73 |
+| Hybrid ACO-GA-NSGA-II | 3365.06 ? 0.00 | 0.000 ? 0.000 | 0.000 ? 0.000 | 0.000 ? 0.000 | 1.000 | 173.82 |
 
-## 4.5 Hasil Eksperimen D — Karakteristik Pareto
+**Tabel 4.4. Perbandingan HV per-seed vs hybrid (deskriptif)**
 
-Plot/archive nondominated, solusi ekstrem/kompromi, karakteristik path dan komposisi wave: **[TBD]**.
+| Baseline | Hybrid menang | Baseline menang | Seri | ?HV mean (hybrid?baseline) |
+| --- | ---: | ---: | ---: | ---: |
+| Random Search + Pareto | 1 | 0 | 0 | +252.47 |
+| NSGA-II | 1 | 0 | 0 | +223.77 |
+| SPEA2 | 1 | 0 | 0 | +191.28 |
 
-Pembahasan trade-off objective dan interpretasi gameplay: **[TBD]**.
+![Gambar 4.1. Front Pareto per metode (semua seed dipool) ? Eksperimen A](../artifacts/figures/A_fronts.png)
+
+![Gambar 4.2. Mean hypervolume per metode ? Eksperimen A](../artifacts/figures/A_hypervolume.png)
+
+![Gambar 4.3. Mean IGD per metode ? Eksperimen A](../artifacts/figures/A_igd.png)
+
+![Gambar 4.4. Mean runtime per metode (budget sama) ? Eksperimen A](../artifacts/figures/A_runtime.png)
+
+**Pembahasan.** Pada run seed 42, hybrid memiliki HV tertinggi (3365.06) dan IGD/GD/spacing 0 terhadap reference front terpool (front hybrid menjadi reference). SPEA2 dan NSGA-II berada di atas Random Search pada HV, tetapi jaraknya ke front hybrid masih besar (?HV +191 sampai +252). Random Search tercepat (63.8 s) dan hybrid terlama (173.8 s) pada budget sama; selisih ini mencerminkan biaya konstruksi ACO + evaluasi path-wave, bukan perbedaan jumlah evaluasi. Karena hanya 1 seed, perbedaan ini adalah observasi pilot, bukan bukti signifikansi; uji berpasangan Cliff's delta/Holm sesuai protokol masih TBD.
+
+## 4.3 Hasil Eksperimen B ? Ablation study
+
+**Protokol.** 4 varian ? 1 seed (42) ? 1530 evaluasi. Pengganti: tanpa ACO = path feasible acak; tanpa GA = batch acak; tanpa NSGA-II = weighted sum (`0.5/0.5`, skala `f1/80`, `1+f2/94.2`). Reference front dipool dari arsip B.
+
+**Tabel 4.5. Ringkasan metrik ablation (mean ? sd, n=1)**
+
+| Varian | HV ? | IGD ? | GD ? | Spacing ? | Feasibility | Runtime (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hybrid (full) | 3365.06 ? 0.00 | 0.563 ? 0.000 | 1.521 ? 0.000 | 0.000 ? 0.000 | 1.000 | 162.29 |
+| No ACO (random path) | 3141.30 ? 0.00 | 4.432 ? 0.000 | 5.868 ? 0.000 | 4.614 ? 0.000 | 1.000 | 83.38 |
+| No GA (random batches) | 3297.16 ? 0.00 | 4.318 ? 0.000 | 17.008 ? 0.000 | 6.192 ? 0.000 | 1.000 | 93.14 |
+| No NSGA-II (weighted sum) | 3366.19 ? 0.00 | 0.000 ? 0.000 | 0.000 ? 0.000 | 0.000 ? 0.000 | 1.000 | 159.07 |
+
+**Tabel 4.6. Delta terhadap hybrid penuh (positif = ablation lebih baik)**
+
+| Varian | Pengganti | ?HV | ?IGD | ?runtime (s) |
+| --- | --- | ---: | ---: | ---: |
+| No ACO (random path) | random feasible path + GA + NSGA-II | ?223.77 | +3.869 | ?78.91 |
+| No GA (random batches) | ACO + random batches + NSGA-II | ?67.91 | +3.755 | ?69.15 |
+| No NSGA-II (weighted sum) | ACO + GA + weighted-sum selection | +1.13 | ?0.563 | ?3.22 |
+
+![Gambar 4.5. Hypervolume ablation ? Eksperimen B](../artifacts/figures/B_hypervolume.png)
+
+![Gambar 4.6. IGD ablation ? Eksperimen B](../artifacts/figures/B_igd.png)
+
+**Pembahasan.** Penghilangan ACO memberi penurunan HV terbesar (?223.77) dan kenaikan IGD (+3.869), mengindikasikan konstruksi path berbasis pheromone/heuristik penting untuk front pilot ini. Penghilangan GA juga menurunkan HV (?67.91) dan menaikkan IGD/GD, tetapi dampaknya lebih kecil daripada ACO. Varian tanpa NSGA-II (weighted sum) sedikit di atas hybrid penuh pada HV (+1.13) dengan IGD 0 pada reference B; ini menunjukkan scalarisasi berbobot dapat kompetitif pada seed/budget ini, tetapi tidak membuktikan dominasi umum karena weighted sum hanya mengoptimalkan satu preferensi skalar dan cakupan front-nya sensitif pada bobot/skala. Perlu replikasi multi-seed sebelum klaim kontribusi komponen.
+
+## 4.4 Hasil Eksperimen C ? Sensitivitas parameter
+
+**Protokol.** One-factor-at-a-time pada grid pilot, budget tetap 1530 evaluasi/run, seed 42. Faktor: population {20,30,50}, crossover {0.6,0.8,0.9}, mut_type {0.05,0.1,0.2}, mut_count {0.05,0.1,0.2}, ? {0.5,1.0,2.0}, ? {1.0,2.0,3.0}, ? {0.1,0.2,0.4}. Spawn interval 1 detik tidak divariasikan (aturan dikonfirmasi).
+
+**Tabel 4.7. Ringkasan sensitivitas (mean ? sd, n=1)**
+
+| Faktor | Nilai | HV ? | IGD ? | Feasibility |
+| --- | ---: | ---: | ---: | ---: |
+| population | 20 | 3366.19 ? 0.00 | 0.000 ? 0.000 | 1.000 |
+| population | 30 | 3365.06 ? 0.00 | 0.563 ? 0.000 | 1.000 |
+| population | 50 | 3365.29 ? 0.00 | 0.903 ? 0.000 | 1.000 |
+| crossover | 0.6 | 3365.63 ? 0.00 | 0.563 ? 0.000 | 1.000 |
+| crossover | 0.8 | 3365.06 ? 0.00 | 0.563 ? 0.000 | 1.000 |
+| crossover | 0.9 | 3364.16 ? 0.00 | 1.000 ? 0.000 | 1.000 |
+| mut_type | 0.05 | 3365.66 ? 0.00 | 0.526 ? 0.000 | 1.000 |
+| mut_type | 0.1 | 3365.06 ? 0.00 | 0.563 ? 0.000 | 1.000 |
+| mut_type | 0.2 | 3361.73 ? 0.00 | 1.000 ? 0.000 | 1.000 |
+| mut_count | 0.05 | 3333.43 ? 0.00 | 0.789 ? 0.000 | 1.000 |
+| mut_count | 0.1 | 3365.06 ? 0.00 | 0.563 ? 0.000 | 1.000 |
+| mut_count | 0.2 | 3366.19 ? 0.00 | 0.000 ? 0.000 | 1.000 |
+| aco_alpha | 0.5 | 3364.78 ? 0.00 | 1.000 ? 0.000 | 1.000 |
+| aco_alpha | 1.0 | 3365.06 ? 0.00 | 0.563 ? 0.000 | 1.000 |
+| aco_alpha | 2.0 | 3295.05 ? 0.00 | 2.150 ? 0.000 | 1.000 |
+| aco_beta | 1.0 | 3362.13 ? 0.00 | 2.000 ? 0.000 | 1.000 |
+| aco_beta | 2.0 | 3365.06 ? 0.00 | 0.563 ? 0.000 | 1.000 |
+| aco_beta | 3.0 | 3330.71 ? 0.00 | 1.075 ? 0.000 | 1.000 |
+| aco_rho | 0.1 | 3366.19 ? 0.00 | 0.000 ? 0.000 | 1.000 |
+| aco_rho | 0.2 | 3365.06 ? 0.00 | 0.563 ? 0.000 | 1.000 |
+| aco_rho | 0.4 | 3328.09 ? 0.00 | 1.274 ? 0.000 | 1.000 |
+
+![Gambar 4.7. Respons hypervolume terhadap nilai faktor ? Eksperimen C](../artifacts/figures/C_hypervolume.png)
+
+![Gambar 4.8. Respons IGD terhadap nilai faktor ? Eksperimen C](../artifacts/figures/C_igd.png)
+
+**Pembahasan.** Semua konfigurasi feasible (1.000). Respons paling terlihat ada pada parameter ACO: ?=2.0 menurunkan HV paling jauh (3295.05; IGD 2.150), dan ?=0.4 juga menurunkan HV (3328.09). Nilai default pilot (?=1, ?=2, ?=0.2) berada di dekat puncak tetapi bukan titik terbaik tunggal pada semua faktor (mis. ?=0.1 dan mut_count=0.2/population=20 sedikit lebih tinggi HV-nya pada seed ini). Mutasi tipe tinggi (0.2) menurunkan HV. Karena OFAT dan 1 seed, efek interaksi dan variabilitas antar-seed belum terukur; grid ini hanya panduan penalaan pilot.
+
+## 4.5 Hasil Eksperimen D ? Karakteristik Pareto
+
+**Protokol.** Arsip hybrid Eksperimen A dipool (1 run, 3 solusi objektif berbeda, 2 titik nondominated). Tidak ada run simulator baru.
+
+**Tabel 4.8. Ringkasan front Pareto hybrid**
+
+| Metrik | Nilai |
+| --- | ---: |
+| Run hybrid dipool | 1 |
+| Titik objektif berbeda (pool) | 3 |
+| Ukuran front nondominated | 2 |
+| Hypervolume (ref 81.0, 1.0) | 3365.06 |
+| Spacing | 0.000 |
+
+**Tabel 4.9. Solusi representatif (ekstrem/kompromi)**
+
+| Solusi | f1=|HP?20| ? | Exposure ? (=?f2) | HP akhir | Panjang path | Waypoint internal | B/F/T | Spawned | Killed | Leaked | Durasi (s) | End |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | --- | --- |
+| min_f1 (HP terdekat target) | 0.00 | 39.995 | 20.0 | 38 | 9 | 24/12/54 | 90 | 60 | 30 | 158.4 | completed |
+| min_f2 / knee (exposure tertinggi) | 2.00 | 40.558 | 18.0 | 38 | 11 | 23/9/56 | 88 | 56 | 32 | 162.4 | completed |
+
+Path (min_f1): `(0,7)-(12,7)-(12,4)-(11,4)-(11,5)-(7,5)-(7,6)-(6,6)-(6,3)-(14,3)-(14,7)`.
+Path (min_f2/knee): `(0,7)-(12,7)-(12,4)-(11,4)-(11,5)-(7,5)-(7,6)-(6,6)-(6,3)-(14,3)-(14,5)-(14,7)`.
+
+![Gambar 4.9. Front Pareto hybrid terpool ? Eksperimen D](../artifacts/figures/D_pareto_front.png)
+
+**Pembahasan.** Front pilot berisi 2 titik dengan trade-off kecil: solusi min_f1 tepat mencapai target HP (20) dengan exposure 39.995, sedangkan solusi min_f2/knee menambah exposure (+0.563) tetapi HP turun 2 poin (18) dan leak naik (32). Keduanya memakai path panjang 38 sel dan komposisi berat Tank (54?56 Tank dari 88?90 musuh), konsisten dengan tekanan damage-leak tinggi. Exposure adalah proksi geometris (DPS?cakupan sel path unik ternormalisasi), bukan damage aktual; karena itu interpretasi gameplay tetap memakai diagnostik simulator (spawned/killed/leaked/HP/durasi). Front kecil (2 titik, 1 seed) menunjukkan perluasan seed/budget sebelum klaim bentuk front.
 
 ## 4.6 Keterbatasan dan validitas
 
-Bahas batas simulator, asumsi parameter, representativitas objective, budget pencarian, variasi seed, metode pembanding, serta validitas eksternal berdasarkan hasil yang benar-benar diperoleh: **[TBD]**.
+- **Seed/budget pilot.** Semua angka berasal dari 1 seed (42) dan budget 1530; sd = 0 secara mekanis. Tidak ada inferensi statistik.
+- **Parameter provisional.** Statistik tower/musuh, batas K/count, wave gap, dt, formula exposure, bobot/skala weighted sum, dan reference point adalah nilai pilot v0.1, bukan nilai tervalidasi.
+- **Representativitas objective.** `f1` hanya deviasi HP akhir; `f2` adalah exposure geometris (tanpa splash, tanpa dinamika damage nyata). Objective tidak mencakup fairness, durasi, atau pengalaman pemain.
+- **Metode pembanding.** NSGA-II/SPEA2 baseline memakai representasi/operator feasible yang sama dengan domain; perbandingan bukan terhadap implementasi eksternal yang sudah mapan.
+- **Sensitivitas OFAT.** Tidak menangkap interaksi parameter; hasil sensitif pada seed tunggal.
+- **Validitas eksternal.** Satu peta 15?15, satu layout tower beku, satu preset stat; belum ada uji pada konfigurasi lain atau validasi pemain/desainer.
+- **Lingkungan.** Simulator diskret deterministik (Python stdlib), bukan engine game nyata; hasil gameplay perlu dikonfirmasi di lingkungan target.
 
 ---
-
 # BAB 5 KESIMPULAN DAN SARAN
 
-> **Menunggu hasil eksperimen.** Bagian ini harus menjawab rumusan masalah berdasarkan data Bab 4, bukan mengulang tujuan sebagai temuan.
+> **Catatan:** kesimpulan berikut menjawab rumusan masalah berdasarkan hasil pilot Bab 4 (seed 42, budget 1530, preset `pilot-v0.1`). Klaim bersifat deskriptif dan terbatas pada konfigurasi pilot; konfirmasi memerlukan replikasi multi-seed dan protokol statistik yang masih TBD.
 
 ## 5.1 Kesimpulan
 
-Kesimpulan akhir dirumuskan untuk menjawab rumusan masalah berdasarkan hasil eksperimen yang telah dianalisis.
+1. **Representasi dan implementasi.** Representasi gabungan path (waypoint ortogonal, batas K=1..12, kuota >=2 sel unik dalam range per tower) dan komposisi wave (5 wave x 3 slot, batas count/wave/total) dapat diimplementasikan dan dievaluasi secara deterministik. Simulator lolos acceptance gate (8/8) dan paritas HTML-Python (9/9, atol 1e-6); constraint feasibility terjaga (feasibility 1.000 pada seluruh run A-C).
 
-1. Kesimpulan tentang representasi dan implementasi: **[TBD]**.
-2. Kesimpulan perbandingan metode utama: **[TBD]**.
-3. Kesimpulan kontribusi komponen dari ablation: **[TBD]**.
-4. Kesimpulan sensitivitas parameter: **[TBD]**.
-5. Kesimpulan karakteristik Pareto dan trade-off: **[TBD]**.
+2. **Perbandingan metode utama (A).** Pada seed 42, hybrid ACO-GA-NSGA-II mencapai HV tertinggi (3365.06) dan IGD/GD/spacing 0 terhadap reference front terpool, di atas SPEA2 (HV 3173.78, delta HV +191.28), NSGA-II (3141.30, +223.77), dan Random Search (3112.60, +252.47), dengan runtime terbesar (173.82 s) pada budget sama. Hasil ini mendukung kelayakan hybrid pada pilot, tetapi belum merupakan bukti keunggulan signifikan.
+
+3. **Kontribusi komponen (B).** Penghilangan ACO menurunkan HV paling besar (-223.77; IGD +3.869), diikuti penghilangan GA (-67.91; IGD +3.755). Varian tanpa NSGA-II (weighted sum) sedikit lebih tinggi HV-nya (+1.13) pada seed ini, sehingga kontribusi seleksi NSGA-II terhadap cakupan front belum dapat disimpulkan positif dari satu run; perlu multi-seed dan analisis distribusi front.
+
+4. **Sensitivitas parameter (C).** Semua konfigurasi OFAT feasible. Parameter ACO paling sensitif: alpha=2.0 (HV 3295.05) dan rho=0.4 (HV 3328.09) menurunkan HV terbesar relatif ke default (alpha=1, beta=2, rho=0.2, HV 3365.06). Perubahan GA/populasi memberi variasi kecil pada seed ini; hasil belum menangkap interaksi parameter.
+
+5. **Karakteristik Pareto (D).** Front hybrid pilot berisi 2 titik nondominated (HV 3365.06): solusi min_f1 mencapai HP tepat target 20 (exposure 39.995, leak 30) dan solusi min_f2/knee memberi exposure lebih tinggi (40.558) dengan HP 18/leak 32. Trade-off f1-f2 kecil tetapi eksplisit; exposure adalah proksi geometris sehingga interpretasi harus dibaca bersama diagnostik combat.
 
 ## 5.2 Saran
 
-Saran untuk perluasan metode, validasi dengan pemain/desainer, simulator/domain yang lebih realistis, objective tambahan, serta pengujian pada konfigurasi tower dan level lain disusun setelah keterbatasan empiris diketahui: **[TBD]**.
+1. Jalankan replikasi multi-seed (>=10 seed berpasangan) dengan protokol statistik yang telah dikunci (uji, effect size, alpha, koreksi) sebelum klaim perbandingan.
+2. Bekukan parameter final (stat tower/musuh, batas K/count, reference point/front, bobot/skala) lewat pilot terpisah; laporkan versi config per campaign.
+3. Perluas analisis front: sebaran solusi, indikator spread/spacing pada front non-degenerate, dan visualisasi path/wave per titik representatif.
+4. Evaluasi pada beberapa layout tower/peta dan variasi budget untuk menguji validitas eksternal.
+5. Tambah objective/diagnostik gameplay (durasi, fairness, variansi damage) dan validasi dengan playtest/desainer bila domain diperluas ke engine game nyata.
 
 ---
-
 # DAFTAR PUSTAKA
 
 Deb, K., Pratap, A., Agarwal, S., & Meyarivan, T. (2002). A fast and elitist multiobjective genetic algorithm: NSGA-II. _IEEE Transactions on Evolutionary Computation, 6_(2), 182–197. https://doi.org/10.1109/4235.996017
@@ -468,6 +613,6 @@ Zitzler, E., Thiele, L., Laumanns, M., Fonseca, C. M., & Grunert da Fonseca, V. 
 
 1. Verifikasi metadata referensi konferensi terhadap paper penuh sebelum naskah final.
 2. Perluas perbandingan representasi, metode, objective, dan evaluasi pada penelitian Tower Defense terdahulu.
-3. Kunci seluruh parameter TBD dan selaraskan Bab 3 dengan dokumen rancangan serta spesifikasi sistem.
-4. Ganti placeholder Bab 4–5 setelah eksperimen dan analisis selesai.
+3. Kunci seluruh parameter pilot (stat, reference point, bobot/skala, protokol statistik) dan selaraskan Bab 3 dengan dokumen rancangan serta spesifikasi sistem.
+4. Jalankan replikasi multi-seed konfirmatori dan isi analisis statistik (uji, effect size, koreksi).
 5. Sesuaikan format akhir dengan panduan institusi atau program studi.
