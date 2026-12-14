@@ -1,6 +1,6 @@
 {
+  "outputDirectory": ".",
   "cleanUrls": true,
-  "trailingSlash": false,
   "headers": [
     {
       "source": "/report/simulasi-:path((.*))",
