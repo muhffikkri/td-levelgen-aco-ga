@@ -83,6 +83,7 @@
     showRanges: true,
     showGrid: true,
     showLabels: true,
+    showWaypoints: true,
     hoverCell: null,
     plotPoints: []
   };
@@ -396,7 +397,7 @@
     if (state.showRanges) drawRanges();
     drawBeacons(now);
     drawPathChevrons(now);
-    drawWaypoints(now);
+    if (state.showWaypoints) drawWaypoints(now);
 
     config.towers.layout.forEach(function (t, i) { drawTower(t, i, now); });
 
@@ -1850,6 +1851,7 @@
     buildTerrain(state.selected ? state.selected.path : null);
   });
   $("chk-labels").addEventListener("change", function (e) { state.showLabels = e.target.checked; });
+  $("chk-waypoints").addEventListener("change", function (e) { state.showWaypoints = e.target.checked; });
 
   $("btn-sweep").addEventListener("click", runSweepUI);
 
