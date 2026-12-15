@@ -396,6 +396,7 @@
     if (state.showRanges) drawRanges();
     drawBeacons(now);
     drawPathChevrons(now);
+    drawWaypoints(now);
 
     config.towers.layout.forEach(function (t, i) { drawTower(t, i, now); });
 
@@ -479,6 +480,43 @@
     ctx.setLineDash([2, 16]);
     ctx.lineDashOffset = -offset * 18;
     traceLine(ctx, path);
+    ctx.restore();
+  }
+
+  function drawWaypoints(now) {
+    const path = state.selected && state.selected.path;
+    if (!path || path.length < 3) return;
+    const pulse = 0.5 + 0.5 * Math.sin(now / 480);
+    ctx.save();
+    for (let i = 1; i < path.length - 1; i++) {
+      const cell = path[i];
+      const cx = cell[0] * CELL;
+      const cy = cell[1] * CELL;
+      const x = toPx(cell[0]);
+      const y = toPx(cell[1]);
+
+      // Cell highlight
+      ctx.fillStyle = "rgba(22,184,197," + (0.14 + 0.08 * pulse).toFixed(3) + ")";
+      ctx.fillRect(cx + 2, cy + 2, CELL - 4, CELL - 4);
+      ctx.strokeStyle = "rgba(139,230,238," + (0.55 + 0.30 * pulse).toFixed(3) + ")";
+      ctx.lineWidth = 1.75;
+      ctx.strokeRect(cx + 2, cy + 2, CELL - 4, CELL - 4);
+
+      // Waypoint node badge
+      ctx.beginPath();
+      ctx.arc(x, y, CELL * 0.17, 0, Math.PI * 2);
+      ctx.fillStyle = "#16b8c5";
+      ctx.fill();
+      ctx.strokeStyle = "#071016";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#071016";
+      ctx.font = "700 " + Math.round(CELL * 0.19) + "px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(i), x, y + 0.5);
+    }
     ctx.restore();
   }
 
